@@ -100,3 +100,28 @@ class RaceFlowTests(TestCase):
     def test_anonymous_user_cannot_create_race(self):
         response = post_json(self.client, "/api/races/", {"lang": "en", "category": "any", "max_players": 4})
         self.assertEqual(response.status_code, 401)
+
+    def test_fifteen_player_race(self):
+        self.client.force_login(self.host)
+        response = post_json(self.client, "/api/races/", {"lang": "en", "category": "any", "max_players": 15})
+        self.assertEqual(response.status_code, 201)
+        code = response.json()["code"]
+
+        for i in range(14):
+            user = User.objects.create_user(f"p{i}", password="abc")
+            self.client.force_login(user)
+            self.assertEqual(post_json(self.client, f"/api/races/{code}/join/").status_code, 200)
+
+        extra = User.objects.create_user("extra", password="abc")
+        self.client.force_login(extra)
+        self.assertNotEqual(post_json(self.client, f"/api/races/{code}/join/").status_code, 200)
+
+        self.client.force_login(self.host)
+        response = post_json(self.client, f"/api/races/{code}/start/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()["participants"]), 15)
+
+    def test_more_than_fifteen_is_rejected(self):
+        self.client.force_login(self.host)
+        response = post_json(self.client, "/api/races/", {"lang": "en", "category": "any", "max_players": 16})
+        self.assertEqual(response.status_code, 400)

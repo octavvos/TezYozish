@@ -11,7 +11,7 @@ from practice.models import LANG_CHOICES, TextSample, TypingSession, calculate_m
 RACE_COUNTDOWN_SECONDS = 3
 RACE_TIME_LIMIT_SECONDS = 180
 MIN_PLAYERS_TO_START = 2
-MAX_PLAYERS = 6
+MAX_PLAYERS = 15
 CODE_ALPHABET = string.ascii_uppercase + string.digits
 
 

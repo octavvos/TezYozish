@@ -26,7 +26,31 @@
     finishTitle: $("finishTitle"),
     resultList: $("resultList"),
     playerList: $("playerList"),
+    track: $("raceTrack"),
   };
+
+  /* 15 ta o'yinchi uchun bir-biridan farq qiladigan mashina ranglari */
+  const CAR_COLORS = [
+    "#ef4444", "#3b82f6", "#22c55e", "#f59e0b", "#a855f7",
+    "#ec4899", "#14b8a6", "#f97316", "#6366f1", "#84cc16",
+    "#06b6d4", "#e11d48", "#8b5cf6", "#eab308", "#0ea5e9",
+  ];
+
+  function carSvg(color) {
+    return (
+      '<svg viewBox="0 0 64 28" width="46" height="20" aria-hidden="true">' +
+      '<path d="M4 18 L8 10 Q10 7 14 7 L34 7 Q38 7 41 10 L47 15 L58 16 Q62 17 62 21 L62 22 L2 22 L2 20 Q2 18 4 18 Z" fill="' + color + '"/>' +
+      '<path d="M15 9 L30 9 L30 15 L11 15 Z M33 9 L36 9 Q38 9 40 11 L44 15 L33 15 Z" fill="rgba(255,255,255,0.75)"/>' +
+      '<circle cx="15" cy="22" r="5" fill="#111827"/><circle cx="15" cy="22" r="2" fill="#9ca3af"/>' +
+      '<circle cx="49" cy="22" r="5" fill="#111827"/><circle cx="49" cy="22" r="2" fill="#9ca3af"/>' +
+      "</svg>"
+    );
+  }
+
+  function colorFor(p) {
+    const index = race.participants.indexOf(p);
+    return CAR_COLORS[(index < 0 ? 0 : index) % CAR_COLORS.length];
+  }
 
   let race = null;
   let serverOffset = 0; // serverning vaqti - brauzer vaqti (ms)
@@ -83,7 +107,49 @@
     if (race.status === "finished") stopPolling();
     renderControls();
     renderPlayers();
+    renderTrack();
     tick();
+  }
+
+  /* ---------- Mashina trassasi ---------- */
+
+  function renderTrack() {
+    const total = race.total_chars;
+    const lanes = race.participants;
+    // Bo'lak (lane) elementlarini qayta ishlatamiz, shunda mashinalar silliq harakatlanadi
+    const existing = new Map([...els.track.querySelectorAll(".lane")].map((el) => [el.dataset.id, el]));
+    const keep = new Set();
+
+    lanes.forEach((p, i) => {
+      const id = String(p.username);
+      keep.add(id);
+      let lane = existing.get(id);
+      if (!lane) {
+        lane = document.createElement("div");
+        lane.className = "lane";
+        lane.dataset.id = id;
+        lane.innerHTML =
+          '<span class="lane-name"></span>' +
+          '<div class="lane-road"><div class="car"></div><span class="finish-flag"></span></div>' +
+          '<span class="lane-wpm"></span>';
+        lane.querySelector(".car").innerHTML = carSvg(CAR_COLORS[i % CAR_COLORS.length]);
+      }
+      els.track.appendChild(lane); // tartibni saqlaydi
+
+      const percent = total ? Math.min((p.correct / total) * 100, 100) : 0;
+      lane.classList.toggle("me", Boolean(p.is_me));
+      lane.classList.toggle("done", Boolean(p.finished));
+      lane.querySelector(".lane-name").textContent = p.username + (p.is_me ? " ★" : "");
+      lane.querySelector(".lane-name").style.color = colorFor(p);
+      lane.querySelector(".car").style.left = "calc((100% - 46px) * " + (percent / 100).toFixed(4) + ")";
+      const wpmEl = lane.querySelector(".lane-wpm");
+      if (p.finished) wpmEl.textContent = "#" + p.position;
+      else wpmEl.textContent = race.status === "waiting" ? "" : Math.round(percent) + "%";
+    });
+
+    existing.forEach((el, id) => {
+      if (!keep.has(id)) el.remove();
+    });
   }
 
   /* ---------- Progress yuborish ---------- */
@@ -176,6 +242,7 @@
       const you = p.is_me ? " (" + t("room_you") + ")" : "";
       const row = document.createElement("div");
       row.className = "player" + (p.is_me ? " me" : "") + (p.finished ? " finished" : "");
+      row.style.borderLeft = "4px solid " + colorFor(p);
       row.innerHTML =
         '<div class="player-top">' +
         '<span class="name">' + TZ.escapeHtml(p.username + you) + "</span>" +
@@ -258,6 +325,7 @@
     if (race) {
       renderControls();
       renderPlayers();
+      renderTrack();
       tick();
     }
   });

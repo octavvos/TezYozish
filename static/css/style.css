@@ -736,6 +736,71 @@ button, input, select { font: inherit; }
 
 .player.finished .rank-bar > div { background: linear-gradient(90deg, #10b981, #34d399); }
 
+/* Mashina trassasi (15 tagacha bo'lak) */
+.race-track {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-sm);
+  background: #1f2937;
+  border: 1px solid var(--border);
+}
+
+.race-track:empty { display: none; }
+
+.lane {
+  display: grid;
+  grid-template-columns: minmax(60px, 110px) minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 8px;
+}
+
+.lane-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lane-wpm { font-size: 0.75rem; color: #cbd5e1; text-align: right; font-variant-numeric: tabular-nums; }
+
+.lane-road {
+  position: relative;
+  height: 24px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 14px, transparent 14px 28px) center / 100% 2px no-repeat,
+    #374151;
+}
+
+.lane.me .lane-road { box-shadow: inset 0 0 0 2px #fbbf24; }
+
+.finish-flag {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: repeating-conic-gradient(#fff 0 25%, #111 0 50%) 0 0 / 8px 8px;
+}
+
+.car {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  line-height: 0;
+  transition: left 0.6s ease-out;
+  z-index: 1;
+}
+
+.lane.done .car { filter: drop-shadow(0 0 4px #fbbf24); }
+
+#playerList { max-height: 640px; overflow-y: auto; }
+#playerList .player { padding: 8px 10px; margin-bottom: 6px; }
+
 .race-results ol { margin: 0; padding-left: 22px; }
 .race-results li { margin: 6px 0; font-weight: 600; }
 .race-results li span { color: var(--muted); font-weight: 500; font-size: 0.9rem; }

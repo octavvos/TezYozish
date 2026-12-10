@@ -7,7 +7,7 @@ Backend: Django. Frontend: HTML, CSS, JavaScript (vanilla). Interfeys tillari: O
 - **Ro'yxatdan o'tish / kirish** — username va parol (kamida 3 belgi), ism va familiya ixtiyoriy.
 - **Yakka mashq** — til va mavzu tanlang, matnni yozing. Natija (so'z/daq, aniqlik, vaqt, xatolar) avtomatik saqlanadi.
 - **Tez yozish darslari** — harflar tushib kelayotganda ularni ushlaydigan o'yin. Darajalar ketma-ket ochiladi.
-- **Poyga** — lobby oching yoki kod bilan qo'shiling (2–6 kishi). Real vaqtda progress, sanoq va natijalar.
+- **Poyga** — lobby oching yoki kod bilan qo'shiling (2–15 kishi, mashina poygasi). Real vaqtda progress, sanoq va natijalar.
 - **Natijalar** — barcha mashq va poyga natijalari, grafik va jadval.
 - Matnlar: O'zbekcha, Русский, English; mavzular: oddiy hikoyalar, kompyuter, adabiyot.
 
