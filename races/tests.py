@@ -1,8 +1,10 @@
 import json
 from datetime import timedelta
 
+from asgiref.sync import async_to_sync
+from channels.db import database_sync_to_async
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import Client, TestCase, TransactionTestCase
 from django.utils import timezone
 
 from practice.models import TextSample, TypingSession
@@ -146,3 +148,111 @@ class RaceFlowTests(TestCase):
         self.client.force_login(self.host)
         response = post_json(self.client, "/api/races/", {"lang": "en", "category": "any", "max_players": 16})
         self.assertEqual(response.status_code, 400)
+
+
+class WS:
+    """Minimal WebSocket test mijozi (channels.testing daphne talab qiladi)."""
+
+    def __init__(self, path, headers):
+        from asgiref.testing import ApplicationCommunicator
+
+        from config.asgi import application
+
+        scope = {
+            "type": "websocket",
+            "path": path,
+            "raw_path": path.encode(),
+            "query_string": b"",
+            "headers": headers,
+            "subprotocols": [],
+            "client": ("127.0.0.1", 1),
+            "server": ("localhost", 80),
+        }
+        self.comm = ApplicationCommunicator(application, scope)
+
+    async def connect(self):
+        await self.comm.send_input({"type": "websocket.connect"})
+        reply = await self.comm.receive_output(5)
+        return reply["type"] == "websocket.accept"
+
+    async def send_json(self, data):
+        await self.comm.send_input({"type": "websocket.receive", "text": json.dumps(data)})
+
+    async def receive_json(self, timeout=5):
+        reply = await self.comm.receive_output(timeout)
+        return json.loads(reply["text"])
+
+    async def close(self):
+        await self.comm.send_input({"type": "websocket.disconnect", "code": 1000})
+        await self.comm.wait(1)
+
+
+class RaceWebSocketTests(TransactionTestCase):
+    """WebSocket: holat ulanishda yuboriladi, progress boshqa o'yinchilarga yetib boradi."""
+
+    def setUp(self):
+        self.host = User.objects.create_user("host", password="abc")
+        self.guest = User.objects.create_user("guest", password="abc")
+        TextSample.objects.create(lang="en", category="story", title="T", body="hello world")
+        self.client.force_login(self.host)
+        self.code = post_json(self.client, "/api/races/", {"lang": "en", "category": "any", "max_players": 4}).json()["code"]
+        self.client.force_login(self.guest)
+        post_json(self.client, f"/api/races/{self.code}/join/")
+
+    def cookie_for(self, user):
+        client = Client()
+        client.force_login(user)
+        return [
+            (b"cookie", f"sessionid={client.cookies['sessionid'].value}".encode()),
+            (b"origin", b"http://localhost"),
+        ]
+
+    def communicator(self, user):
+        return WS(f"/ws/races/{self.code}/", self.cookie_for(user))
+
+    def test_progress_is_broadcast_to_other_players(self):
+        host_ws = self.communicator(self.host)
+        guest_ws = self.communicator(self.guest)
+
+        async def scenario():
+            self.assertTrue(await host_ws.connect())
+            self.assertTrue(await guest_ws.connect())
+            first = await host_ws.receive_json()
+            self.assertEqual(first["type"], "state")
+            self.assertEqual(len(first["state"]["participants"]), 2)
+            await guest_ws.receive_json()
+
+            # Poygani boshlangan holatga keltiramiz
+            await database_sync_to_async(self.start_race_in_past)()
+            await host_ws.send_json({"type": "progress", "correct": 5, "errors": 0})
+
+            message = await guest_ws.receive_json()
+            self.assertEqual(message["type"], "progress")
+            self.assertEqual(message["player"]["username"], "host")
+            self.assertEqual(message["player"]["correct"], 5)
+
+            await host_ws.close()
+            await guest_ws.close()
+
+        async_to_sync(scenario)()
+
+    def test_anonymous_socket_is_rejected(self):
+        async def scenario():
+            ws = WS(f"/ws/races/{self.code}/", [(b"origin", b"http://localhost")])
+            self.assertFalse(await ws.connect())
+
+        async_to_sync(scenario)()
+
+    def test_impossible_speed_is_capped(self):
+        self.start_race_in_past(seconds=0.1)
+        self.client.force_login(self.host)
+        post_json(self.client, f"/api/races/{self.code}/progress/", {"correct": 11, "errors": 0})
+        row = RaceParticipant.objects.get(race__code=self.code, user=self.host)
+        self.assertLess(row.correct, 11)
+        self.assertIsNone(row.finished_at)
+
+    def start_race_in_past(self, seconds=5):
+        race = Race.objects.get(code=self.code)
+        race.status = "running"
+        race.started_at = timezone.now() - timedelta(seconds=seconds)
+        race.save(update_fields=["status", "started_at"])

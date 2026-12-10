@@ -16,6 +16,7 @@ from .models import (
     Race,
     RaceParticipant,
 )
+from .realtime import apply_progress, broadcast_deleted, broadcast_state
 
 VALID_LANGS = {code for code, _ in LANG_CHOICES}
 
@@ -34,9 +35,25 @@ def race_card(race):
     }
 
 
+def participant_payload(p, total, user_id=None):
+    return {
+        "username": p.user.username,
+        "correct": p.correct,
+        "errors": p.errors,
+        "total": total,
+        "finished": p.finished_at is not None,
+        "position": p.position,
+        "wpm": p.wpm,
+        "accuracy": p.accuracy,
+        "is_me": user_id is not None and p.user_id == user_id,
+    }
+
+
 def race_state(race, user, now):
-    participants = race.participants.select_related("user")
+    """Poyga holati. user=None bo'lsa — hamma uchun bir xil (WebSocket orqali yuboriladi)."""
+    participants = list(race.participants.select_related("user"))
     total = len(race.text.body)
+    user_id = user.id if user is not None and user.is_authenticated else None
     return {
         "code": race.code,
         "status": race.status,
@@ -47,25 +64,15 @@ def race_state(race, user, now):
         "total_chars": total,
         "max_players": race.max_players,
         "host": race.host.username if race.host else None,
-        "is_host": race.host_id == user.id,
-        "is_member": participants.filter(user=user).exists(),
+        "is_host": user_id is not None and race.host_id == user_id,
+        "is_member": any(p.user_id == user_id for p in participants),
         "server_time": now.isoformat(),
         "started_at": race.started_at.isoformat() if race.started_at else None,
         "countdown_seconds": RACE_COUNTDOWN_SECONDS,
         "time_limit": RACE_TIME_LIMIT_SECONDS,
         "min_players": MIN_PLAYERS_TO_START,
         "participants": [
-            {
-                "username": p.user.username,
-                "correct": p.correct,
-                "errors": p.errors,
-                "total": total,
-                "finished": p.finished_at is not None,
-                "position": p.position,
-                "wpm": p.wpm,
-                "accuracy": p.accuracy,
-                "is_me": p.user_id == user.id,
-            }
+            participant_payload(p, total, user_id)
             for p in participants
         ],
     }
@@ -87,11 +94,14 @@ def remove_participant(participant):
     participant.delete()
     remaining = race.participants.order_by("joined_at")
     if not remaining.exists():
+        code = race.code
         race.delete()
+        broadcast_deleted(code)
         return
     if race.host_id == participant.user_id:
         race.host = remaining.first().user
         race.save(update_fields=["host"])
+    broadcast_state(race)
 
 
 @require_http_methods(["GET", "POST"])
@@ -157,7 +167,10 @@ def race_detail_api(request, code):
     if race is None:
         return json_error("race_not_found", status=404)
     now = timezone.now()
+    was_running = race.status == "running"
     race.settle(now)
+    if was_running and race.status == "finished":
+        broadcast_state(race, now)
     return JsonResponse(race_state(race, request.user, now))
 
 
@@ -176,6 +189,7 @@ def race_join_api(request, code):
                 return json_error("race_full", status=409)
             leave_other_waiting_races(request.user)
             RaceParticipant.objects.create(race=race, user=request.user)
+            transaction.on_commit(lambda: broadcast_state(race))
 
     return JsonResponse(race_state(race, request.user, timezone.now()))
 
@@ -212,6 +226,7 @@ def race_start_api(request, code):
     race.status = "running"
     race.started_at = now + timedelta(seconds=RACE_COUNTDOWN_SECONDS)
     race.save(update_fields=["status", "started_at"])
+    broadcast_state(race, now)
     return JsonResponse(race_state(race, request.user, now))
 
 
@@ -238,12 +253,7 @@ def race_progress_api(request, code):
         return json_error("not_member", status=403)
 
     now = timezone.now()
-    race.settle(now)
-    if race.status != "running":
-        return JsonResponse(race_state(race, request.user, now))
-    if now < race.started_at:
+    result = apply_progress(race, participant, correct, errors, now)
+    if result == "not_started":
         return json_error("not_started", status=409)
-
-    participant.record_progress(correct, errors, now)
-    race.settle(now)
     return JsonResponse(race_state(race, request.user, now))

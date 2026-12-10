@@ -8,6 +8,9 @@ Backend: Django. Frontend: HTML, CSS, JavaScript (vanilla). Interfeys tillari: O
 - **Yakka mashq** — til va mavzu tanlang, matnni yozing. Natija (so'z/daq, aniqlik, vaqt, xatolar) avtomatik saqlanadi.
 - **Tez yozish darslari** — harflar tushib kelayotganda ularni ushlaydigan o'yin. Darajalar ketma-ket ochiladi.
 - **Poyga** — lobby oching yoki kod bilan qo'shiling (2–15 kishi, mashina poygasi). Real vaqtda progress, sanoq va natijalar.
+- **Kunlik musobaqa** — har kuni har bir tilda hamma bitta matnni yozadi; kunlik reyting va kechagi g'oliblar.
+- **Daraja va nishonlar** — XP (to'g'ri yozilgan belgilar) bo'yicha daraja, 15 ta nishon (tezlik, g'alabalar, ketma-ket kunlar...).
+- **Ovoz** — poyga sanog'i, start va finish ovozlari (o'chirish tugmasi bor).
 - **Natijalar** — barcha mashq va poyga natijalari, grafik va jadval.
 - Matnlar: O'zbekcha, Русский, English; mavzular: oddiy hikoyalar, kompyuter, adabiyot.
 
@@ -66,4 +69,10 @@ static/css/      uslublar
 static/js/       i18n, umumiy API, yozish mexanizmi, sahifa skriptlari
 ```
 
-Poyga holati har 0.9 soniyada serverdan so'raladi (polling). Bu WebSocket'siz ishlaydi va localhost'da ham, oddiy hostingda ham barqaror.
+Poyga holati WebSocket (Django Channels, `/ws/races/<kod>/`) orqali real vaqtda yuboriladi. WebSocket ulanmasa, brauzer avtomatik ravishda har 0.9 soniyada so'rovga (polling) qaytadi.
+
+## Production
+
+- Muhit: `/etc/tezyozish.env` — `DJANGO_DB_NAME`/`DJANGO_DB_USER`/`DJANGO_DB_PASSWORD` berilsa PostgreSQL, `REDIS_URL` berilsa Redis kanal qatlami ishlatiladi. Lokalda ikkalasi ham kerak emas (SQLite + xotiradagi kanal qatlami).
+- Server: `requirements-prod.txt`, gunicorn + uvicorn worker (ASGI), oldida nginx (`/ws/` uchun Upgrade sarlavhalari).
+- Deploy: `main` ga push qilinganda GitHub Actions testlarni ishga tushiradi, o'tsa serverda `deploy/deploy.sh` bajariladi. Buning uchun repo sozlamalarida `DEPLOY_SSH_KEY` secret bo'lishi kerak.

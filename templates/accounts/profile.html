@@ -70,6 +70,22 @@
     </section>
   </div>
 </div>
+
+<section id="progressCard" class="card hidden" style="margin-top: 18px;">
+  <div class="level-head">
+    <div class="level-badge"><span data-i18n="level_label">Daraja</span><strong id="levelNum">1</strong></div>
+    <div class="level-body">
+      <div class="row" style="justify-content: space-between;">
+        <strong id="levelXp"></strong>
+        <span class="muted" id="levelNext"></span>
+      </div>
+      <div class="rank-bar" style="margin-top: 8px;"><div id="levelFill"></div></div>
+      <div class="level-stats" id="levelStats"></div>
+    </div>
+  </div>
+  <h2 style="margin-top: 22px;" data-i18n="badges_title">Nishonlar</h2>
+  <div id="badgeGrid" class="badge-grid"></div>
+</section>
 {% endblock %}
 
 {% block scripts %}

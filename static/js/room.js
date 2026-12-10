@@ -59,8 +59,21 @@
   let sendTimer = null;
   let pollTimer = null;
   let stopped = false;
+  let socket = null;
+  let socketLive = false;
+  let reconnectDelay = 1000;
+
+  const POLL_FAST = 900; // WebSocket ishlamasa
+  const POLL_SLOW = 5000; // WebSocket ishlasa — faqat zaxira
 
   const serverNow = () => Date.now() + serverOffset;
+
+  /* Ovoz: sanoqdagi har soniya, start, finish */
+  let lastCountdown = null;
+  let wentLive = false;
+  let finishSoundPlayed = false;
+  let soundReady = false; // birinchi yuklanishdagi holat uchun ovoz chalinmaydi
+  Sound.bindToggle($("soundToggle"));
   const startedMs = () => (race && race.started_at ? new Date(race.started_at).getTime() : 0);
 
   function statusLabel(status) {
@@ -87,8 +100,19 @@
     }
   }
 
+  /* WebSocket holati hamma uchun bir xil keladi — "men"ni shu yerda belgilaymiz */
+  function personalize(state) {
+    const myName = TZ.state.user && TZ.state.user.username;
+    state.participants.forEach((p) => {
+      p.is_me = p.username === myName;
+    });
+    state.is_host = state.host === myName;
+    state.is_member = state.participants.some((p) => p.is_me);
+    return state;
+  }
+
   function applyState(state) {
-    race = state;
+    race = personalize(state);
     serverOffset = new Date(state.server_time).getTime() - Date.now();
     els.notFound.classList.add("hidden");
     els.body.classList.remove("hidden");
@@ -104,7 +128,10 @@
       engine.setEnabled(false);
     }
 
-    if (race.status === "finished") stopPolling();
+    if (race.status === "finished") {
+      stopPolling();
+      if (socket) socket.close();
+    }
     renderControls();
     renderPlayers();
     renderTrack();
@@ -174,6 +201,17 @@
     const errors = engine.errors;
     if (correct === lastSent.correct && errors === lastSent.errors) return;
     lastSent = { correct, errors };
+    if (socketLive) {
+      socket.send(JSON.stringify({ type: "progress", correct, errors }));
+      // O'zimizni darhol yangilaymiz, server javobini kutmasdan
+      const mine = me();
+      if (mine && race.status === "running") {
+        mine.correct = Math.max(mine.correct, correct);
+        renderPlayers();
+        renderTrack();
+      }
+      return;
+    }
     try {
       applyState(
         await TZ.api("/api/races/" + encodeURIComponent(code) + "/progress/", {
@@ -288,7 +326,21 @@
 
     els.countdownPanel.classList.toggle("hidden", !counting);
     if (counting) {
-      els.countdownNum.textContent = Math.max(1, Math.ceil((started - now) / 1000));
+      const n = Math.max(1, Math.ceil((started - now) / 1000));
+      els.countdownNum.textContent = n;
+      if (n !== lastCountdown) {
+        lastCountdown = n;
+        if (soundReady) Sound.play("tick");
+      }
+    }
+    if (live && !wentLive && soundReady) {
+      wentLive = true;
+      // Sahifa poyga o'rtasida ochilgan bo'lsa "start" ovozi kerak emas
+      if (now - started < 2000) Sound.play("go");
+    }
+    if (soundReady && !finishSoundPlayed && mine && (mine.finished || race.status === "finished")) {
+      finishSoundPlayed = true;
+      Sound.play(mine.finished ? "finish" : "lose");
     }
 
     if (race.status === "running" && live) {
@@ -311,8 +363,63 @@
 
   function stopPolling() {
     stopped = true;
-    if (pollTimer) clearInterval(pollTimer);
+    if (pollTimer) clearTimeout(pollTimer);
     pollTimer = null;
+  }
+
+  function schedulePoll() {
+    if (stopped) return;
+    clearTimeout(pollTimer);
+    pollTimer = setTimeout(async () => {
+      if (!document.hidden) await fetchState();
+      schedulePoll();
+    }, socketLive ? POLL_SLOW : POLL_FAST);
+  }
+
+  /* ---------- WebSocket ---------- */
+
+  function applyPlayer(player) {
+    if (!race) return;
+    const index = race.participants.findIndex((p) => p.username === player.username);
+    if (index < 0) return;
+    const mine = race.participants[index];
+    // O'z progressimizni orqaga qaytarmaymiz (tarmoq kechikishi)
+    if (mine.is_me) player.correct = Math.max(player.correct, mine.correct);
+    race.participants[index] = Object.assign({}, mine, player, { is_me: mine.is_me });
+    renderPlayers();
+    renderTrack();
+  }
+
+  function connectSocket() {
+    if (!("WebSocket" in window) || stopped) return;
+    const scheme = location.protocol === "https:" ? "wss://" : "ws://";
+    socket = new WebSocket(scheme + location.host + "/ws/races/" + encodeURIComponent(code) + "/");
+
+    socket.addEventListener("open", () => {
+      socketLive = true;
+      reconnectDelay = 1000;
+      schedulePoll();
+    });
+    socket.addEventListener("message", (event) => {
+      let msg;
+      try {
+        msg = JSON.parse(event.data);
+      } catch (e) {
+        return;
+      }
+      if (msg.type === "state") applyState(msg.state);
+      else if (msg.type === "progress") applyPlayer(msg.player);
+      else if (msg.type === "deleted") fetchState();
+    });
+    socket.addEventListener("close", () => {
+      const wasLive = socketLive;
+      socketLive = false;
+      socket = null;
+      if (stopped) return;
+      if (wasLive) schedulePoll(); // tezkor polling'ga qaytamiz
+      setTimeout(connectSocket, reconnectDelay);
+      reconnectDelay = Math.min(reconnectDelay * 2, 15000);
+    });
   }
 
   /* ---------- Ishga tushirish ---------- */
@@ -337,10 +444,15 @@
   }
 
   await fetchState();
+  if (race) {
+    const mine = me();
+    finishSoundPlayed = race.status === "finished" || Boolean(mine && mine.finished);
+    wentLive = race.status === "running" && serverNow() >= startedMs() + 2000;
+  }
+  soundReady = true;
   if (!stopped) {
-    pollTimer = setInterval(() => {
-      if (!document.hidden) fetchState();
-    }, 900);
+    schedulePoll();
+    connectSocket();
   }
   setInterval(tick, 200);
 })();

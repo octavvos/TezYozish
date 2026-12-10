@@ -116,6 +116,7 @@
       const row = await TZ.api("/api/lessons/progress/", { method: "POST", body });
       progress[row.level] = { completed: row.completed, best_caught: row.best_caught };
       renderLevels();
+      TZ.announceBadges(row.new_badges);
     } catch (error) {
       TZ.toast(error.message, "error");
     }

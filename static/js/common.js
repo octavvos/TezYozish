@@ -171,7 +171,17 @@ const TZ = (() => {
     state.userPromise = refreshUser();
   }
 
+  /* Yangi nishonlar haqida xabar (kalitlar API'dan keladi) */
+  function announceBadges(keys) {
+    if (!keys || !keys.length) return;
+    if (typeof Sound !== "undefined") Sound.play("badge");
+    keys.forEach((key, i) => {
+      setTimeout(() => toast("🏅 " + t("badge_new") + ": " + t("badge_" + key), "success"), i * 2600);
+    });
+  }
+
   return {
+    announceBadges,
     api,
     toast,
     escapeHtml,

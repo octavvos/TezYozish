@@ -1,10 +1,16 @@
 from django.db.models import Avg, Count, Max
 from django.http import JsonResponse
+from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
 from config.utils import api_login_required, json_error, parse_json
 
+from .achievements import achievements_payload, check_achievements
+from .daily import challenge_for
 from .models import CATEGORY_CHOICES, LANG_CHOICES, LessonProgress, TextSample, TypingSession, calculate_metrics
+
+# 300 so'z/daqiqadan tez yozish inson uchun imkonsiz — bunday natija saqlanmaydi.
+MAX_WPM = 300
 
 VALID_LANGS = {code for code, _ in LANG_CHOICES}
 VALID_CATEGORIES = {code for code, _ in CATEGORY_CHOICES}
@@ -74,15 +80,25 @@ def sessions_api(request):
     except (TypeError, ValueError, TextSample.DoesNotExist):
         return json_error("bad_request")
 
+    mode = str(data.get("mode", "solo"))
+    if mode not in ("solo", "daily"):
+        return json_error("bad_request")
+    if mode == "daily":
+        challenge = challenge_for(timezone.localdate(), text.lang)
+        if challenge is None or challenge.text_id != text.id:
+            return json_error("daily_expired", status=409)
+
     total = len(text.body)
     if not (0 <= correct <= total) or errors < 0 or not (0 < seconds <= 3600):
         return json_error("bad_request")
 
     wpm, accuracy = calculate_metrics(correct, errors, seconds)
+    if wpm > MAX_WPM:
+        return json_error("too_fast")
     session = TypingSession.objects.create(
         user=request.user,
         text=text,
-        mode="solo",
+        mode=mode,
         lang=text.lang,
         correct_chars=correct,
         errors=errors,
@@ -91,7 +107,15 @@ def sessions_api(request):
         wpm=wpm,
         accuracy=accuracy,
     )
-    return JsonResponse(session_payload(session), status=201)
+    payload = session_payload(session)
+    payload["new_badges"] = check_achievements(request.user)
+    return JsonResponse(payload, status=201)
+
+
+@require_GET
+@api_login_required
+def achievements_api(request):
+    return JsonResponse(achievements_payload(request.user))
 
 
 def history_response(request):
@@ -156,5 +180,10 @@ def lesson_progress_api(request):
     progress.completed = progress.completed or passed
     progress.save()
     return JsonResponse(
-        {"level": progress.level, "completed": progress.completed, "best_caught": progress.best_caught}
+        {
+            "level": progress.level,
+            "completed": progress.completed,
+            "best_caught": progress.best_caught,
+            "new_badges": check_achievements(request.user),
+        }
     )

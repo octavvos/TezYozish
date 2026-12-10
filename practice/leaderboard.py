@@ -13,7 +13,7 @@ MIN_SESSIONS = 3
 ROW_LIMIT = 50
 PERIOD_DAYS = {"week": 7, "month": 30, "all": None}
 VALID_LANGS = {code for code, _ in LANG_CHOICES}
-VALID_MODES = {"all", "solo", "race"}
+VALID_MODES = {"all", "solo", "race", "daily"}
 
 
 @require_GET

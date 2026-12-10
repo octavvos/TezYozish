@@ -31,6 +31,7 @@
         <a href="{% url 'practice:practice' %}" data-i18n="nav_practice">Mashq</a>
         <a href="{% url 'practice:lessons' %}" data-i18n="nav_lessons">Darslar</a>
         <a href="{% url 'races:lobby' %}" data-i18n="nav_race">Poyga</a>
+        <a href="{% url 'practice:daily' %}" data-i18n="nav_daily">Kunlik</a>
         <a href="{% url 'practice:leaderboard' %}" data-i18n="nav_leaderboard">Reyting</a>
         <a href="{% url 'practice:history' %}" data-i18n="nav_history">Natijalar</a>
       </nav>
@@ -54,6 +55,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="{% static 'js/i18n.js' %}"></script>
+  <script src="{% static 'js/sound.js' %}"></script>
   <script src="{% static 'js/common.js' %}"></script>
   {% block scripts %}{% endblock %}
 </body>

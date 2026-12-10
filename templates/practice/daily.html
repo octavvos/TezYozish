@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="page-head">
+  <h1 data-i18n="daily_title">Kunlik musobaqa</h1>
+  <p data-i18n="daily_sub">Bugun hamma bitta matnni yozadi. Istalgancha urinishingiz mumkin — eng yaxshi natijangiz reytingga tushadi.</p>
+</div>
+
+<div class="card toolbar">
+  <div class="field">
+    <label for="dailyLang" data-i18n="label_text_lang">Matn tili</label>
+    <select id="dailyLang">
+      <option value="uz">O'zbekcha</option>
+      <option value="ru">Русский</option>
+      <option value="en">English</option>
+    </select>
+  </div>
+  <div class="daily-meta">
+    <span class="pill" id="dailyDate"></span>
+    <span class="pill" id="dailyLeft"></span>
+  </div>
+  <button id="dailyRestart" class="btn btn-ghost" type="button" data-i18n="btn_restart">Qayta boshlash</button>
+  <button id="soundToggle" class="icon-btn" type="button">🔊</button>
+</div>
+
+<div class="daily-layout">
+  <div>
+    <div class="stats">
+      <div class="stat"><span data-i18n="stat_speed">Tezlik</span><strong id="statWpm">0</strong></div>
+      <div class="stat"><span data-i18n="stat_accuracy">Aniqlik</span><strong id="statAcc">100%</strong></div>
+      <div class="stat"><span data-i18n="stat_time">Vaqt</span><strong id="statTime">0:00</strong></div>
+      <div class="stat"><span data-i18n="daily_my_rank">Mening o'rnim</span><strong id="statRank">—</strong></div>
+    </div>
+
+    <div class="card typing-card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+        <strong id="dailyTitle"></strong>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div id="progressFill" class="progress-fill"></div></div>
+      <div id="textDisplay" class="text-display" aria-live="off"></div>
+      <input id="typeInput" class="input type-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-placeholder="type_here" placeholder="Bu yerga yozing...">
+
+      <div id="resultCard" class="result-card hidden" role="status">
+        <div class="muted" data-i18n="result_title">Natija</div>
+        <div class="row" style="margin-top: 8px; align-items: flex-end;">
+          <div>
+            <div class="big" id="resWpm">0</div>
+            <div class="muted" data-i18n="wpm_unit">so'z/daq</div>
+          </div>
+          <div>
+            <div class="big" id="resAcc">0%</div>
+            <div class="muted" data-i18n="stat_accuracy">Aniqlik</div>
+          </div>
+          <div class="row-end" style="flex: 0 0 auto;">
+            <button id="againBtn" class="btn btn-primary" type="button" data-i18n="daily_try_again">Yana urinish</button>
+          </div>
+        </div>
+        <p id="resultNotice" class="notice"></p>
+      </div>
+    </div>
+  </div>
+
+  <aside class="grid" style="gap: 18px;">
+    <section class="card">
+      <h2 data-i18n="daily_ranking">Bugungi reyting</h2>
+      <div class="table-wrap">
+        <table class="results compact">
+          <thead>
+            <tr>
+              <th data-i18n="lb_rank">O'rin</th>
+              <th data-i18n="lb_player">Foydalanuvchi</th>
+              <th data-i18n="stat_speed">Tezlik</th>
+            </tr>
+          </thead>
+          <tbody id="dailyBody"></tbody>
+        </table>
+      </div>
+      <div id="dailyEmpty" class="empty hidden" data-i18n="daily_empty">Bugun hali hech kim yozmadi. Birinchi bo'ling!</div>
+    </section>
+
+    <section class="card hidden" id="yesterdayCard">
+      <h2 data-i18n="daily_yesterday">Kechagi g'oliblar</h2>
+      <p class="hint" id="yesterdayTitle" style="margin-bottom: 10px;"></p>
+      <ol id="yesterdayList" class="winners"></ol>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/typing.js' %}"></script>
+<script src="{% static 'js/daily.js' %}"></script>
+{% endblock %}

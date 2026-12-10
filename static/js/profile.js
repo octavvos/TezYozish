@@ -8,6 +8,51 @@
   }
   $("profileBody").classList.remove("hidden");
 
+  /* ---------- Daraja va nishonlar ---------- */
+  let progress = null;
+
+  function renderProgress() {
+    if (!progress) return;
+    const p = progress;
+    const span = p.next_level - p.level_start;
+    $("levelNum").textContent = p.level;
+    $("levelXp").textContent = t("level_xp", { xp: p.xp.toLocaleString() });
+    $("levelNext").textContent = t("level_next", { n: (p.next_level - p.xp).toLocaleString(), level: p.level + 1 });
+    $("levelFill").style.width = Math.min(100, ((p.xp - p.level_start) / span) * 100).toFixed(1) + "%";
+    const s = p.stats;
+    $("levelStats").innerHTML = [
+      ["🔥", t("stat_streak", { n: s.streak })],
+      ["🏁", t("stat_races", { n: s.races, w: s.race_wins })],
+      ["⚡", t("stat_best", { n: s.best_wpm })],
+      ["📝", t("stat_texts", { n: s.sessions })],
+    ]
+      .map(([icon, text]) => "<span>" + icon + " " + TZ.escapeHtml(text) + "</span>")
+      .join("");
+
+    const grid = $("badgeGrid");
+    grid.innerHTML = "";
+    p.badges.forEach((b) => {
+      const el = document.createElement("div");
+      el.className = "badge" + (b.earned ? " earned" : "");
+      el.title = t("badge_" + b.key + "_desc");
+      el.innerHTML =
+        '<span class="badge-icon" aria-hidden="true">' + b.icon + "</span>" +
+        "<strong>" + TZ.escapeHtml(t("badge_" + b.key)) + "</strong>" +
+        "<small>" + TZ.escapeHtml(b.earned ? new Date(b.earned_at).toLocaleDateString() : t("badge_" + b.key + "_desc")) + "</small>";
+      grid.appendChild(el);
+    });
+  }
+
+  try {
+    progress = await TZ.api("/api/achievements/");
+    $("progressCard").classList.remove("hidden");
+    renderProgress();
+    TZ.announceBadges(progress.new_badges);
+  } catch (error) {
+    /* nishonlarsiz ham profil ishlaydi */
+  }
+  document.addEventListener("langchange", renderProgress);
+
   const els = {
     avatarImg: $("avatarImg"),
     avatarFallback: $("avatarFallback"),

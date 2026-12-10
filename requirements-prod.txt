@@ -1,0 +1,6 @@
+-r requirements.txt
+psycopg[binary]>=3.2
+channels-redis>=4.2
+gunicorn>=23
+uvicorn[standard]>=0.30
+uvicorn-worker>=0.3

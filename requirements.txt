@@ -1,3 +1,4 @@
 Django>=5.2,<7
 whitenoise>=6.7
 Pillow>=11.0
+channels>=4.2

@@ -1,74 +1,1100 @@
 [
   {
-    "lang": "uz", "category": "story", "title": "Ertalabki yomg'ir",
+    "lang": "uz",
+    "category": "story",
+    "title": "Ertalabki yomg'ir",
     "body": "Ertalab osmon bulutga o'ralgan edi. Dilshod derazadan qarab, bugun maktabga soyabon olib borish kerakligini tushundi. Onasi uni nonushtaga chaqirdi. Stol ustida issiq choy va yangi non turardi. Dilshod tez-tez tishlab, sumkasini yig'ishtirdi. Eshikdan chiqqanda yomg'ir sekin yog'a boshladi, lekin u xursand edi, chunki yo'lda do'sti Akmal bilan uchrashishi kerak edi."
   },
   {
-    "lang": "uz", "category": "story", "title": "Bozor kuni",
+    "lang": "uz",
+    "category": "story",
+    "title": "Bozor kuni",
     "body": "Shanba kuni oila bozorga bordi. Bobo qovun tanlashni yaxshi bilardi. U har bir qovunni hidlab, qo'li bilan sinab ko'rardi. Nodira esa olma va uzumga qarardi. Sotuvchi ayol ularga kulib qaradi va narxlarni aytdi. Oxirida ular sumkani to'ldirib, uyga quvnoq holda qaytishdi."
   },
   {
-    "lang": "uz", "category": "computer", "title": "Klaviatura asoslari",
+    "lang": "uz",
+    "category": "computer",
+    "title": "Klaviatura asoslari",
     "body": "Kompyuter klaviaturasida harflar bir necha qatorda joylashgan. O'rta qatorda f va j harflari bor, ularda kichik bo'rtma bo'ladi. Shu bo'rtmalarga barmoqni qo'yib, qolgan tugmalarni tasavvurda topish mumkin. Har kuni o'n daqiqa mashq qilsangiz, qo'l tez o'rganadi va ko'z klaviaturaga qaramasdan yozishni boshlaydi."
   },
   {
-    "lang": "uz", "category": "computer", "title": "Fayllar va xavfsizlik",
+    "lang": "uz",
+    "category": "computer",
+    "title": "Fayllar va xavfsizlik",
     "body": "Internet orqali biz xabar yuboramiz, video ko'ramiz va kerakli ma'lumotlarni topamiz. Har bir fayl kompyuterda papkalarga bo'linib saqlanadi. Muhim hujjatlarni vaqti-vaqti bilan zaxiraga ko'chirib qo'yish kerak, chunki qurilma kutilmaganda ishdan chiqishi mumkin. Parollarni esa hech kimga aytmaslik va murakkab qilib tanlash lozim."
   },
   {
-    "lang": "uz", "category": "literature", "title": "Eski shahar",
+    "lang": "uz",
+    "category": "literature",
+    "title": "Eski shahar",
     "body": "Qadimgi shaharning tor ko'chalarida kechki shamol esardi. Devorlarga o'tgan asrlardan qolgan xatlar yopishtirilgan edi. Bir chol har kuni shu yerga kelib, kitob o'qirdi va o'tkinchilarga salom berardi. Uning ko'zlarida hayot tajribasi va sokin mehr bor edi. Yosh shoirlar uning yonida to'xtab, so'zning qadrini o'rganishardi."
   },
   {
-    "lang": "uz", "category": "literature", "title": "Tog' qishlog'i",
+    "lang": "uz",
+    "category": "literature",
+    "title": "Tog' qishlog'i",
     "body": "Tog' yonbag'rida kichik qishloq joylashgan edi. Bahorda butun vodiy yashil gilamga o'ralar, daryo esa tez oqardi. Qishloq aholisi mehnatsevar edi: dehqonlar dalada, bolalar esa maktab ostonasida kun kechirardi. Keksalar yo'l boshida o'tirib, nevaralariga ertaklar aytib berishni yaxshi ko'rardi."
   },
   {
-    "lang": "ru", "category": "story", "title": "Утро дождя",
+    "lang": "ru",
+    "category": "story",
+    "title": "Утро дождя",
     "body": "Утром небо было затянуто тучами. Дилшод посмотрел в окно и понял, что сегодня нужно взять зонт. Мама позвала его завтракать. На столе стояли горячий чай и свежий хлеб. Дилшод быстро поел, собрал рюкзак и вышел на улицу. Дождь только начинался, но он радовался, ведь по дороге его ждал друг Акмал."
   },
   {
-    "lang": "ru", "category": "story", "title": "Воскресный рынок",
+    "lang": "ru",
+    "category": "story",
+    "title": "Воскресный рынок",
     "body": "В субботу вся семья отправилась на рынок. Дедушка знал толк в дынях: он аккуратно нюхал каждую и осторожно постукивал по корке. Мама выбирала яблоки и виноград, а дочка весело перебегала от прилавка к прилавку. Продавец улыбнулся и назвал цену. В конце дня сумки были полны, и все возвращались домой в хорошем настроении."
   },
   {
-    "lang": "ru", "category": "computer", "title": "Клавиатура",
+    "lang": "ru",
+    "category": "computer",
+    "title": "Клавиатура",
     "body": "На клавиатуре компьютера буквы расположены в несколько рядов. На клавишах F и J есть небольшие выступы, которые помогают нащупать их без взгляда. Поставьте пальцы на домашний ряд и старайтесь не смотреть вниз. Если заниматься по десять минут каждый день, руки быстро запомнят расположение клавиш, и печать станет уверенной."
   },
   {
-    "lang": "ru", "category": "computer", "title": "Файлы и безопасность",
+    "lang": "ru",
+    "category": "computer",
+    "title": "Файлы и безопасность",
     "body": "Все файлы на компьютере хранятся в папках, поэтому важно давать им понятные названия. Регулярно делайте резервную копию важных документов на внешний диск или в облако. Пароли не стоит записывать на листке рядом с компьютером. Лучше использовать длинные пароли из букв, цифр и знаков и не повторять их на разных сайтах."
   },
   {
-    "lang": "ru", "category": "literature", "title": "Старый город",
+    "lang": "ru",
+    "category": "literature",
+    "title": "Старый город",
     "body": "Старый город просыпался медленно. По узким улочкам тянулся запах свежего хлеба, а на площади одна за другой открывались ставни первых лавок. Каждое утро старик сидел на скамье у фонтана и читал книгу в потрёпанном переплёте. Прохожие здоровались с ним, и он всегда отвечал тихой улыбкой. Казалось, в этих страницах хранилась целая жизнь."
   },
   {
-    "lang": "ru", "category": "literature", "title": "Деревня у холма",
+    "lang": "ru",
+    "category": "literature",
+    "title": "Деревня у холма",
     "body": "Деревня стояла у подножия холма, среди садов и полей. Весной над долиной цвели яблони, а река неслась вниз, громко разговаривая с камнями. Люди трудились с рассвета до заката, но вечерами собирались под старым орехом. Там пели песни, рассказывали истории и вспоминали тех, кто уехал далеко и давно не возвращался."
   },
   {
-    "lang": "en", "category": "story", "title": "Rainy Morning",
+    "lang": "en",
+    "category": "story",
+    "title": "Rainy Morning",
     "body": "The sky was covered with clouds when Sam looked out of the window. He grabbed his umbrella and went downstairs for breakfast. His mother had prepared warm tea and fresh bread. Sam ate quickly, packed his bag, and stepped outside. The rain was just starting, but he did not mind. His best friend Leo was waiting at the corner, and they had a lot to talk about."
   },
   {
-    "lang": "en", "category": "story", "title": "The Market",
+    "lang": "en",
+    "category": "story",
+    "title": "The Market",
     "body": "On Saturday morning the whole family went to the market. Grandpa knew exactly how to pick a good melon. He smelled each one carefully and tapped its skin with his fingers. Anna looked at the apples and grapes, while the little dog ran between the stalls. The seller smiled and told them the prices. By noon the bags were full, and everyone walked home happy and tired."
   },
   {
-    "lang": "en", "category": "computer", "title": "Keyboard Basics",
+    "lang": "en",
+    "category": "computer",
+    "title": "Keyboard Basics",
     "body": "A computer keyboard has letters arranged in several rows. The keys F and J have small bumps that help you find the home position without looking down. Place your index fingers on these keys and rest your other fingers on the neighboring keys. Practice for ten minutes every day, and soon your hands will remember where each letter is. Speed comes later; accuracy comes first."
   },
   {
-    "lang": "en", "category": "computer", "title": "Files and Passwords",
+    "lang": "en",
+    "category": "computer",
+    "title": "Files and Passwords",
     "body": "Every file on your computer should have a clear name and a place in a folder. Make regular backups of important documents to an external drive or to the cloud. A device can break at any time, so do not wait for a problem. Use long passwords with letters, numbers, and symbols, and never reuse the same password on different websites."
   },
   {
-    "lang": "en", "category": "literature", "title": "The Old Town",
+    "lang": "en",
+    "category": "literature",
+    "title": "The Old Town",
     "body": "The old town woke up slowly. Narrow streets carried the smell of fresh bread, and the shutters of the first shops opened one by one. Every morning an old man sat on a bench near the fountain and read a book with a worn cover. Passers-by greeted him, and he always answered with a quiet smile. It seemed that the pages held an entire life."
   },
   {
-    "lang": "en", "category": "literature", "title": "The Village on the Hill",
+    "lang": "en",
+    "category": "literature",
+    "title": "The Village on the Hill",
     "body": "A small village stood at the foot of a green hill, surrounded by orchards and fields. In spring the valley bloomed white and pink, and the river ran fast over the stones. People worked from sunrise to sunset, but in the evenings they gathered under a huge walnut tree. There they sang songs, told stories, and remembered those who had left long ago and never came back."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Bobomning bog'i",
+    "body": "Har yozda bobomning bog'iga borardim. U yerda olma, o'rik va uzum ko'p edi. Bobom ertalab barvaqt turib, daraxtlarni sug'orardi. Men esa unga suv tashishda yordam berardim. Tushda biz so'ri ustida o'tirib, salqin choy ichardik. Bobom yoshligidagi qiziq voqealarni so'zlab berardi, men esa diqqat bilan tinglardim."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Yangi velosiped",
+    "body": "Tug'ilgan kunimda dadam menga ko'k rangli velosiped sovg'a qildi. Avvaliga muvozanatni saqlay olmadim va bir necha marta yiqildim. Akam orqamdan ushlab, sabr bilan o'rgatdi. Uchinchi kuni men birinchi marta o'zim haydab ketdim. Shamol yuzimga urilib, yuragim quvonchdan tez urardi."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Kutubxonada",
+    "body": "Shanba kuni Nilufar shahar kutubxonasiga bordi. Javonlarda minglab kitoblar tizilgan edi. Kutubxonachi opa unga sarguzasht kitoblari bo'limini ko'rsatdi. Nilufar dengiz sayohati haqidagi kitobni tanladi va deraza yonidagi stolga o'tirdi. U shunchalik berilib o'qidiki, vaqt qanday o'tganini sezmay qoldi."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Qor yog'gan kun",
+    "body": "Ertalab uyg'onib, derazadan qarasam, hamma yoq oppoq bo'lib qolibdi. Hovlidagi daraxtlar ham, mashinalar ham qor bilan qoplangan edi. Ukam bilan tezda kiyinib, tashqariga chiqdik. Biz katta qorbobo yasadik, unga sabzidan burun va ko'mirdan ko'z qo'ydik. Keyin qo'shni bolalar bilan qor otishib o'ynadik."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Oshxonadagi sir",
+    "body": "Buvim palov pishirishni juda yaxshi bilardi. Bir kuni men undan sirini so'radim. U kulib, sabzini ingichka to'g'rash va guruchni yaxshilab yuvish kerakligini aytdi. Eng muhimi, ovqatni shoshmasdan va yaxshi kayfiyat bilan pishirish ekan. O'sha kuni biz birga palov damladik va butun oila maqtadi."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Futbol o'yini",
+    "body": "Maktabimiz jamoasi qo'shni maktab bilan final o'yinida uchrashdi. Birinchi bo'limda biz bir gol o'tkazib yubordik. Tanaffusda murabbiy bizni ruhlantirib, birga harakat qilishni so'radi. Ikkinchi bo'limda Javohir chiroyli zarba bilan hisobni tengladi. O'yin oxirida esa men burchakdan kelgan to'pni darvozaga kiritdim."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Do'stimning maktubi",
+    "body": "Do'stim Sardor boshqa shaharga ko'chib ketganiga bir yil bo'ldi. Bugun pochtadan undan xat keldi. U yangi maktabi, yangi do'stlari va shahar yonidagi katta ko'l haqida yozibdi. Xat oxirida yozgi ta'tilda meni mehmonga chaqiribdi. Men darhol javob yozishga o'tirdim va unga ko'p savollar berdim."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Bahor kelganda",
+    "body": "Mart oyi boshlanishi bilan havo isiy boshladi. Ariqlarda suv jildirab oqar, daraxtlar kurtak chiqarardi. Onam hovlida gullar ekish uchun joy tayyorladi. Men lola va rayhon urug'larini ekdim. Har kuni ertalab ularni sug'orib, qachon unib chiqishini kutardim. Bir hafta o'tib, yerdan kichkina yashil barglar ko'rindi."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Avtobusdagi uchrashuv",
+    "body": "Ishga ketayotib avtobusda eski sinfdoshim Dilnozani uchratdim. U hozir shifokor bo'lib ishlayotgan ekan. Biz maktab yillarini, o'qituvchilarimizni va sinfdagi kulgili voqealarni esladik. Yo'l qisqa tuyuldi. Xayrlashayotganda telefon raqamlarimizni almashdik va dam olish kuni choyxonada uchrashishga kelishdik."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Kichik bog'bon",
+    "body": "Aziz derazasi oldiga kichik tuvakda pomidor ko'chati ekdi. U har kuni tuproqni tekshirib, kerak bo'lsa suv quyardi. Bir oydan keyin ko'chatda sariq gullar ochildi. Keyinroq esa kichkina yashil mevalar paydo bo'ldi. Pomidorlar qizarganda Aziz ularni terib, oilasiga salat tayyorlab berdi. Hamma uning mehnatini maqtadi."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Yo'qolgan mushuk",
+    "body": "Bir kuni kechqurun mushugimiz Paxmoq uyga qaytmadi. Biz butun mahallani aylanib chiqdik, qo'shnilardan so'radik. Hech kim uni ko'rmagan ekan. Ertasi kuni ertalab eshik oldidan sekin miyovlagan ovoz eshitildi. Eshikni ochsak, Paxmoq ochiqib, charchab o'tirgan ekan. Biz uni quchoqlab, mazali ovqat berdik."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Birinchi ish kuni",
+    "body": "Kamola universitetni tugatgach, kompaniyaga dizayner bo'lib ishga kirdi. Birinchi kuni u biroz hayajonlangan edi. Hamkasblari uni iliq kutib olishdi va ofisni ko'rsatishdi. Rahbari unga birinchi vazifani tushuntirdi. Kun oxirida Kamola ishini topshirdi va rahbari uni maqtadi. U uyga xursand kayfiyatda qaytdi."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Tog'ga sayohat",
+    "body": "Yozgi ta'tilda biz oilamiz bilan Chimyon tog'lariga bordik. Havosi toza va salqin edi. Ertalab soy bo'yida nonushta qildik, keyin so'qmoq bo'ylab tepaga chiqdik. Yo'lda rang-barang gullar va kichik sharsharani ko'rdik. Cho'qqiga chiqqanimizda butun vodiy oyoq ostimizda yastanib yotardi."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Non yopish",
+    "body": "Shanba kuni ertalab onam tandirda non yopdi. Men xamir qorishda yordam berdim. Onam xamirni yumaloq qilib, o'rtasini chekich bilan naqshladi. Tandir qizigach, nonlarni devoriga yopishtirdi. Bir ozdan so'ng butun hovliga issiq nonning yoqimli hidi tarqaldi. Qo'shnilarga ham bir nechta non olib chiqdik."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Yomg'irdagi soyabon",
+    "body": "Kuzning bir kunida maktabdan qaytayotganimda kuchli yomg'ir boshlandi. Soyabonimni uyda unutib qoldirgan edim. Bekatda bir keksa ayol menga soyabonini uzatdi va birga yurishni taklif qildi. U ham bizning ko'chada yashar ekan. Uyga yetganimda unga rahmat aytdim. Ertasi kuni onam bilan unga shirinlik olib bordik."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Shaxmat turniri",
+    "body": "Temur maktab shaxmat turnirida qatnashdi. Birinchi o'yinda u tez yutdi, lekin ikkinchisida qiyin raqibga duch keldi. O'yin uzoq davom etdi va Temur har bir yurishni sinchiklab o'yladi. Oxirida u raqibining shohini burchakka qamab, mot qildi. Final o'yinida durang bo'ldi va u ikkinchi o'rinni egalladi."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Hovlidagi tut",
+    "body": "Hovlimiz o'rtasida katta tut daraxti bor. Uni bobom ekkan ekan. Yozda tut pishganda bolalar daraxt tagiga yig'ilishadi. Biz uning ostiga dasturxon yozib, shirin mevalarni teramiz. Daraxtning soyasi shunchalik qalinki, eng issiq kunlarda ham u yer salqin bo'ladi. Kechqurunlari oilamiz shu yerda choy ichadi."
+  },
+  {
+    "lang": "uz",
+    "category": "story",
+    "title": "Ko'rgazmaga tayyorgarlik",
+    "body": "Sinfimiz fan ko'rgazmasi uchun quyosh energiyasi bilan ishlaydigan kichik mashina yasashga qaror qildi. Biz guruhlarga bo'lindik: kimdir panelni o'rnatdi, kimdir g'ildiraklarni yasadi. Birinchi sinovda mashina joyidan qimirlamadi. Simlarni qayta ulaganimizdan keyin esa u quyoshda sekin yura boshladi va hammamiz qarsak chaldik."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Operatsion tizim",
+    "body": "Operatsion tizim kompyuterning asosiy dasturidir. U qurilmalar, xotira va boshqa dasturlar ishini boshqaradi. Eng mashhur operatsion tizimlar Windows, macOS va Linux hisoblanadi. Telefonlarda esa Android va iOS keng tarqalgan. Operatsion tizimni muntazam yangilab turish xavfsizlik va barqarorlik uchun juda muhim."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Internet qanday ishlaydi",
+    "body": "Internet millionlab kompyuterlarni bir-biri bilan bog'laydigan ulkan tarmoqdir. Siz sayt manzilini yozganingizda, brauzer so'rovni serverga yuboradi. Server esa sahifa ma'lumotlarini kichik paketlarga bo'lib qaytaradi. Bu paketlar turli yo'llar orqali harakatlanib, kompyuteringizda qayta yig'iladi va sahifa ekranda paydo bo'ladi."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Kuchli parol",
+    "body": "Kuchli parol kamida o'n ikki belgidan iborat bo'lishi kerak. Unda katta va kichik harflar, raqamlar hamda maxsus belgilar bo'lgani yaxshi. Tug'ilgan kun yoki ism kabi oson topiladigan so'zlardan foydalanmang. Har bir sayt uchun alohida parol o'ylab toping. Parollarni eslab qolish uchun maxsus parol menejeridan foydalanish mumkin."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Dasturlash tili",
+    "body": "Dasturlash tili kompyuterga buyruq berish uchun ishlatiladi. Python, JavaScript va Java eng ko'p o'rganiladigan tillardan hisoblanadi. Python sodda sintaksisi tufayli yangi boshlovchilar uchun qulay. JavaScript esa veb sahifalarni jonlantirish uchun ishlatiladi. Dasturlashni o'rganishning eng yaxshi yo'li har kuni kichik masalalar yechishdir."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Bulutli xizmatlar",
+    "body": "Bulutli xizmatlar fayllarni internetdagi serverlarda saqlash imkonini beradi. Shunda hujjatlaringizga istalgan qurilmadan kirishingiz mumkin. Agar kompyuteringiz buzilsa ham, ma'lumotlar yo'qolmaydi. Biroq muhim fayllarni bulutga yuklashdan oldin xizmatning ishonchliligini tekshiring va hisobingizni ikki bosqichli tasdiqlash bilan himoyalang."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Zaxira nusxa",
+    "body": "Zaxira nusxa olish ma'lumotlarni yo'qotishdan saqlaydi. Muhim hujjatlar, rasmlar va loyihalarni muntazam ravishda tashqi diskka yoki bulutga nusxalab qo'ying. Mutaxassislar uch nusxa qoidasini tavsiya qiladi: ma'lumotning uchta nusxasi, ikki xil qurilmada va bittasi boshqa joyda saqlanishi kerak."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Fishing hujumlari",
+    "body": "Fishing bu firibgarlarning soxta xat yoki sayt orqali shaxsiy ma'lumotlarni o'g'irlash usulidir. Ular ko'pincha bank yoki taniqli kompaniya nomidan yozishadi. Xatdagi havolani bosishdan oldin jo'natuvchi manzilini diqqat bilan tekshiring. Hech qachon parolingiz yoki karta raqamingizni elektron pochta orqali yubormang."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Protsessor va xotira",
+    "body": "Protsessor kompyuterning miyasi hisoblanadi, u barcha hisob-kitoblarni bajaradi. Operativ xotira esa ishlayotgan dasturlar ma'lumotlarini vaqtincha saqlaydi. Xotira qancha ko'p bo'lsa, kompyuter bir vaqtda shuncha ko'p dasturni sekinlashmasdan ishlata oladi. Doimiy ma'lumotlar esa qattiq disk yoki tezkor SSD diskda saqlanadi."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Klaviatura yorliqlari",
+    "body": "Klaviatura yorliqlari ishni ancha tezlashtiradi. Ctrl va C tugmalari matnni nusxalaydi, Ctrl va V esa joylashtiradi. Ctrl va Z oxirgi amalni bekor qiladi, Ctrl va S faylni saqlaydi. Alt va Tab tugmalari oynalar orasida tez almashish imkonini beradi. Bu yorliqlarni yodlab olsangiz, sichqonchaga kamroq murojaat qilasiz."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Veb sayt yaratish",
+    "body": "Oddiy veb sayt uchta asosiy texnologiyadan tashkil topadi. HTML sahifaning tuzilishini belgilaydi: sarlavhalar, matnlar va rasmlar. CSS sahifaning ko'rinishini bezaydi: ranglar, shriftlar va joylashuv. JavaScript esa sahifaga harakat qo'shadi, masalan tugma bosilganda oyna ochilishi. Bu uchtasini o'rganib, o'z saytingizni yaratishingiz mumkin."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Sun'iy intellekt",
+    "body": "Sun'iy intellekt kompyuterlarga odamlarga xos vazifalarni bajarishni o'rgatadi. U rasmlarni taniy oladi, matnlarni tarjima qiladi va savollarga javob beradi. Bunday tizimlar katta hajmdagi ma'lumotlar asosida o'qitiladi. Biroq sun'iy intellekt ham xato qilishi mumkin, shuning uchun uning javoblarini doimo tekshirib ko'rish kerak."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Wi-Fi tarmog'i",
+    "body": "Uydagi Wi-Fi tarmog'ini himoyalash juda muhim. Routerning standart parolini darhol o'zgartiring va WPA2 yoki WPA3 shifrlashni yoqing. Tarmoq nomida ismingiz yoki manzilingizni ko'rsatmang. Router dasturini vaqti-vaqti bilan yangilab turing. Mehmonlar uchun alohida tarmoq yaratish ham xavfsizlikni oshiradi."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Ma'lumotlar bazasi",
+    "body": "Ma'lumotlar bazasi katta hajmdagi ma'lumotlarni tartibli saqlash uchun ishlatiladi. Masalan, do'kon bazasida mahsulotlar, narxlar va buyurtmalar jadvallarda saqlanadi. SQL tili yordamida bu ma'lumotlarni qidirish, qo'shish va o'zgartirish mumkin. Deyarli har bir sayt va ilova orqasida qandaydir ma'lumotlar bazasi ishlaydi."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Kompyuter virusi",
+    "body": "Kompyuter virusi zararli dastur bo'lib, u fayllarni buzishi yoki ma'lumotlarni o'g'irlashi mumkin. Viruslar ko'pincha noma'lum saytlardan yuklangan fayllar yoki shubhali xatlar orqali tarqaladi. O'zingizni himoya qilish uchun antivirus o'rnating, dasturlarni faqat rasmiy manbalardan yuklang va operatsion tizimni yangilab turing."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Ikki bosqichli tasdiqlash",
+    "body": "Ikki bosqichli tasdiqlash hisobingizni qo'shimcha himoya qiladi. Parolni kiritgandan keyin telefoningizga kelgan maxsus kodni ham yozishingiz kerak bo'ladi. Shunday qilib, kimdir parolingizni bilib olsa ham, telefoningizsiz hisobingizga kira olmaydi. Bu himoyani elektron pochta va bank ilovalarida albatta yoqib qo'ying."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Fayl formatlari",
+    "body": "Har bir faylning o'z formati bor va u fayl nomining oxiridagi kengaytmada ko'rsatiladi. Masalan, txt oddiy matn, docx Word hujjati, jpg va png rasm, mp3 esa audio fayl. Pdf formati hujjatni har qanday qurilmada bir xil ko'rinishda ochish uchun qulay. Noma'lum kengaytmali fayllarni ochishda ehtiyot bo'ling."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Tez yozish foydasi",
+    "body": "Klaviaturada tez yozishni o'rganish vaqtni ancha tejaydi. O'n barmoq usulida har bir barmoq o'z tugmalariga javob beradi va qarab yozish shart bo'lmaydi. Avval tezlikka emas, aniqlikka e'tibor bering. Har kuni o'n besh daqiqa mashq qilsangiz, bir oyda yozish tezligingiz sezilarli darajada oshadi."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Ochiq kodli dasturlar",
+    "body": "Ochiq kodli dasturlarning manba kodi hamma uchun ochiq bo'ladi. Istalgan dasturchi uni o'rganishi, o'zgartirishi va yaxshilashi mumkin. Linux operatsion tizimi, Firefox brauzeri va Python tili shunday loyihalarga misol bo'ladi. Dunyo bo'ylab minglab ko'ngillilar bu dasturlarni birgalikda rivojlantirishadi."
+  },
+  {
+    "lang": "uz",
+    "category": "computer",
+    "title": "Ekran oldida sog'liq",
+    "body": "Kompyuter oldida uzoq o'tirish ko'z va bel uchun zararli bo'lishi mumkin. Ekran ko'z darajasida va bir qo'l uzunligida turishi kerak. Har yigirma daqiqada yigirma soniya davomida uzoqroqdagi narsaga qarang. Har soatda o'rningizdan turib, biroz yuring. To'g'ri o'tirish va yetarli yorug'lik ham muhim."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Kuz oqshomi",
+    "body": "Kuz oqshomi sokin va mayin edi. Daraxtlardan oltin rangli barglar birin-ketin uzilib, yerga to'shalardi. Uzoqda qishloq masjidining minorasi qizg'ish osmonga bo'y cho'zgan. Ariq bo'yida bir chol o'tirib, o'tgan kunlarini xayolidan kechirardi. Shamol esgan sari barglar shitirlab, go'yo unga qadimiy qo'shiq kuylardi."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Karvon yo'li",
+    "body": "Karvon tong saharda yo'lga chiqdi. Tuyalar og'ir yuklarni ko'tarib, qumli sahro bo'ylab sekin odimlardi. Karvonboshi yulduzlarga qarab yo'l topardi. Kunduzi quyosh qizdirar, kechasi esa sovuq shamol esardi. Bir necha kundan so'ng uzoqda vohaning yashil daraxtlari ko'rindi va yo'lovchilarning yuziga tabassum yugurdi."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Ona mehri",
+    "body": "Onaning mehri bamisoli quyosh nuriga o'xshaydi: u hech qachon so'nmaydi va hammaga birdek yetadi. Farzandi qayerda bo'lmasin, ona uning yo'liga intiq ko'z tikib kutadi. Uning duolari farzandini har qanday qiyinchilikda asraydi. Inson qanchalik ulg'aymasin, onasi uchun doim bola bo'lib qolaveradi."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Daryo bo'yida",
+    "body": "Daryo tog'lardan boshlanib, vodiylar orqali uzoq yo'l bosib oqardi. Uning bo'yida tollar sochlarini suvga botirib, o'ychan turardi. Baliqchi qayig'ida tong otishini kutib o'tirardi. Suv yuzida tuman sekin ko'tarilar, qushlar uyg'onib, birin-ketin sayray boshlardi. Hayot daryo kabi to'xtovsiz oqib borardi."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Qadimiy usta",
+    "body": "Shahar chetidagi kichik ustaxonada keksa kulol yashardi. U har kuni loydan go'zal ko'zalar yasardi. Uning qo'llari tajribali va mohir edi. Shogirdlari undan hunar sirini so'rashganda, u kulimsirab, sabr va muhabbat deb javob berardi. Usta aytardiki, qo'lingdan chiqqan har bir buyumga qalbingdan bir parcha qo'shasan."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Bahor yomg'iri",
+    "body": "Bahor yomg'iri tunda sekin yog'ib, tongga yaqin tindi. Ertalab bog'dagi gullar shudring tomchilari bilan yaltirardi. Havo shu qadar toza ediki, har bir nafas qalbga quvonch bag'ishlardi. Uzoqdagi tog' cho'qqilari ko'k osmon fonida yaqqol ko'rinardi. Tabiat yangi hayotga uyg'onayotganday tuyulardi."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Chorraha",
+    "body": "Yo'lovchi chorrahada to'xtab, qaysi tomonga yurishni o'ylab qoldi. Bir yo'l tekis va oson ko'rinar, ikkinchisi esa tog' oralab yuqoriga ko'tarilardi. U bir zum ko'zlarini yumib, yuragining ovoziga quloq soldi. Keyin qiyin yo'lni tanladi, chunki bilardiki, eng go'zal manzaralar ko'pincha cho'qqilarda ochiladi."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Eski choyxona",
+    "body": "Mahalla burchagidagi eski choyxonada har kuni kechqurun keksalar yig'ilardi. Samovar vishillab qaynar, choynaklardan bug' ko'tarilardi. Ular o'tgan zamonlar, ekin-tikin va farzandlari haqida suhbatlashardilar. Ba'zan kimdir dutor chalib, qadimiy qo'shiq boshlardi va hamma jim bo'lib tinglardi."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Tungi osmon",
+    "body": "Yoz kechasi hovlida yotib, osmonga tikildim. Son-sanoqsiz yulduzlar xuddi kimdir sochib yuborgan marjonlarday porlardi. Somon yo'li osmonni ikkiga bo'lib o'tgan oppoq daryoga o'xshardi. Ba'zan bir yulduz uchib, ortidan nurli iz qoldirardi. O'sha lahzada olam naqadar keng va sirli ekanini his qildim."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Bog'bonning so'zi",
+    "body": "Keksa bog'bon yosh nihol ekayotib, nevarasiga dedi: bu daraxt meva berganda men balki bo'lmasman. Lekin sen va sening bolalaring uning soyasida dam olasizlar. Biz bobolarimiz ekkan daraxtlar mevasini yedik, endi navbat bizda. Yaxshilik ham daraxt kabi, uni bugun ekasan, hosilini esa kelajak avlod teradi."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Qishloq tongi",
+    "body": "Qishloqda tong xo'rozlarning qichqirig'i bilan boshlanadi. Tutun mo'rilardan sekin ko'tariladi, ayollar tandirga o't yoqadi. Podachi sigirlarni yaylovga haydab ketadi, bolalar esa ariq bo'yida yuz yuvadi. Dalada ishlayotgan dehqonning qo'shig'i uzoq-uzoqlarga eshitiladi. Hamma yoqda osoyishtalik va mehnat ruhi hukm suradi."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Vaqt qadri",
+    "body": "Vaqt shunday boylikki, uni hech qanday pulga sotib ololmaysan. O'tgan har bir daqiqa qaytib kelmaydi. Dono kishilar vaqtni ilm olishga, yaxshi ishlarga va yaqinlari bilan suhbatga sarflaydi. Bugungi ishni ertaga qoldirgan odam, ertaga ikki karra ko'p ish bilan yuzlashadi. Shuning uchun har bir kunni qadrlash kerak."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Tog' cho'qqisi",
+    "body": "Alpinist tong otmasdan cho'qqi tomon yo'l oldi. Qor oyoq ostida g'archillar, nafas olish tobora qiyinlashardi. Bir necha marta to'xtab, kuch to'pladi. Nihoyat, quyosh chiqqan paytda u eng yuqori nuqtaga yetdi. Atrofda bulutlar dengizdek chayqalar, uzoq tog'lar oltin nurga cho'mgan edi. Barcha mashaqqatlar unutildi."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Kitob do'sti",
+    "body": "Kitob insonning eng sodiq do'stidir. U seni hech qachon tark etmaydi va har safar yangi bir narsa o'rgatadi. Kitob sahifalari orqali boshqa zamonlar va o'lkalarga sayohat qilasan, turli taqdirlar bilan tanishasan. Yaxshi kitob o'qib bo'lgach, inson avvalgisidan biroz donoroq va mehribonroq bo'lib qoladi."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Sahro guli",
+    "body": "Qaqragan sahroda, issiq qum orasida bir kichik gul o'sib chiqdi. Atrofida na suv, na soya bor edi. Lekin u har tong shudringdan bir tomchi namlik olib, sabr bilan yashardi. O'tkinchi yo'lovchilar uni ko'rib hayratlanishardi. Gul go'yo hammaga eng og'ir sharoitda ham umid va hayot so'nmasligini eslatib turardi."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Ota nasihati",
+    "body": "Otam meni safarga kuzatar ekan, qo'limni mahkam siqib dedi: o'g'lim, qayerda bo'lsang ham, halol bo'l. Kattalarni hurmat qil, kichiklarga mehribon bo'l. Bilmagan narsangni so'rashdan uyalma. Qiyin kunlarda ham ruhingni tushirma, chunki har qanday qorong'i tundan keyin albatta tong otadi. Bu so'zlar umrbod yodimda qoldi."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Bulbul qo'shig'i",
+    "body": "Oydin kechada bog'da bulbul sayray boshladi. Uning ovozi shunchalik nozik va g'amgin ediki, butun bog' jim bo'lib qoldi. Gullar boshlarini egib, shamol ham nafasini ichiga yutganday edi. Qo'shiq goh balandlab, goh pasayib, tun bo'yi davom etdi. Tong otganda bulbul jim bo'ldi, lekin uning kuyi qalblarda yangrab qoldi."
+  },
+  {
+    "lang": "uz",
+    "category": "literature",
+    "title": "Ipak yo'li",
+    "body": "Asrlar avval Ipak yo'li Sharq va G'arbni bog'lagan. Bu yo'l orqali ipak, ziravorlar va qimmatbaho toshlar bilan birga ilm va g'oyalar ham tarqalgan. Samarqand, Buxoro va Xiva kabi shaharlar savdo markazlariga aylangan. Karvonsaroylarda turli xalqlar vakillari uchrashib, bir-birining tili va madaniyatini o'rganishgan."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Сад дедушки",
+    "body": "Каждое лето я ездил в сад к дедушке. Там росли яблони, абрикосы и виноград. Дедушка вставал рано утром и поливал деревья, а я помогал ему носить воду. В полдень мы сидели в тени на топчане и пили прохладный чай. Дедушка рассказывал забавные истории из своей молодости, а я слушал его затаив дыхание."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Новый велосипед",
+    "body": "На день рождения папа подарил мне синий велосипед. Сначала я не мог удержать равновесие и несколько раз упал. Старший брат держал меня сзади и терпеливо учил. На третий день я впервые поехал сам. Ветер бил в лицо, а сердце радостно стучало. С тех пор я катаюсь каждый вечер."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "В библиотеке",
+    "body": "В субботу Нина пошла в городскую библиотеку. На полках стояли тысячи книг. Библиотекарь показала ей отдел приключений. Нина выбрала книгу о морском путешествии и села за стол у окна. Она так увлеклась чтением, что не заметила, как пролетело время и за окном начало темнеть."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Первый снег",
+    "body": "Утром я проснулся и выглянул в окно: всё вокруг стало белым. Деревья во дворе и машины были покрыты снегом. Мы с младшим братом быстро оделись и выбежали на улицу. Мы слепили большого снеговика, сделали ему нос из морковки и глаза из угольков. Потом играли в снежки с соседскими ребятами."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Бабушкин секрет",
+    "body": "Бабушка пекла самые вкусные пироги на свете. Однажды я спросил её, в чём секрет. Она улыбнулась и сказала, что тесто нужно месить с хорошим настроением и никуда не спешить. В тот день мы вместе испекли пирог с яблоками. Вся семья хвалила его, а бабушка довольно подмигнула мне."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Футбольный матч",
+    "body": "Наша школьная команда встретилась с соседней школой в финале. В первом тайме мы пропустили гол. В перерыве тренер подбодрил нас и попросил играть вместе. Во втором тайме Миша красивым ударом сравнял счёт. А в самом конце матча я забил мяч после углового, и трибуны взорвались аплодисментами."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Письмо от друга",
+    "body": "Прошёл год с тех пор, как мой друг Саша переехал в другой город. Сегодня почтальон принёс от него письмо. Саша писал о новой школе, новых друзьях и большом озере рядом с городом. В конце он пригласил меня в гости на летние каникулы. Я сразу сел писать ответ и задал ему кучу вопросов."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Весна пришла",
+    "body": "С началом марта стало заметно теплее. В ручьях зажурчала вода, на деревьях набухли почки. Мама подготовила во дворе место для цветов. Я посадил семена тюльпанов и базилика. Каждое утро я поливал их и ждал, когда они взойдут. Через неделю из земли показались маленькие зелёные листочки."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Встреча в автобусе",
+    "body": "По дороге на работу я встретил в автобусе бывшую одноклассницу Олю. Оказалось, она теперь работает врачом. Мы вспомнили школьные годы, учителей и смешные случаи из жизни класса. Дорога показалась короткой. На прощание мы обменялись номерами телефонов и договорились встретиться в выходные."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Маленький садовник",
+    "body": "Петя посадил на подоконнике в горшке росток помидора. Каждый день он проверял землю и поливал её, если нужно. Через месяц на растении распустились жёлтые цветы, а потом появились маленькие зелёные плоды. Когда помидоры покраснели, Петя собрал их и приготовил салат для всей семьи."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Пропавший кот",
+    "body": "Однажды вечером наш кот Пушок не вернулся домой. Мы обошли весь двор и расспросили соседей, но никто его не видел. На следующее утро у двери послышалось тихое мяуканье. Мы открыли дверь, а на пороге сидел уставший и голодный Пушок. Мы обняли его и накормили самой вкусной едой."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Первый рабочий день",
+    "body": "После университета Катя устроилась дизайнером в компанию. В первый день она немного волновалась. Коллеги тепло встретили её и показали офис. Руководитель объяснил первое задание. К концу дня Катя сдала работу, и начальник её похвалил. Домой она вернулась в прекрасном настроении."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Поход в горы",
+    "body": "Летом мы всей семьёй поехали в горы. Воздух там был чистым и прохладным. Утром мы позавтракали у ручья, а потом пошли по тропинке вверх. По пути мы видели разноцветные цветы и маленький водопад. Когда мы поднялись на вершину, вся долина лежала у наших ног как на ладони."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Зонтик под дождём",
+    "body": "Однажды осенью по дороге из школы начался сильный дождь, а зонт я забыл дома. На остановке пожилая женщина протянула мне свой зонтик и предложила идти вместе. Оказалось, она живёт на нашей улице. Дома я поблагодарил её, а на следующий день мы с мамой принесли ей коробку конфет."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Шахматный турнир",
+    "body": "Дима участвовал в школьном шахматном турнире. Первую партию он выиграл быстро, но во второй встретил сильного соперника. Игра шла долго, и Дима обдумывал каждый ход. В конце концов он загнал короля противника в угол и поставил мат. В финале была ничья, и Дима занял второе место."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Старая шелковица",
+    "body": "Посреди нашего двора растёт большая шелковица. Её посадил ещё мой прадед. Летом, когда ягоды созревают, под деревом собираются все дети. Мы расстилаем покрывало и собираем сладкие плоды. Тень от неё такая густая, что даже в самую жару там прохладно. По вечерам вся семья пьёт под ней чай."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Научная выставка",
+    "body": "Наш класс решил сделать для научной выставки маленькую машинку на солнечной батарее. Мы разделились на группы: одни ставили панель, другие делали колёса. На первом испытании машинка не сдвинулась с места. Мы заново соединили провода, и она медленно поехала по солнцу. Все дружно захлопали."
+  },
+  {
+    "lang": "ru",
+    "category": "story",
+    "title": "Вечер у камина",
+    "body": "Зимним вечером вся семья собралась у камина. Папа подбрасывал дрова, и огонь весело потрескивал. Мама принесла горячий какао и печенье. Младшая сестра попросила рассказать сказку, и дедушка начал свою любимую историю о храбром охотнике. За окном завывала метель, а в доме было тепло и уютно."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Операционная система",
+    "body": "Операционная система является главной программой компьютера. Она управляет устройствами, памятью и работой других программ. Самые известные системы для компьютеров это Windows, macOS и Linux, а на телефонах распространены Android и iOS. Регулярные обновления системы важны для безопасности и стабильной работы."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Как работает интернет",
+    "body": "Интернет представляет собой огромную сеть, соединяющую миллионы компьютеров. Когда вы вводите адрес сайта, браузер отправляет запрос на сервер. Сервер возвращает данные страницы, разбитые на небольшие пакеты. Пакеты идут разными путями, собираются на вашем компьютере, и страница появляется на экране."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Надёжный пароль",
+    "body": "Надёжный пароль должен содержать не меньше двенадцати символов. Хорошо, если в нём есть заглавные и строчные буквы, цифры и специальные знаки. Не используйте легко угадываемые слова, например имя или дату рождения. Для каждого сайта придумывайте отдельный пароль, а хранить их удобно в менеджере паролей."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Языки программирования",
+    "body": "Язык программирования нужен, чтобы давать компьютеру команды. Python, JavaScript и Java входят в число самых популярных языков. Python удобен для начинающих благодаря простому синтаксису. JavaScript оживляет веб-страницы. Лучший способ научиться программировать состоит в том, чтобы каждый день решать небольшие задачи."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Облачные сервисы",
+    "body": "Облачные сервисы позволяют хранить файлы на серверах в интернете. Так к документам можно получить доступ с любого устройства, и даже если компьютер сломается, данные не пропадут. Однако перед загрузкой важных файлов проверьте надёжность сервиса и защитите аккаунт двухэтапной проверкой."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Резервное копирование",
+    "body": "Резервное копирование защищает от потери данных. Регулярно копируйте важные документы, фотографии и проекты на внешний диск или в облако. Специалисты советуют правило трёх копий: данные должны храниться в трёх экземплярах, на двух разных носителях, и одна копия должна находиться в другом месте."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Фишинг",
+    "body": "Фишинг является способом, с помощью которого мошенники крадут личные данные через поддельные письма и сайты. Они часто пишут от имени банка или известной компании. Прежде чем перейти по ссылке, внимательно проверьте адрес отправителя. Никогда не отправляйте пароль или номер карты по электронной почте."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Процессор и память",
+    "body": "Процессор называют мозгом компьютера: он выполняет все вычисления. Оперативная память временно хранит данные запущенных программ. Чем больше памяти, тем больше программ компьютер может запустить одновременно без замедления. Постоянные данные хранятся на жёстком диске или быстром твердотельном накопителе."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Горячие клавиши",
+    "body": "Горячие клавиши заметно ускоряют работу. Сочетание Ctrl и C копирует текст, а Ctrl и V вставляет его. Ctrl и Z отменяет последнее действие, Ctrl и S сохраняет файл. Alt и Tab позволяют быстро переключаться между окнами. Запомнив эти сочетания, вы будете реже тянуться к мышке."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Создание сайта",
+    "body": "Простой сайт строится на трёх основных технологиях. HTML задаёт структуру страницы: заголовки, тексты и изображения. CSS отвечает за внешний вид: цвета, шрифты и расположение элементов. JavaScript добавляет действия, например открытие окна по нажатию кнопки. Освоив эти три языка, можно сделать свой сайт."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Искусственный интеллект",
+    "body": "Искусственный интеллект учит компьютеры решать задачи, которые раньше умели решать только люди. Он распознаёт изображения, переводит тексты и отвечает на вопросы. Такие системы обучаются на огромных объёмах данных. Но искусственный интеллект тоже ошибается, поэтому его ответы всегда стоит проверять."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Домашний Wi-Fi",
+    "body": "Домашнюю сеть Wi-Fi обязательно нужно защищать. Сразу смените стандартный пароль роутера и включите шифрование WPA2 или WPA3. Не указывайте в названии сети своё имя или адрес. Время от времени обновляйте прошивку роутера. Отдельная гостевая сеть для друзей тоже повышает безопасность."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Базы данных",
+    "body": "База данных нужна для упорядоченного хранения больших объёмов информации. Например, в базе магазина товары, цены и заказы хранятся в таблицах. С помощью языка SQL эти данные можно искать, добавлять и изменять. Почти за каждым сайтом и приложением работает какая-нибудь база данных."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Компьютерные вирусы",
+    "body": "Компьютерный вирус является вредоносной программой, которая может испортить файлы или украсть данные. Вирусы часто распространяются через файлы с подозрительных сайтов и через сомнительные письма. Чтобы защититься, установите антивирус, скачивайте программы только из официальных источников и обновляйте систему."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Двухэтапная проверка",
+    "body": "Двухэтапная проверка дополнительно защищает ваш аккаунт. После ввода пароля нужно указать код, который приходит на телефон. Даже если кто-то узнает пароль, без телефона он не сможет войти. Обязательно включите эту защиту для почты и банковских приложений, ведь именно их злоумышленники атакуют чаще всего."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Форматы файлов",
+    "body": "У каждого файла есть формат, который указывается в расширении в конце имени. Например, txt означает простой текст, docx документ Word, jpg и png изображения, а mp3 звуковой файл. Формат pdf удобен тем, что документ выглядит одинаково на любом устройстве. Будьте осторожны с файлами незнакомых форматов."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Польза быстрой печати",
+    "body": "Умение быстро печатать экономит много времени. При слепом десятипальцевом методе каждый палец отвечает за свои клавиши, и смотреть на клавиатуру не нужно. Сначала следите за точностью, а не за скоростью. Если заниматься по пятнадцать минут каждый день, уже через месяц скорость заметно вырастет."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Открытый исходный код",
+    "body": "У программ с открытым исходным кодом код доступен всем. Любой разработчик может изучить его, изменить и улучшить. Примерами таких проектов служат операционная система Linux, браузер Firefox и язык Python. Тысячи добровольцев по всему миру вместе развивают эти программы и делятся результатами."
+  },
+  {
+    "lang": "ru",
+    "category": "computer",
+    "title": "Здоровье за компьютером",
+    "body": "Долгое сидение за компьютером может навредить глазам и спине. Экран должен находиться на уровне глаз и на расстоянии вытянутой руки. Каждые двадцать минут смотрите вдаль в течение двадцати секунд. Раз в час вставайте и немного ходите. Правильная осанка и хорошее освещение тоже очень важны."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Осенний вечер",
+    "body": "Осенний вечер был тихим и мягким. С деревьев один за другим срывались золотые листья и ложились на землю. Вдали над деревней поднималась старая колокольня на фоне алого неба. У ручья сидел старик и вспоминал прожитые годы. С каждым порывом ветра листья шуршали, словно напевали ему старинную песню."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Караванный путь",
+    "body": "Караван вышел в путь ещё до рассвета. Верблюды несли тяжёлую поклажу и медленно ступали по песку. Караванщик находил дорогу по звёздам. Днём палило солнце, а ночью дул холодный ветер. Через несколько дней вдали показались зелёные деревья оазиса, и на лицах путников появились улыбки."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Материнская любовь",
+    "body": "Любовь матери похожа на солнечный свет: она никогда не гаснет и согревает всех одинаково. Где бы ни был её ребёнок, мать ждёт его и смотрит на дорогу. Её молитвы хранят детей в любых испытаниях. Сколько бы лет ни прошло, для матери человек навсегда остаётся ребёнком."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "У реки",
+    "body": "Река начиналась в горах и долго текла через долины. По её берегам ивы задумчиво опускали ветви в воду. Рыбак сидел в лодке и ждал рассвета. Над водой медленно поднимался туман, просыпались птицы и одна за другой начинали петь. Жизнь, подобно реке, текла неспешно и без остановки."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Старый мастер",
+    "body": "На окраине города в маленькой мастерской жил старый гончар. Каждый день он лепил из глины прекрасные кувшины. Его руки были опытными и ловкими. Когда ученики спрашивали о секрете ремесла, он улыбался и отвечал: терпение и любовь. В каждую вещь, говорил мастер, ты вкладываешь частицу своей души."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Весенний дождь",
+    "body": "Весенний дождь тихо шёл всю ночь и прекратился лишь к утру. Цветы в саду блестели каплями росы. Воздух был таким чистым, что каждый вдох наполнял душу радостью. Далёкие горные вершины ясно виднелись на фоне голубого неба. Казалось, природа просыпается к новой жизни."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Перекрёсток",
+    "body": "Путник остановился на перекрёстке и задумался, куда идти дальше. Одна дорога была ровной и лёгкой, другая уходила вверх между скал. Он на мгновение закрыл глаза и прислушался к своему сердцу. Потом выбрал трудный путь, потому что знал: самые прекрасные виды открываются с вершин."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Старая чайхана",
+    "body": "В старой чайхане на углу улицы каждый вечер собирались старики. Самовар шумел, из чайников поднимался пар. Они говорили о былых временах, об урожае и о детях. Иногда кто-нибудь брал в руки дутар и начинал старинную песню, и все замолкали, чтобы послушать."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Ночное небо",
+    "body": "Летней ночью я лежал во дворе и смотрел в небо. Бесчисленные звёзды сияли, словно кто-то рассыпал бусы. Млечный Путь тянулся через всё небо белой рекой. Иногда падала звезда, оставляя за собой светлый след. В тот миг я почувствовал, как огромен и загадочен мир."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Слово садовника",
+    "body": "Старый садовник сажал молодое деревце и сказал внуку: когда оно начнёт плодоносить, меня, может быть, уже не будет. Но ты и твои дети будете отдыхать в его тени. Мы ели плоды деревьев, которые посадили наши деды, теперь наша очередь. Добро похоже на дерево: сажаешь его сегодня, а плоды собирают потомки."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Деревенское утро",
+    "body": "В деревне утро начинается с крика петухов. Из труб медленно поднимается дым, хозяйки растапливают печи. Пастух выгоняет коров на луг, а дети умываются у ручья. Песня крестьянина, работающего в поле, слышна далеко вокруг. Повсюду царят покой и дух труда."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Цена времени",
+    "body": "Время является богатством, которое нельзя купить ни за какие деньги. Ушедшая минута не вернётся. Мудрые люди тратят время на учёбу, добрые дела и беседы с близкими. Тот, кто откладывает сегодняшнее дело на завтра, завтра встретится с работой вдвое большей. Поэтому каждый день нужно ценить."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Горная вершина",
+    "body": "Альпинист вышел к вершине затемно. Снег скрипел под ногами, дышать становилось всё труднее. Несколько раз он останавливался, чтобы собраться с силами. Наконец, на восходе он достиг высшей точки. Вокруг, как море, колыхались облака, а далёкие горы купались в золотом свете. Все трудности были забыты."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Книга как друг",
+    "body": "Книга является самым верным другом человека. Она никогда не покинет тебя и каждый раз чему-нибудь научит. Через страницы книг ты путешествуешь в другие времена и страны, знакомишься с разными судьбами. Прочитав хорошую книгу, человек становится немного мудрее и добрее, чем был прежде."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Цветок пустыни",
+    "body": "В выжженной пустыне среди горячего песка вырос маленький цветок. Вокруг не было ни воды, ни тени. Но каждое утро он брал каплю влаги из росы и терпеливо жил дальше. Путники, проходившие мимо, удивлялись ему. Цветок словно напоминал всем, что даже в самых трудных условиях надежда и жизнь не угасают."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Отцовский совет",
+    "body": "Провожая меня в дорогу, отец крепко сжал мою руку и сказал: сынок, где бы ты ни был, будь честным. Уважай старших и будь добр к младшим. Не стыдись спрашивать о том, чего не знаешь. И в трудные дни не падай духом, ведь после любой тёмной ночи обязательно наступает утро."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Песня соловья",
+    "body": "Лунной ночью в саду запел соловей. Его голос был таким нежным и печальным, что весь сад затих. Цветы склонили головки, и даже ветер будто затаил дыхание. Песня то поднималась, то стихала и длилась всю ночь. На рассвете соловей умолк, но его мелодия ещё долго звучала в сердцах."
+  },
+  {
+    "lang": "ru",
+    "category": "literature",
+    "title": "Великий шёлковый путь",
+    "body": "Много веков назад Великий шёлковый путь соединял Восток и Запад. По нему вместе с шёлком, пряностями и драгоценными камнями распространялись знания и идеи. Самарканд, Бухара и Хива стали крупными центрами торговли. В караван-сараях встречались люди разных народов и узнавали языки и обычаи друг друга."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "Grandfather's Garden",
+    "body": "Every summer I visited my grandfather's garden. Apple, apricot and grape trees grew there. Grandfather woke up early to water the trees, and I helped him carry the buckets. At noon we sat in the shade and drank cool tea. He told me funny stories from his youth, and I listened without making a sound."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "The New Bicycle",
+    "body": "For my birthday, Dad gave me a blue bicycle. At first I could not keep my balance and fell several times. My older brother held the seat and patiently taught me. On the third day I rode on my own for the first time. The wind hit my face and my heart was racing with joy. Now I ride every evening."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "At the Library",
+    "body": "On Saturday, Lucy went to the city library. Thousands of books stood on the shelves. The librarian showed her the adventure section. Lucy picked a book about a voyage across the sea and sat down at a table by the window. She was so absorbed in the story that she did not notice the sky growing dark outside."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "The First Snow",
+    "body": "When I woke up and looked out of the window, everything had turned white. The trees in the yard and the cars were covered in snow. My little brother and I dressed quickly and ran outside. We built a big snowman with a carrot nose and two pebbles for eyes. Then we had a snowball fight with the neighbours."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "Grandma's Secret",
+    "body": "My grandmother baked the best pies in the world. One day I asked her for the secret. She smiled and said that you must knead the dough in a good mood and never hurry. That afternoon we baked an apple pie together. The whole family praised it, and Grandma gave me a quiet wink across the table."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "The Final Match",
+    "body": "Our school team met the neighbouring school in the final. In the first half we conceded a goal. At half time the coach encouraged us and asked us to play together. In the second half Sam scored a beautiful equaliser. In the last minute I headed the ball in from a corner, and the crowd jumped to its feet."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "A Letter from a Friend",
+    "body": "A year has passed since my friend Tom moved to another city. Today the postman brought a letter from him. Tom wrote about his new school, his new friends and the big lake near the town. At the end he invited me to stay with him in the summer holidays. I sat down at once to write back and asked him a hundred questions."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "Spring Arrives",
+    "body": "As soon as March began, the weather grew warmer. Water babbled in the streams and buds appeared on the trees. Mum cleared a spot in the yard for flowers. I planted tulip and basil seeds and watered them every morning, wondering when they would sprout. A week later, tiny green leaves pushed their way out of the soil."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "A Meeting on the Bus",
+    "body": "On my way to work I met my old classmate Anna on the bus. It turned out she was now a doctor. We remembered our school years, our teachers and the funny things that happened in class. The ride felt very short. Before saying goodbye we swapped phone numbers and agreed to meet for coffee at the weekend."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "The Little Gardener",
+    "body": "Ben planted a tomato seedling in a pot on his windowsill. Every day he checked the soil and watered it when it was dry. After a month, yellow flowers opened, and soon small green fruits appeared. When the tomatoes turned red, Ben picked them and made a salad for the whole family. Everyone praised his hard work."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "The Missing Cat",
+    "body": "One evening our cat Whiskers did not come home. We searched the whole street and asked every neighbour, but nobody had seen him. The next morning we heard a soft meow at the door. When we opened it, Whiskers was sitting on the step, tired and hungry. We hugged him and gave him his favourite dinner."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "First Day at Work",
+    "body": "After university, Emma got a job as a designer. On her first day she was a little nervous. Her colleagues welcomed her warmly and showed her around the office. Her manager explained the first task. By the end of the day Emma had finished her work, and her manager praised it. She went home in a wonderful mood."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "A Trip to the Mountains",
+    "body": "In the summer our family went to the mountains. The air was fresh and cool. In the morning we had breakfast by a stream and then climbed a narrow path. Along the way we saw colourful flowers and a small waterfall. When we reached the top, the whole valley lay spread out beneath our feet."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "The Umbrella",
+    "body": "One autumn day it started to pour while I was walking home from school, and I had left my umbrella at home. At the bus stop an elderly woman offered to share hers. It turned out she lived on our street. When we arrived I thanked her, and the next day my mother and I brought her a box of chocolates."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "The Chess Tournament",
+    "body": "Alex entered the school chess tournament. He won the first game quickly, but in the second he faced a strong opponent. The game lasted a long time, and Alex thought carefully about every move. In the end he trapped the enemy king in a corner and won. The final was a draw, and Alex took second place."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "The Old Mulberry Tree",
+    "body": "A large mulberry tree grows in the middle of our yard. My great-grandfather planted it long ago. In summer, when the berries ripen, all the children gather beneath it. We spread a blanket and collect the sweet fruit. Its shade is so thick that it stays cool even on the hottest days, and in the evening we drink tea there."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "The Science Fair",
+    "body": "Our class decided to build a small solar-powered car for the science fair. We split into groups: some fitted the panel, others made the wheels. On the first test the car did not move at all. We reconnected the wires, and then it rolled slowly across the sunny playground. Everyone cheered and clapped."
+  },
+  {
+    "lang": "en",
+    "category": "story",
+    "title": "An Evening by the Fire",
+    "body": "On a winter evening the whole family gathered by the fireplace. Dad added logs, and the fire crackled cheerfully. Mum brought hot cocoa and biscuits. My little sister asked for a story, and Grandpa began his favourite tale about a brave hunter. Outside the wind howled, but inside the house it was warm and cosy."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "The Operating System",
+    "body": "The operating system is the main program on a computer. It manages devices, memory and all the other programs. The best-known desktop systems are Windows, macOS and Linux, while phones usually run Android or iOS. Installing updates regularly is important for security and for keeping the system stable."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "How the Internet Works",
+    "body": "The internet is a huge network that connects millions of computers. When you type a website address, your browser sends a request to a server. The server replies with the page data split into small packets. The packets travel by different routes, are put back together on your computer, and the page appears on the screen."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Strong Passwords",
+    "body": "A strong password should be at least twelve characters long. It is best to mix upper and lower case letters, numbers and symbols. Avoid words that are easy to guess, such as your name or birthday. Use a different password for every website, and let a password manager remember them for you."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Programming Languages",
+    "body": "A programming language is used to give instructions to a computer. Python, JavaScript and Java are among the most popular. Python is friendly for beginners because of its simple syntax, while JavaScript brings web pages to life. The best way to learn programming is to solve a small problem every single day."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Cloud Services",
+    "body": "Cloud services let you store files on servers on the internet. You can then open your documents from any device, and your data is safe even if your computer breaks. Before uploading important files, check that the service is reliable and protect your account with two-step verification."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Making Backups",
+    "body": "Backups protect you from losing data. Regularly copy important documents, photos and projects to an external drive or to the cloud. Experts recommend the three-two-one rule: keep three copies of your data, on two different types of storage, with one copy kept somewhere else entirely."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Phishing",
+    "body": "Phishing is a trick that criminals use to steal personal information through fake emails and websites. They often pretend to be a bank or a well-known company. Before clicking any link, look carefully at the sender's address. Never send your password or card number by email, no matter how urgent the message sounds."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Processor and Memory",
+    "body": "The processor is the brain of the computer and performs every calculation. Memory, or RAM, temporarily holds the data of running programs. The more memory you have, the more programs you can run at once without slowing down. Files are kept permanently on a hard drive or a fast solid-state drive."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Keyboard Shortcuts",
+    "body": "Keyboard shortcuts make work much faster. Ctrl and C copy text, and Ctrl and V paste it. Ctrl and Z undo the last action, while Ctrl and S save the file. Alt and Tab let you switch quickly between windows. Once you learn these shortcuts, you will reach for the mouse far less often."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Building a Website",
+    "body": "A simple website is built from three main technologies. HTML defines the structure of the page: headings, paragraphs and images. CSS controls the look: colours, fonts and layout. JavaScript adds behaviour, such as opening a window when a button is clicked. Learn all three and you can build your own site."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Artificial Intelligence",
+    "body": "Artificial intelligence teaches computers to do tasks that once needed a human. It can recognise images, translate text and answer questions. These systems learn from enormous amounts of data. Still, artificial intelligence can make mistakes, so it is always wise to check its answers before relying on them."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Home Wi-Fi",
+    "body": "Your home Wi-Fi network needs protection. Change the router's default password straight away and turn on WPA2 or WPA3 encryption. Do not put your name or address in the network name. Update the router's software from time to time. A separate guest network for visitors also improves security."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Databases",
+    "body": "A database stores large amounts of information in an organised way. In a shop's database, for example, products, prices and orders are kept in tables. With the SQL language you can search, add and change that data. Behind almost every website and app there is some kind of database quietly doing its job."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Computer Viruses",
+    "body": "A computer virus is a harmful program that can damage files or steal data. Viruses often spread through downloads from untrusted websites and through suspicious emails. To protect yourself, install antivirus software, download programs only from official sources and keep your operating system up to date."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Two-Step Verification",
+    "body": "Two-step verification adds an extra layer of protection to your account. After entering your password, you also type a code sent to your phone. Even if someone learns your password, they cannot get in without your phone. Turn this on for your email and banking apps, because those are attacked most often."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "File Formats",
+    "body": "Every file has a format, shown by the extension at the end of its name. For example, txt is plain text, docx is a Word document, jpg and png are images, and mp3 is audio. The pdf format is handy because a document looks the same on any device. Be careful when opening files with unfamiliar extensions."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Why Typing Speed Matters",
+    "body": "Learning to type quickly saves a lot of time. With the ten-finger touch method, every finger has its own keys and you never need to look down. Focus on accuracy first and speed will follow. If you practise for fifteen minutes a day, your typing speed will grow noticeably within a month."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Open Source Software",
+    "body": "Open source programs share their source code with everyone. Any developer can study it, change it and improve it. The Linux operating system, the Firefox browser and the Python language are all examples. Thousands of volunteers around the world work together to build these programs and share the results freely."
+  },
+  {
+    "lang": "en",
+    "category": "computer",
+    "title": "Healthy Screen Habits",
+    "body": "Sitting at a computer for hours can hurt your eyes and back. Keep the screen at eye level and about an arm's length away. Every twenty minutes, look at something far away for twenty seconds. Stand up and walk around once an hour. Good posture and proper lighting matter more than most people think."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "An Autumn Evening",
+    "body": "The autumn evening was calm and gentle. Golden leaves drifted from the trees one by one and settled on the ground. In the distance an old bell tower rose against the crimson sky. An old man sat by the stream, thinking about the years gone by. Each time the wind blew, the leaves rustled as if singing him an ancient song."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "The Caravan Road",
+    "body": "The caravan set out before dawn. The camels carried heavy loads and stepped slowly across the sand. The leader found his way by the stars. By day the sun burned, and by night a cold wind blew. After several days the green trees of an oasis appeared on the horizon, and the travellers finally smiled."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "A Mother's Love",
+    "body": "A mother's love is like sunlight: it never fades and it warms everyone equally. Wherever her child may be, a mother watches the road and waits. Her prayers keep her children safe through every hardship. However many years pass, in a mother's eyes her son or daughter will always remain a child."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "By the River",
+    "body": "The river was born in the mountains and wandered for miles through the valleys. Along its banks the willows dipped their branches thoughtfully into the water. A fisherman sat in his boat, waiting for the sunrise. Mist rose slowly from the surface, the birds awoke and began to sing, and life flowed on like the river."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "The Old Potter",
+    "body": "On the edge of town, in a tiny workshop, lived an old potter. Every day he shaped beautiful jugs from clay. His hands were skilled and sure. When his apprentices asked for the secret of his craft, he smiled and said: patience and love. Into every piece you make, he told them, you place a small part of your soul."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "Spring Rain",
+    "body": "The spring rain fell softly all night and stopped just before dawn. In the morning the flowers in the garden sparkled with drops of dew. The air was so clean that every breath filled the heart with joy. The distant peaks stood out sharply against the blue sky. It felt as if nature itself were waking to a new life."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "The Crossroads",
+    "body": "The traveller stopped at the crossroads and wondered which way to go. One road was smooth and easy, while the other climbed steeply between the rocks. He closed his eyes for a moment and listened to his heart. Then he chose the harder path, because he knew that the most beautiful views are found at the top."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "The Old Teahouse",
+    "body": "Every evening the elders gathered in the old teahouse on the corner. The samovar hissed and steam rose from the teapots. They talked about times long past, about the harvest and about their children. Now and then someone picked up a dutar and began an old song, and everyone fell silent to listen."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "The Night Sky",
+    "body": "On a summer night I lay in the yard and gazed at the sky. Countless stars glittered like beads scattered by an unseen hand. The Milky Way stretched across the heavens like a pale river. Now and then a star fell, leaving a bright trail behind it. In that moment I felt how vast and mysterious the world truly is."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "The Gardener's Words",
+    "body": "As he planted a young sapling, the old gardener said to his grandson: by the time this tree bears fruit, I may be gone. But you and your children will rest in its shade. We ate the fruit of trees our grandfathers planted, and now it is our turn. Kindness is like a tree: you plant it today, and the future gathers its harvest."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "Morning in the Village",
+    "body": "In the village, morning begins with the crowing of roosters. Smoke curls slowly from the chimneys as the ovens are lit. The shepherd drives the cows out to pasture, and the children wash their faces in the stream. The song of a farmer working in the field carries far across the land. Peace and honest work fill the air."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "The Value of Time",
+    "body": "Time is a treasure that no amount of money can buy. A minute that has passed will never return. Wise people spend their time on learning, on good deeds and on conversations with those they love. Whoever leaves today's work for tomorrow will meet twice as much work tomorrow. That is why every day deserves to be valued."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "The Summit",
+    "body": "The climber set off for the summit before dawn. Snow crunched beneath his boots, and every breath grew harder. Several times he stopped to gather his strength. At last, just as the sun rose, he reached the highest point. Clouds rolled around him like a sea, and the far mountains glowed with golden light. Every hardship was forgotten."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "A Book Is a Friend",
+    "body": "A book is a person's most faithful friend. It never leaves you, and each time it teaches you something new. Through its pages you travel to other ages and lands and meet many different lives. When you close a good book, you are a little wiser and a little kinder than you were when you opened it."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "The Desert Flower",
+    "body": "In the scorched desert, among the burning sand, a small flower grew. There was no water and no shade around it. Yet every morning it drank a single drop of dew and patiently lived on. Passing travellers stopped and marvelled at it. The flower seemed to remind everyone that even in the hardest places, hope and life endure."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "A Father's Advice",
+    "body": "As he saw me off on my journey, my father gripped my hand and said: wherever you go, be honest. Respect your elders and be kind to those younger than you. Never be ashamed to ask about what you do not know. And on difficult days do not lose heart, because after every dark night the morning always comes."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "The Nightingale's Song",
+    "body": "On a moonlit night a nightingale began to sing in the garden. Its voice was so tender and sad that the whole garden fell silent. The flowers bowed their heads, and even the wind seemed to hold its breath. The song rose and fell all night long. At dawn the bird grew quiet, but its melody echoed in every heart."
+  },
+  {
+    "lang": "en",
+    "category": "literature",
+    "title": "The Silk Road",
+    "body": "Centuries ago the Silk Road linked East and West. Along it travelled not only silk, spices and precious stones, but also knowledge and ideas. Samarkand, Bukhara and Khiva grew into great centres of trade. In the caravanserais, people from many nations met and learned one another's languages and customs."
   }
 ]

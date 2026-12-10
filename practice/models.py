@@ -44,6 +44,7 @@ class TypingSession(models.Model):
     MODE_CHOICES = [
         ("solo", "solo"),
         ("race", "race"),
+        ("daily", "daily"),
     ]
 
     user = models.ForeignKey(
@@ -86,3 +87,35 @@ class LessonProgress(models.Model):
 
     def __str__(self):
         return f"{self.user} {self.lang} L{self.level}"
+
+
+class DailyChallenge(models.Model):
+    """Kunlik musobaqa: har kuni har bir til uchun hamma bir xil matnni yozadi."""
+
+    date = models.DateField()
+    lang = models.CharField(max_length=2, choices=LANG_CHOICES)
+    text = models.ForeignKey(TextSample, on_delete=models.PROTECT, related_name="daily_challenges")
+
+    class Meta:
+        unique_together = [("date", "lang")]
+        ordering = ["-date", "lang"]
+
+    def __str__(self):
+        return f"Daily {self.date} {self.lang}: {self.text.title}"
+
+
+class Achievement(models.Model):
+    """Foydalanuvchi qo'lga kiritgan nishon (kaliti achievements.py da)."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="achievements"
+    )
+    key = models.CharField(max_length=40)
+    earned_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [("user", "key")]
+        ordering = ["earned_at"]
+
+    def __str__(self):
+        return f"{self.user} {self.key}"

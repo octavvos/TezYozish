@@ -47,6 +47,7 @@
     const local = liveMetrics(e.text.length, e.errors, seconds);
     els.time.textContent = TZ.formatTime(seconds);
     showResult(local.wpm, local.accuracy, seconds);
+    Sound.play("finish");
     els.notice.className = "notice";
     els.notice.textContent = "";
 
@@ -70,6 +71,7 @@
       showResult(saved.wpm, saved.accuracy, saved.seconds);
       els.notice.className = "notice success";
       els.notice.textContent = t("result_saved");
+      TZ.announceBadges(saved.new_badges);
     } catch (error) {
       els.notice.textContent = error.message;
       TZ.toast(error.message, "error");

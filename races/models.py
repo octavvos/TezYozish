@@ -12,6 +12,9 @@ RACE_COUNTDOWN_SECONDS = 3
 RACE_TIME_LIMIT_SECONDS = 180
 MIN_PLAYERS_TO_START = 2
 MAX_PLAYERS = 15
+# 300 so'z/daqiqa = 25 belgi/soniya. Bundan tezi inson uchun imkonsiz — aldash deb hisoblanadi.
+MAX_WPM = 300
+MAX_CHARS_PER_SECOND = MAX_WPM * 5 / 60
 CODE_ALPHABET = string.ascii_uppercase + string.digits
 
 
@@ -132,3 +135,7 @@ class RaceParticipant(models.Model):
         self.accuracy = accuracy
         self.saved = True
         self.save()
+
+        from practice.achievements import check_achievements
+
+        check_achievements(self.user)
