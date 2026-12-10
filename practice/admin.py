@@ -19,5 +19,5 @@ class TypingSessionAdmin(admin.ModelAdmin):
 
 @admin.register(LessonProgress)
 class LessonProgressAdmin(admin.ModelAdmin):
-    list_display = ("user", "lang", "level", "completed", "best_caught")
+    list_display = ("user", "lang", "level", "completed", "stars", "best_wpm", "best_accuracy")
     list_filter = ("lang", "completed")

@@ -44,5 +44,7 @@ urlpatterns = [
     path("api/leaderboard/", leaderboard_api, name="api_leaderboard"),
     path("api/texts/random/", api.random_text_api, name="api_random_text"),
     path("api/sessions/", api.sessions_api, name="api_sessions"),
+    path("api/lessons/", api.lessons_api, name="api_lessons"),
+    path("api/lessons/text/", api.lesson_text_api, name="api_lesson_text"),
     path("api/lessons/progress/", api.lesson_progress_api, name="api_lesson_progress"),
 ]

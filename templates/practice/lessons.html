@@ -2,53 +2,82 @@
 {% load static %}
 
 {% block content %}
-<div class="page-head">
-  <h1 data-i18n="lessons_title">Tez yozish darslari</h1>
-  <p data-i18n="lessons_sub">Har bir daraja — harflar to'plami. Darajani o'tib, keyingisini oching.</p>
+<div class="page-head lessons-head">
+  <div>
+    <h1 data-i18n="lessons_title">Tez yozish darslari</h1>
+    <p data-i18n="lessons_sub">Har bir bo'lim yangi tugmalarni o'rgatadi: avval harflar, keyin so'zlar, keyin gaplar.</p>
+  </div>
+  <div class="ls-switch" role="tablist" aria-label="Alphabet">
+    <button type="button" data-lang="uz">O'zbekcha</button>
+    <button type="button" data-lang="ru">Русский</button>
+    <button type="button" data-lang="en">English</button>
+  </div>
 </div>
 
-<div class="card" style="margin-bottom: 18px; padding: 16px 20px;">
-  <strong data-i18n="lessons_tip_title">Qo'l holati</strong>
-  <p class="muted" style="margin-top: 4px;" data-i18n="lessons_tip_body">Chap qo'l F tugmasida, o'ng qo'l J tugmasida turadi.</p>
-</div>
-
-<div class="lessons-layout">
-  <aside class="card">
-    <div class="field">
-      <label for="lessonLang" data-i18n="label_lesson_lang">Alifbo</label>
-      <select id="lessonLang">
-        <option value="uz">O'zbekcha (lotin)</option>
-        <option value="ru">Русский (кириллица)</option>
-        <option value="en">English (Latin)</option>
-      </select>
+<div class="ls-layout">
+  <aside class="card ls-map">
+    <div class="ls-map-head">
+      <strong data-i18n="ls_roadmap">Yo'l xaritasi</strong>
+      <span id="lsTotal" class="ls-total"></span>
     </div>
-    <div id="levelList" class="level-list"></div>
+    <div class="ls-overall"><div id="lsOverall"></div></div>
+    <ol id="lsUnits" class="ls-units"></ol>
+    <p id="lsGuest" class="hint hidden"></p>
   </aside>
 
-  <section class="card game-card">
-    <div class="game-hud">
-      <div><span data-i18n="game_score">Ball</span><strong id="hudScore">0</strong></div>
-      <div><span data-i18n="game_caught">Ushlandi</span><strong id="hudCaught">0</strong></div>
-      <div><span data-i18n="game_missed">O'tkazildi</span><strong id="hudMissed">0</strong></div>
-      <div><span data-i18n="game_wrong">Xato bosish</span><strong id="hudWrong">0</strong></div>
-      <div><span data-i18n="game_combo">Ketma-ketlik</span><strong id="hudCombo">0</strong></div>
+  <section class="card ls-main">
+    <header class="ls-lesson-head">
+      <div>
+        <div id="lsCrumb" class="ls-crumb"></div>
+        <h2 id="lsTitle" class="ls-title"></h2>
+      </div>
+      <div id="lsGoal" class="ls-goal"></div>
+    </header>
+
+    <div class="ls-hud">
+      <div><span data-i18n="stat_speed">Tezlik</span><strong id="lsWpm">0</strong></div>
+      <div><span data-i18n="stat_accuracy">Aniqlik</span><strong id="lsAcc">100%</strong></div>
+      <div><span data-i18n="stat_errors">Xatolar</span><strong id="lsErr">0</strong></div>
+      <div class="ls-hud-bar"><span data-i18n="ls_progress">Jarayon</span><div class="ls-bar"><i id="lsBar"></i></div></div>
     </div>
 
-    <div class="game-stage">
-      <canvas id="lessonCanvas" aria-label="Falling letters game"></canvas>
-      <div id="gameOverlay" class="game-overlay">
-        <h3 id="overlayTitle"></h3>
-        <p id="overlayText" class="sub"></p>
-        <div class="btn-row">
-          <button id="startBtn" class="btn btn-primary btn-lg" type="button" data-i18n="game_start">Boshlash</button>
-          <button id="retryBtn" class="btn btn-ghost btn-lg hidden" type="button" data-i18n="game_restart">Qayta urinish</button>
-          <button id="nextBtn" class="btn btn-primary btn-lg hidden" type="button" data-i18n="game_next">Keyingi daraja</button>
+    <div id="lsStage" class="ls-stage" tabindex="-1">
+      <p id="lsHint" class="ls-hint"></p>
+      <div id="lsText" class="ls-text" aria-live="off"></div>
+      <textarea id="lsInput" class="ls-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Typing input"></textarea>
+      <div id="lsFocus" class="ls-focus hidden"><span data-i18n="ls_click_focus">Davom etish uchun shu yerni bosing</span></div>
+      <div id="lsLayoutWarn" class="ls-warn hidden"></div>
+
+      <div id="lsResult" class="ls-result hidden" role="status">
+        <div id="lsStars" class="ls-stars"></div>
+        <h3 id="lsResTitle"></h3>
+        <p id="lsResText" class="sub"></p>
+        <div class="ls-res-stats">
+          <div><strong id="lsResWpm">0</strong><span data-i18n="wpm_unit">so'z/daq</span></div>
+          <div><strong id="lsResAcc">0%</strong><span data-i18n="stat_accuracy">Aniqlik</span></div>
+          <div><strong id="lsResTime">0:00</strong><span data-i18n="stat_time">Vaqt</span></div>
         </div>
+        <div class="btn-row">
+          <button id="lsRetry" class="btn btn-ghost btn-lg" type="button" data-i18n="ls_retry">Qayta urinish</button>
+          <button id="lsNext" class="btn btn-primary btn-lg" type="button" data-i18n="ls_next">Keyingi dars</button>
+        </div>
+        <p class="hint" data-i18n="ls_enter_hint">Enter — davom etish</p>
       </div>
     </div>
 
-    <p id="gameFooter" class="game-footer"></p>
+    <div class="ls-kb-wrap">
+      <div id="lsKeyboard" class="ls-kb" aria-hidden="true"></div>
+      <div class="ls-hands-row">
+        <svg id="lsHands" class="ls-hands" viewBox="0 0 520 150" aria-hidden="true"></svg>
+        <div id="lsFinger" class="ls-finger"></div>
+      </div>
+    </div>
   </section>
+</div>
+
+<div class="card ls-tip">
+  <strong data-i18n="lessons_tip_title">Qo'l holati</strong>
+  <p class="muted" data-i18n="lessons_tip_body">Ko'rsatkich barmoqlar F va J tugmalaridagi bo'rtiqlarda turadi. Klaviaturaga emas, ekranga qarang.</p>
 </div>
 {% endblock %}
 

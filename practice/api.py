@@ -5,6 +5,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from config.utils import api_login_required, json_error, parse_json
 
+from . import lessons
 from .achievements import achievements_payload, check_achievements
 from .daily import challenge_for
 from .models import CATEGORY_CHOICES, LANG_CHOICES, LessonProgress, TextSample, TypingSession, calculate_metrics
@@ -14,7 +15,6 @@ MAX_WPM = 300
 
 VALID_LANGS = {code for code, _ in LANG_CHOICES}
 VALID_CATEGORIES = {code for code, _ in CATEGORY_CHOICES}
-LESSON_LEVEL_COUNT = 9
 
 
 def text_payload(text):
@@ -139,51 +139,95 @@ def history_response(request):
     )
 
 
-@require_http_methods(["GET", "POST"])
+def progress_payload(row):
+    return {
+        "completed": row.completed,
+        "stars": row.stars,
+        "best_wpm": round(row.best_wpm, 1),
+        "best_accuracy": round(row.best_accuracy, 1),
+        "attempts": row.attempts,
+    }
+
+
+@require_GET
+def lessons_api(request):
+    """Tanlangan til uchun darslar ro'yxati va (tizimga kirgan bo'lsa) foydalanuvchi natijalari."""
+    lang = request.GET.get("lang", "uz")
+    if lang not in VALID_LANGS:
+        return json_error("bad_request")
+    data = lessons.curriculum(lang)
+    progress = {}
+    if request.user.is_authenticated:
+        for row in LessonProgress.objects.filter(user=request.user, lang=lang):
+            progress[str(row.level)] = progress_payload(row)
+    data["progress"] = progress
+    return JsonResponse(data)
+
+
+@require_GET
+def lesson_text_api(request):
+    lang = request.GET.get("lang", "uz")
+    try:
+        n = int(request.GET.get("n", -1))
+    except ValueError:
+        return json_error("bad_request")
+    if lang not in VALID_LANGS or not (0 <= n < lessons.lesson_count(lang)):
+        return json_error("bad_request")
+    return JsonResponse({"lang": lang, "n": n, "text": lessons.lesson_text(lang, n)})
+
+
+@require_http_methods(["POST"])
 @api_login_required
 def lesson_progress_api(request):
-    if request.method == "GET":
-        lang = request.GET.get("lang", "uz")
-        if lang not in VALID_LANGS:
-            return json_error("bad_request")
-        rows = LessonProgress.objects.filter(user=request.user, lang=lang)
-        return JsonResponse(
-            {
-                "levels": [
-                    {"level": r.level, "completed": r.completed, "best_caught": r.best_caught}
-                    for r in rows
-                ]
-            }
-        )
-
+    """Dars natijasini saqlaydi. Tezlik, aniqlik va o'tish sharti serverda hisoblanadi."""
     data = parse_json(request)
     if data is None:
         return json_error("bad_request")
 
     try:
         lang = str(data.get("lang", ""))
-        level = int(data.get("level", -1))
-        caught = int(data.get("caught", -1))
-        total = int(data.get("total", -1))
-        passed = bool(data.get("passed", False))
+        n = int(data.get("n", -1))
+        chars = int(data.get("chars", -1))
+        errors = int(data.get("errors", -1))
+        seconds = float(data.get("seconds", 0))
     except (TypeError, ValueError):
         return json_error("bad_request")
 
-    if lang not in VALID_LANGS or not (0 <= level < LESSON_LEVEL_COUNT):
+    if lang not in VALID_LANGS or not (0 <= n < lessons.lesson_count(lang)):
         return json_error("bad_request")
-    if not (0 <= caught <= total) or total <= 0:
+    if not (10 <= chars <= 400) or not (0 <= errors <= 2000) or not (1 <= seconds <= 3600):
         return json_error("bad_request")
 
-    progress, _ = LessonProgress.objects.get_or_create(user=request.user, lang=lang, level=level)
-    progress.attempts += 1
-    progress.best_caught = max(progress.best_caught, caught)
-    progress.completed = progress.completed or passed
-    progress.save()
+    if n > 0 and not LessonProgress.objects.filter(
+        user=request.user, lang=lang, level=n - 1, completed=True
+    ).exists():
+        return json_error("lesson_locked", status=403)
+
+    wpm = round(chars / 5 / (seconds / 60), 1)
+    if wpm > MAX_WPM:
+        return json_error("too_fast")
+    accuracy = round(chars * 100 / (chars + errors), 1)
+    target = lessons.target_wpm(lang, n)
+    stars = lessons.stars_for(target, wpm, accuracy)
+
+    row, _ = LessonProgress.objects.get_or_create(user=request.user, lang=lang, level=n)
+    row.attempts += 1
+    row.completed = row.completed or stars > 0
+    row.stars = max(row.stars, stars)
+    if wpm > row.best_wpm:
+        row.best_wpm = wpm
+    row.best_accuracy = max(row.best_accuracy, accuracy)
+    row.save()
+
     return JsonResponse(
         {
-            "level": progress.level,
-            "completed": progress.completed,
-            "best_caught": progress.best_caught,
+            "n": n,
+            "wpm": wpm,
+            "accuracy": accuracy,
+            "target": target,
+            "stars": stars,
+            "passed": stars > 0,
+            "progress": progress_payload(row),
             "new_badges": check_achievements(request.user),
         }
     )

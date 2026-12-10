@@ -1,447 +1,639 @@
-/* Tez yozish darslari: tushayotgan harflarni ushlash o'yini */
+/* Tez yozish darslari: ekrandagi klaviatura, barmoqlar va bosqichma-bosqich mashqlar */
 (() => {
   const $ = (id) => document.getElementById(id);
-
-  // Har bir daraja — harflar to'plami. Oxirgisi — to'liq alifbo.
-  const LEVEL_KEYS = {
-    uz: ["fj", "dk", "sl", "agh", "eiru", "tony", "mpbq", "vxzy", "abdefghijklmnopqrstuvxyz"],
-    ru: ["фж", "лд", "ыв", "ао", "еи", "рн", "тсм", "пбгю", "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"],
-    en: ["fj", "dk", "sl", "agh", "eiru", "tony", "wpcm", "vbxqz", "abcdefghijklmnopqrstuvwxyz"],
-  };
-  const LEVEL_COUNT = LEVEL_KEYS.en.length;
-  const TOTAL = 30; // har darajada tushadigan harflar soni
-  const PASS = 24; // o'tish uchun kerakli ushlanganlar soni
-
-  const W = 600;
-  const H = 450;
-  const GROUND = H - 36;
-
-  const canvas = $("lessonCanvas");
-  const ctx = canvas.getContext("2d");
-  const langSelect = $("lessonLang");
-  const levelList = $("levelList");
-  const overlay = $("gameOverlay");
-  const overlayTitle = $("overlayTitle");
-  const overlayText = $("overlayText");
-  const startBtn = $("startBtn");
-  const retryBtn = $("retryBtn");
-  const nextBtn = $("nextBtn");
-  const footer = $("gameFooter");
-
-  const hud = {
-    score: $("hudScore"),
-    caught: $("hudCaught"),
-    missed: $("hudMissed"),
-    wrong: $("hudWrong"),
-    combo: $("hudCombo"),
+  const els = {
+    switchBtns: document.querySelectorAll(".ls-switch button"),
+    units: $("lsUnits"),
+    total: $("lsTotal"),
+    overall: $("lsOverall"),
+    guest: $("lsGuest"),
+    crumb: $("lsCrumb"),
+    title: $("lsTitle"),
+    goal: $("lsGoal"),
+    wpm: $("lsWpm"),
+    acc: $("lsAcc"),
+    err: $("lsErr"),
+    bar: $("lsBar"),
+    stage: $("lsStage"),
+    text: $("lsText"),
+    input: $("lsInput"),
+    focus: $("lsFocus"),
+    warn: $("lsLayoutWarn"),
+    hint: $("lsHint"),
+    result: $("lsResult"),
+    stars: $("lsStars"),
+    resTitle: $("lsResTitle"),
+    resText: $("lsResText"),
+    resWpm: $("lsResWpm"),
+    resAcc: $("lsResAcc"),
+    resTime: $("lsResTime"),
+    retry: $("lsRetry"),
+    next: $("lsNext"),
+    kb: $("lsKeyboard"),
+    hands: $("lsHands"),
+    finger: $("lsFinger"),
   };
 
-  let lang = currentLang;
-  let level = 0;
-  let progress = {}; // { level: { completed, best_caught } }
-  let mode = "idle"; // idle | running | done
-  let lastResult = null;
+  /* ---------- Klaviatura va barmoqlar ---------- */
+  // Barmoqlar: L/R — chap/o'ng, P — jimjiloq, R — nomsiz, M — o'rta, I — ko'rsatkich, T — bosh barmoq
+  const FINGER_COLORS = {
+    LP: "#ff4d8d",
+    LR: "#ff9f43",
+    LM: "#ffc53d",
+    LI: "#3ee8a0",
+    RI: "#22d3ee",
+    RM: "#4f8bff",
+    RR: "#7c5cff",
+    RP: "#d36bff",
+    T: "#9aa3c7",
+  };
 
-  let letters = [];
-  let particles = [];
-  let flashColor = null;
-  let flashUntil = 0;
-  let spawned = 0;
-  let spawnTimer = 0;
-  let caught = 0;
-  let missed = 0;
-  let wrong = 0;
-  let combo = 0;
-  let score = 0;
-  let lastFrame = 0;
-  let rafId = null;
+  const CODES = [
+    ["Backquote", "Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0", "Minus", "Equal"],
+    ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP", "BracketLeft", "BracketRight", "Backslash"],
+    ["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon", "Quote"],
+    ["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM", "Comma", "Period", "Slash"],
+  ];
+  const FINGERS = [
+    ["LP", "LP", "LR", "LM", "LI", "LI", "RI", "RI", "RM", "RR", "RP", "RP", "RP"],
+    ["LP", "LR", "LM", "LI", "LI", "RI", "RI", "RM", "RR", "RP", "RP", "RP", "RP"],
+    ["LP", "LR", "LM", "LI", "LI", "RI", "RI", "RM", "RR", "RP", "RP"],
+    ["LP", "LR", "LM", "LI", "LI", "RI", "RI", "RM", "RR", "RP"],
+  ];
+  const CHARS = {
+    latin: ["`1234567890-=", "qwertyuiop[]\\", "asdfghjkl;'", "zxcvbnm,./"],
+    ru: ["ё1234567890-=", "йцукенгшщзхъ\\", "фывапролджэ", "ячсмитьбю."],
+  };
+  // Har qator boshidagi va oxiridagi maxsus tugmalar
+  const EDGES = [
+    [null, ["Backspace", "⌫", "RP", "w2"]],
+    [["Tab", "Tab", "LP", "w15"], null],
+    [["CapsLock", "Caps", "LP", "w18"], ["Enter", "Enter", "RP", "w22"]],
+    [["ShiftLeft", "Shift", "LP", "w24"], ["ShiftRight", "Shift", "RP", "w28"]],
+  ];
 
-  /* ---------- Progress ---------- */
+  const layoutOf = (lang) => (lang === "ru" ? "ru" : "latin");
+  const keyEls = {}; // code -> element
+  const keyFinger = {}; // code -> finger
+  let charMap = {}; // belgi -> { code, shift }
 
-  function localKey(code) {
-    return "tez_lessons_" + code;
+  function makeKey(code, label, finger, extra) {
+    const el = document.createElement("span");
+    el.className = "ls-key" + (extra ? " " + extra : "");
+    el.dataset.code = code;
+    el.style.setProperty("--fc", FINGER_COLORS[finger]);
+    el.textContent = label;
+    keyEls[code] = el;
+    keyFinger[code] = finger;
+    return el;
   }
 
-  function readLocalProgress(code) {
+  function buildKeyboard(lang) {
+    const layout = CHARS[layoutOf(lang)];
+    els.kb.innerHTML = "";
+    charMap = {};
+    CODES.forEach((row, r) => {
+      const rowEl = document.createElement("div");
+      rowEl.className = "ls-kb-row";
+      const [left, right] = EDGES[r];
+      if (left) rowEl.appendChild(makeKey(left[0], left[1], left[2], "mod " + left[3]));
+      row.forEach((code, i) => {
+        const ch = layout[r][i];
+        const finger = FINGERS[r][i];
+        const isLetter = ch.toUpperCase() !== ch.toLowerCase();
+        const el = makeKey(code, isLetter ? ch.toUpperCase() : ch, finger, r === 0 ? "num" : "");
+        if (code === "KeyF" || code === "KeyJ") el.classList.add("bump");
+        rowEl.appendChild(el);
+        charMap[ch] = { code, shift: false };
+        if (isLetter) charMap[ch.toUpperCase()] = { code, shift: true };
+      });
+      if (right) rowEl.appendChild(makeKey(right[0], right[1], right[2], "mod " + right[3]));
+      els.kb.appendChild(rowEl);
+    });
+    const spaceRow = document.createElement("div");
+    spaceRow.className = "ls-kb-row";
+    spaceRow.appendChild(makeKey("Space", "", "T", "space"));
+    els.kb.appendChild(spaceRow);
+    charMap[" "] = { code: "Space", shift: false };
+    if (layoutOf(lang) === "ru") charMap[","] = { code: "Slash", shift: true };
+  }
+
+  function buildHands() {
+    // Ikki qo'l: kaft + 5 barmoq. O'ng qo'l chap qo'lning ko'zgudagi aksi.
+    const fingers = [
+      ["P", 40, 58],
+      ["R", 74, 76],
+      ["M", 108, 86],
+      ["I", 142, 76],
+    ];
+    let svg = "";
+    ["L", "R"].forEach((side) => {
+      const mx = (x) => (side === "L" ? x : 520 - x);
+      const palmX = side === "L" ? 34 : 520 - 34 - 140;
+      svg += `<rect class="palm" x="${palmX}" y="88" width="140" height="58" rx="26"/>`;
+      fingers.forEach(([f, x, h]) => {
+        const cx = mx(x + 13);
+        svg += `<rect class="f" data-f="${side}${f}" x="${cx - 13}" y="${96 - h}" width="26" height="${h}" rx="13"/>`;
+      });
+      // Bosh barmoq kaftning ichki pastki burchagidan yuqoriga va ichkariga (probel tomonga) qaraydi
+      const px = mx(160);
+      const rot = side === "L" ? 38 : -38;
+      svg += `<rect class="f" data-f="T" x="${px - 13}" y="70" width="26" height="62" rx="13" transform="rotate(${rot} ${px} 126)"/>`;
+    });
+    els.hands.innerHTML = svg;
+    els.hands.querySelectorAll(".f").forEach((el) => {
+      el.style.setProperty("--fc", FINGER_COLORS[el.dataset.f]);
+    });
+  }
+
+  let litKeys = [];
+  function highlightNext(ch) {
+    litKeys.forEach((el) => el.classList.remove("next"));
+    litKeys = [];
+    els.hands.querySelectorAll(".f.on").forEach((el) => el.classList.remove("on"));
+    els.finger.textContent = "";
+    if (ch === undefined) return;
+
+    const info = charMap[ch] || charMap[ch.toLowerCase()];
+    if (!info) return;
+    const fingers = [keyFinger[info.code]];
+    const keys = [keyEls[info.code]];
+    if (info.shift) {
+      // Shift — tugmani bosayotgan qo'lga qarama-qarshi qo'l bilan bosiladi
+      const shiftCode = fingers[0][0] === "L" ? "ShiftRight" : "ShiftLeft";
+      keys.push(keyEls[shiftCode]);
+      fingers.push(keyFinger[shiftCode]);
+    }
+    keys.forEach((el) => el && el.classList.add("next"));
+    litKeys = keys.filter(Boolean);
+    fingers.forEach((f) => {
+      els.hands.querySelectorAll(`.f[data-f="${f}"]`).forEach((el) => el.classList.add("on"));
+    });
+    els.finger.innerHTML = fingers
+      .map((f) => `<span style="--fc:${FINGER_COLORS[f]}">${TZ.escapeHtml(t("ls_f_" + f))}</span>`)
+      .join(" + ");
+  }
+
+  function flashKey(code, cls) {
+    const el = keyEls[code];
+    if (!el) return;
+    el.classList.remove("press", "wrong");
+    void el.offsetWidth;
+    el.classList.add(cls);
+    setTimeout(() => el.classList.remove(cls), 180);
+  }
+
+  /* ---------- Holat va progress ---------- */
+  const GUEST_KEY = "tz_lessons_v2";
+  const LANG_KEY = "tz_lesson_lang";
+  const APOSTROPHES = "ʻʼ’‘`´";
+
+  let lang = "uz";
+  let course = null; // API'dan kelgan kurrikulum
+  let progress = {}; // n -> { completed, stars, best_wpm, best_accuracy }
+  let authed = false;
+  let current = null; // joriy dars obyekti
+  let run = null; // joriy urinish holati
+  let lastResult = null;
+  let liveTimer = null;
+
+  function loadGuest() {
     try {
-      return JSON.parse(localStorage.getItem(localKey(code))) || {};
+      const all = JSON.parse(localStorage.getItem(GUEST_KEY) || "{}");
+      return all[lang] || {};
     } catch (e) {
       return {};
     }
   }
 
-  function writeLocalProgress(code, data) {
+  function saveGuest() {
     try {
-      localStorage.setItem(localKey(code), JSON.stringify(data));
+      const all = JSON.parse(localStorage.getItem(GUEST_KEY) || "{}");
+      all[lang] = progress;
+      localStorage.setItem(GUEST_KEY, JSON.stringify(all));
     } catch (e) {
-      /* ixtiyoriy */
+      /* saqlab bo'lmasa ham davom etamiz */
     }
   }
 
-  async function loadProgress() {
-    await TZ.ready();
-    if (!TZ.state.user.authenticated) {
-      progress = readLocalProgress(lang);
-      return;
+  const isUnlocked = (n) => n === 0 || Boolean(progress[n - 1] && progress[n - 1].completed);
+  const lessonCount = () => course.lessons.length;
+
+  function firstOpenLesson() {
+    for (let n = 0; n < lessonCount(); n++) {
+      if (!progress[n] || !progress[n].completed) return n;
     }
-    try {
-      const data = await TZ.api("/api/lessons/progress/?lang=" + lang);
-      progress = {};
-      data.levels.forEach((row) => {
-        progress[row.level] = { completed: row.completed, best_caught: row.best_caught };
+    return lessonCount() - 1;
+  }
+
+  function starsFor(target, wpm, acc) {
+    if (acc < course.min_accuracy || wpm < target) return 0;
+    if (wpm >= target + 10 && acc >= 98) return 3;
+    if (wpm >= target + 5 && acc >= 95) return 2;
+    return 1;
+  }
+
+  function starsHtml(n, total) {
+    let out = "";
+    for (let i = 0; i < (total || 3); i++) out += `<i class="${i < n ? "on" : ""}">★</i>`;
+    return out;
+  }
+
+  const keysLabel = (keys) =>
+    keys === "*" ? t("ls_final") : keys.split("").map((k) => k.toUpperCase()).join(" ");
+
+  /* ---------- Yo'l xaritasi ---------- */
+  function renderMap() {
+    if (!course) return;
+    const steps = ["letters", "words", "sentences"];
+    let totalStars = 0;
+    let html = "";
+    course.units.forEach((keys, u) => {
+      const lessons = steps.map((_, s) => u * 3 + s);
+      const unitDone = lessons.every((n) => progress[n] && progress[n].completed);
+      const unitOpen = isUnlocked(lessons[0]);
+      const active = current && lessons.includes(current.n);
+      html += `<li class="ls-unit${unitDone ? " done" : ""}${unitOpen ? "" : " locked"}${active ? " active" : ""}">`;
+      html += `<div class="ls-unit-head"><span class="ls-unit-num">${u + 1}</span>`;
+      html += `<span class="ls-unit-keys">${
+        keys === "*"
+          ? TZ.escapeHtml(t("ls_final"))
+          : keys
+              .split("")
+              .map((k) => `<kbd>${TZ.escapeHtml(k.toUpperCase())}</kbd>`)
+              .join("")
+      }</span></div><div class="ls-steps">`;
+      lessons.forEach((n, s) => {
+        const p = progress[n] || {};
+        totalStars += p.stars || 0;
+        const open = isUnlocked(n);
+        const cls = ["ls-step", p.completed ? "done" : "", current && current.n === n ? "active" : ""].join(" ");
+        html += `<button type="button" class="${cls}" data-n="${n}" ${open ? "" : "disabled"} title="${TZ.escapeHtml(
+          open ? t("ls_step_" + steps[s]) : t("ls_locked")
+        )}"><span class="ls-step-name">${open ? "" : "🔒 "}${TZ.escapeHtml(
+          t("ls_step_" + steps[s])
+        )}</span><span class="ls-step-stars">${starsHtml(p.stars || 0)}</span></button>`;
       });
-    } catch (error) {
-      TZ.toast(error.message, "error");
-    }
-  }
-
-  function isUnlocked(index) {
-    return index === 0 || Boolean(progress[index - 1] && progress[index - 1].completed);
-  }
-
-  async function saveProgress(passed) {
-    const prev = progress[level] || { completed: false, best_caught: 0 };
-    progress[level] = {
-      completed: prev.completed || passed,
-      best_caught: Math.max(prev.best_caught, caught),
-    };
-    renderLevels();
-
-    if (!TZ.state.user.authenticated) {
-      writeLocalProgress(lang, progress);
-      return;
-    }
-    try {
-      const body = { lang, level, caught, total: TOTAL, wrong, passed };
-      const row = await TZ.api("/api/lessons/progress/", { method: "POST", body });
-      progress[row.level] = { completed: row.completed, best_caught: row.best_caught };
-      renderLevels();
-      TZ.announceBadges(row.new_badges);
-    } catch (error) {
-      TZ.toast(error.message, "error");
-    }
-  }
-
-  /* ---------- Level list ---------- */
-
-  function keysLabel(index) {
-    return LEVEL_KEYS[lang][index].toUpperCase().split("").join(" ");
-  }
-
-  function renderLevels() {
-    levelList.innerHTML = "";
-    for (let i = 0; i < LEVEL_COUNT; i += 1) {
-      const row = progress[i];
-      const unlocked = isUnlocked(i);
-      const done = Boolean(row && row.completed);
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "level" + (done ? " done" : "") + (i === level ? " active" : "");
-      button.disabled = !unlocked;
-
-      let stateText = t("level_locked");
-      if (unlocked) {
-        stateText = done ? t("level_done") : row && row.best_caught ? t("level_best", { n: row.best_caught + " / " + TOTAL }) : "—";
-      }
-
-      button.innerHTML =
-        '<span class="num">' + (done ? "✓" : i + 1) + "</span>" +
-        '<span class="info"><span class="keys">' + TZ.escapeHtml(keysLabel(i)) + '</span>' +
-        '<br><span class="state">' + TZ.escapeHtml(t("level_label", { n: i + 1 })) + " · " + TZ.escapeHtml(stateText) + "</span></span>";
-
-      button.addEventListener("click", () => selectLevel(i));
-      levelList.appendChild(button);
-    }
-    footer.textContent = TZ.state.user && TZ.state.user.authenticated ? "" : t("game_guest");
-  }
-
-  function selectLevel(index) {
-    if (!isUnlocked(index)) return;
-    stopGame();
-    level = index;
-    mode = "idle";
-    resetCounters();
-    renderLevels();
-    renderHud();
-    showIdleOverlay();
-    draw();
-  }
-
-  /* ---------- Game state ---------- */
-
-  function resetCounters() {
-    letters = [];
-    particles = [];
-    spawned = 0;
-    spawnTimer = 0;
-    caught = 0;
-    missed = 0;
-    wrong = 0;
-    combo = 0;
-    score = 0;
-    flashColor = null;
-  }
-
-  function renderHud() {
-    hud.score.textContent = score;
-    hud.caught.textContent = caught;
-    hud.missed.textContent = missed;
-    hud.wrong.textContent = wrong;
-    hud.combo.textContent = combo;
-  }
-
-  function showIdleOverlay() {
-    overlay.classList.remove("hidden");
-    overlayTitle.textContent = t("level_label", { n: level + 1 }) + " · " + keysLabel(level);
-    overlayText.textContent = t("game_hint", { n: PASS }) + " " + t("game_idle");
-    startBtn.classList.remove("hidden");
-    retryBtn.classList.add("hidden");
-    nextBtn.classList.add("hidden");
-    startBtn.textContent = t("game_start");
-  }
-
-  function showDoneOverlay(passed) {
-    overlay.classList.remove("hidden");
-    overlayTitle.textContent = passed ? t("game_passed") : t("game_failed");
-    overlayText.textContent = t("game_result", { caught, total: TOTAL });
-    startBtn.classList.add("hidden");
-    retryBtn.classList.remove("hidden");
-    const hasNext = passed && level + 1 < LEVEL_COUNT;
-    nextBtn.classList.toggle("hidden", !hasNext);
-  }
-
-  function hideOverlay() {
-    overlay.classList.add("hidden");
-  }
-
-  function startGame() {
-    stopGame();
-    resetCounters();
-    mode = "running";
-    hideOverlay();
-    renderHud();
-    lastFrame = performance.now();
-    rafId = requestAnimationFrame(loop);
-  }
-
-  function stopGame() {
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = null;
-  }
-
-  function finishGame() {
-    stopGame();
-    mode = "done";
-    const passed = caught >= PASS;
-    lastResult = { passed };
-    showDoneOverlay(passed);
-    saveProgress(passed);
-  }
-
-  function spawnLetter() {
-    const set = LEVEL_KEYS[lang][level];
-    const ch = set[Math.floor(Math.random() * set.length)];
-    const speed = 55 + level * 10 + Math.random() * 25;
-    letters.push({ ch, x: 40 + Math.random() * (W - 80), y: -30, speed });
-    spawned += 1;
-  }
-
-  function burst(x, y, hue) {
-    for (let i = 0; i < 10; i += 1) {
-      const angle = Math.random() * Math.PI * 2;
-      const v = 60 + Math.random() * 120;
-      particles.push({ x, y, vx: Math.cos(angle) * v, vy: Math.sin(angle) * v, life: 1, hue });
-    }
-  }
-
-  function handleKey(event) {
-    if (mode !== "running") return;
-    if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
-    event.preventDefault();
-
-    const key = event.key.toLowerCase();
-    let best = -1;
-    letters.forEach((letter, index) => {
-      if (letter.ch === key && (best < 0 || letter.y > letters[best].y)) best = index;
+      html += "</div></li>";
     });
-
-    if (best >= 0) {
-      const letter = letters.splice(best, 1)[0];
-      caught += 1;
-      combo += 1;
-      score += 10 + Math.min(combo, 10) * 2;
-      burst(letter.x, letter.y, 150);
-    } else {
-      wrong += 1;
-      combo = 0;
-      flashColor = "rgba(248, 113, 113, 0.25)";
-      flashUntil = performance.now() + 160;
-    }
-    renderHud();
-  }
-
-  /* ---------- Loop & drawing ---------- */
-
-  function update(dt) {
-    spawnTimer += dt * 1000;
-    const interval = Math.max(650, 1600 - level * 110);
-    while (spawnTimer >= interval && spawned < TOTAL) {
-      spawnTimer -= interval;
-      spawnLetter();
-    }
-
-    letters.forEach((letter) => {
-      letter.y += letter.speed * dt;
-    });
-
-    const remaining = [];
-    letters.forEach((letter) => {
-      if (letter.y >= GROUND) {
-        missed += 1;
-        combo = 0;
-        flashColor = "rgba(248, 113, 113, 0.18)";
-        flashUntil = performance.now() + 120;
-      } else {
-        remaining.push(letter);
-      }
-    });
-    letters = remaining;
-
-    particles.forEach((p) => {
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vy += 260 * dt;
-      p.life -= dt * 2.4;
-    });
-    particles = particles.filter((p) => p.life > 0);
-
-    renderHud();
-    if (spawned >= TOTAL && letters.length === 0) {
-      finishGame();
+    els.units.innerHTML = html;
+    const max = lessonCount() * 3;
+    els.total.innerHTML = `${totalStars} / ${max} <b>★</b>`;
+    els.overall.style.width = (totalStars / max) * 100 + "%";
+    els.guest.classList.toggle("hidden", authed);
+    els.guest.textContent = t("ls_guest");
+    const activeEl = els.units.querySelector(".ls-step.active");
+    if (activeEl && activeEl.scrollIntoView && els.units.scrollHeight > els.units.clientHeight) {
+      const box = els.units.getBoundingClientRect();
+      const r = activeEl.getBoundingClientRect();
+      if (r.top < box.top || r.bottom > box.bottom) els.units.scrollTop += r.top - box.top - 60;
     }
   }
 
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#111a33");
-    bg.addColorStop(1, "#0b1020");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
-    ctx.lineWidth = 1;
-    for (let x = 0; x < W; x += 40) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, H);
-      ctx.stroke();
-    }
-
-    const groundGlow = ctx.createLinearGradient(0, GROUND, 0, H);
-    groundGlow.addColorStop(0, "rgba(248, 113, 113, 0.35)");
-    groundGlow.addColorStop(1, "rgba(248, 113, 113, 0)");
-    ctx.fillStyle = groundGlow;
-    ctx.fillRect(0, GROUND, W, H - GROUND);
-    ctx.fillStyle = "rgba(248, 113, 113, 0.8)";
-    ctx.fillRect(0, GROUND, W, 2);
-
-    letters.forEach((letter) => {
-      const ratio = Math.min(Math.max(letter.y / GROUND, 0), 1);
-      const hue = 245 - ratio * 245;
-      ctx.shadowColor = "hsla(" + hue + ", 90%, 60%, 0.6)";
-      ctx.shadowBlur = 16;
-      ctx.fillStyle = "hsl(" + hue + ", 80%, 58%)";
-      roundRect(letter.x - 26, letter.y - 26, 52, 52, 14);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 28px Inter, system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(letter.ch.toUpperCase(), letter.x, letter.y + 2);
-    });
-
-    particles.forEach((p) => {
-      ctx.globalAlpha = Math.max(p.life, 0);
-      ctx.fillStyle = "hsl(" + p.hue + ", 85%, 60%)";
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.globalAlpha = 1;
-
-    if (flashColor && performance.now() < flashUntil) {
-      ctx.fillStyle = flashColor;
-      ctx.fillRect(0, 0, W, H);
-    }
-  }
-
-  function roundRect(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
-  function loop(now) {
-    const dt = Math.min((now - lastFrame) / 1000, 0.1);
-    lastFrame = now;
-    if (mode === "running") update(dt);
-    draw();
-    if (mode === "running") {
-      rafId = requestAnimationFrame(loop);
-    } else {
-      rafId = null;
-    }
-  }
-
-  /* ---------- Setup ---------- */
-
-  function setupCanvas() {
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  async function switchLanguage(code) {
-    stopGame();
-    lang = code;
-    level = 0;
-    mode = "idle";
-    resetCounters();
-    renderHud();
-    await loadProgress();
-    renderLevels();
-    showIdleOverlay();
-    draw();
-  }
-
-  document.addEventListener("langchange", () => {
-    renderLevels();
-    renderHud();
-    if (mode === "done" && lastResult) {
-      showDoneOverlay(lastResult.passed);
-    } else if (mode === "idle") {
-      showIdleOverlay();
-    }
-    draw();
+  els.units.addEventListener("click", (e) => {
+    const btn = e.target.closest(".ls-step");
+    if (!btn || btn.disabled) return;
+    openLesson(Number(btn.dataset.n));
   });
 
-  startBtn.addEventListener("click", startGame);
-  retryBtn.addEventListener("click", startGame);
-  nextBtn.addEventListener("click", () => selectLevel(level + 1));
-  window.addEventListener("keydown", handleKey);
-  langSelect.addEventListener("change", () => switchLanguage(langSelect.value));
+  /* ---------- Dars ---------- */
+  function renderHeader() {
+    if (!current) return;
+    els.crumb.textContent =
+      t("ls_unit", { n: current.unit + 1 }) + " · " + t("ls_step_" + current.step) + " · " + t("ls_lesson_n", { n: current.n + 1, total: lessonCount() });
+    els.title.innerHTML =
+      current.keys === "*"
+        ? TZ.escapeHtml(t("ls_final"))
+        : `<span class="muted">${TZ.escapeHtml(t("ls_new_keys"))}</span> ` +
+          current.keys
+            .split("")
+            .map((k) => `<kbd>${TZ.escapeHtml(k.toUpperCase())}</kbd>`)
+            .join("");
+    els.goal.innerHTML =
+      `<span>${TZ.escapeHtml(t("ls_goal"))}</span>` +
+      `<b>${current.target}</b> ${TZ.escapeHtml(t("wpm_unit"))} · <b>${course.min_accuracy}%</b>`;
+  }
 
-  langSelect.value = lang;
-  setupCanvas();
-  resetCounters();
-  renderHud();
-  switchLanguage(lang);
+  function renderText() {
+    // So'zlar bo'linmasligi uchun har bir so'z (va undan keyingi bo'sh joy) alohida blokda
+    const text = run.text;
+    let html = '<span class="w">';
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      let cls = i < run.idx ? "ok" : i === run.idx ? "cur" : "";
+      if (ch === " ") cls += " sp";
+      html += `<span class="${cls}">${TZ.escapeHtml(ch)}</span>`;
+      if (ch === " " && i < text.length - 1) html += '</span><span class="w">';
+    }
+    els.text.innerHTML = html + "</span>";
+    run.spans = Array.from(els.text.querySelectorAll(".w > span"));
+  }
+
+  function updateChar(i) {
+    const span = run.spans[i];
+    if (!span) return;
+    let cls = i < run.idx ? "ok" : i === run.idx ? "cur" : "";
+    if (run.missed.has(i)) cls += " miss";
+    if (run.text[i] === " ") cls += " sp";
+    span.className = cls;
+  }
+
+  function metrics() {
+    const seconds = run.started ? Math.max((performance.now() - run.started) / 1000, 0.5) : 0;
+    const wpm = seconds ? Math.round((run.idx / 5 / (seconds / 60)) * 10) / 10 : 0;
+    const typed = run.idx + run.errors;
+    const acc = typed ? Math.round((run.idx * 1000) / typed) / 10 : 100;
+    return { seconds, wpm, acc };
+  }
+
+  function updateHud() {
+    const m = metrics();
+    els.wpm.textContent = Math.round(m.wpm);
+    els.wpm.classList.toggle("good", run.started && m.wpm >= current.target);
+    els.acc.textContent = Math.round(m.acc) + "%";
+    els.acc.classList.toggle("bad", m.acc < course.min_accuracy);
+    els.err.textContent = run.errors;
+    els.bar.style.width = (run.idx / run.text.length) * 100 + "%";
+  }
+
+  async function openLesson(n) {
+    if (!course || !isUnlocked(n)) return;
+    current = course.lessons[n];
+    renderHeader();
+    renderMap();
+    hideResult();
+    els.text.innerHTML = '<span class="muted">…</span>';
+    let text;
+    try {
+      const data = await TZ.api(`/api/lessons/text/?lang=${lang}&n=${n}`);
+      text = data.text;
+    } catch (e) {
+      els.text.textContent = e.message;
+      return;
+    }
+    if (!current || current.n !== n) return; // foydalanuvchi boshqa darsga o'tib ketdi
+    startRun(text);
+  }
+
+  function startRun(text) {
+    clearInterval(liveTimer);
+    run = { text, idx: 0, errors: 0, missed: new Set(), started: 0, done: false, spans: [] };
+    renderText();
+    updateHud();
+    els.hint.textContent = t("ls_press_start");
+    els.hint.classList.remove("hidden");
+    els.warn.classList.add("hidden");
+    highlightNext(text[0]);
+    focusInput();
+  }
+
+  function focusInput() {
+    if (!run || run.done) return;
+    els.input.focus({ preventScroll: true });
+  }
+
+  function matches(typed, expected) {
+    if (typed === expected) return true;
+    return expected === "'" && APOSTROPHES.includes(typed);
+  }
+
+  function wrongScript(ch) {
+    return lang === "ru" ? /[a-z]/i.test(ch) : /[а-яё]/i.test(ch);
+  }
+
+  function showWarn(message) {
+    els.warn.textContent = message;
+    els.warn.classList.remove("hidden");
+    clearTimeout(showWarn.timer);
+    showWarn.timer = setTimeout(() => els.warn.classList.add("hidden"), 3500);
+  }
+
+  function handleChar(ch) {
+    if (!run || run.done) return;
+    if (ch === "\n" || ch === "\r") return;
+    const expected = run.text[run.idx];
+
+    if (!matches(ch, expected) && wrongScript(ch)) {
+      showWarn(t("ls_wrong_layout", { layout: lang === "ru" ? "RU (ЙЦУКЕН)" : lang === "uz" ? "UZ / EN (QWERTY)" : "EN (QWERTY)" }));
+      return;
+    }
+
+    if (!run.started) {
+      run.started = performance.now();
+      els.hint.classList.add("hidden");
+      liveTimer = setInterval(updateHud, 250);
+    }
+
+    if (matches(ch, expected)) {
+      run.idx += 1;
+      updateChar(run.idx - 1);
+      updateChar(run.idx);
+      if (run.idx >= run.text.length) {
+        finish();
+        return;
+      }
+      highlightNext(run.text[run.idx]);
+    } else {
+      run.errors += 1;
+      run.missed.add(run.idx);
+      updateChar(run.idx);
+      const span = run.spans[run.idx];
+      if (span) {
+        span.classList.remove("shake");
+        void span.offsetWidth;
+        span.classList.add("shake");
+      }
+      const info = charMap[ch] || charMap[ch.toLowerCase()];
+      if (info) flashKey(info.code, "wrong");
+    }
+    updateHud();
+  }
+
+  els.input.addEventListener("input", () => {
+    const value = els.input.value;
+    els.input.value = "";
+    for (const ch of value) handleChar(ch);
+  });
+
+  els.input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !els.result.classList.contains("hidden")) {
+      e.preventDefault();
+      continueAfterResult();
+      return;
+    }
+    if (e.key === "Tab" || e.key === "Enter") e.preventDefault();
+    if (e.getModifierState && e.getModifierState("CapsLock") && /^Key/.test(e.code)) {
+      showWarn(t("ls_capslock"));
+    }
+    if (keyEls[e.code]) flashKey(e.code, "press");
+  });
+
+  els.input.addEventListener("focus", () => {
+    els.stage.classList.add("focused");
+    els.focus.classList.add("hidden");
+  });
+  els.input.addEventListener("blur", () => {
+    els.stage.classList.remove("focused");
+    if (run && !run.done) els.focus.classList.remove("hidden");
+  });
+  els.stage.addEventListener("click", (e) => {
+    if (e.target.closest("button")) return;
+    focusInput();
+  });
+
+  /* ---------- Natija ---------- */
+  async function finish() {
+    run.done = true;
+    clearInterval(liveTimer);
+    const m = metrics();
+    updateHud();
+    highlightNext(undefined);
+    els.input.blur();
+
+    const lesson = current;
+    let stars = starsFor(lesson.target, m.wpm, m.acc);
+    let wpm = m.wpm;
+    let acc = m.acc;
+    let newBadges = [];
+
+    if (authed) {
+      try {
+        const res = await TZ.api("/api/lessons/progress/", {
+          method: "POST",
+          body: { lang, n: lesson.n, chars: run.text.length, errors: run.errors, seconds: Math.round(m.seconds * 100) / 100 },
+        });
+        stars = res.stars;
+        wpm = res.wpm;
+        acc = res.accuracy;
+        progress[lesson.n] = res.progress;
+        newBadges = res.new_badges || [];
+      } catch (e) {
+        TZ.toast(e.message, "error");
+      }
+    } else {
+      const prev = progress[lesson.n] || { completed: false, stars: 0, best_wpm: 0, best_accuracy: 0, attempts: 0 };
+      progress[lesson.n] = {
+        completed: prev.completed || stars > 0,
+        stars: Math.max(prev.stars, stars),
+        best_wpm: Math.max(prev.best_wpm, wpm),
+        best_accuracy: Math.max(prev.best_accuracy, acc),
+        attempts: prev.attempts + 1,
+      };
+      saveGuest();
+    }
+
+    lastResult = { n: lesson.n, stars, wpm, acc, seconds: m.seconds, target: lesson.target };
+    renderResult();
+    renderMap();
+
+    if (stars > 0) {
+      Sound.play("finish");
+      FX.confetti({ count: 40 + stars * 40 });
+    } else {
+      Sound.play("lose");
+    }
+    if (newBadges.length) TZ.announceBadges(newBadges);
+  }
+
+  function renderResult() {
+    const r = lastResult;
+    if (!r) return;
+    const passed = r.stars > 0;
+    const isLast = r.n >= lessonCount() - 1;
+    els.stars.innerHTML = starsHtml(r.stars);
+    els.stars.className = "ls-stars" + (passed ? " won" : "");
+    els.resTitle.textContent = passed ? (isLast ? t("ls_all_done") : t("ls_passed")) : t("ls_failed");
+    const reasons = [];
+    if (!passed) {
+      if (r.acc < course.min_accuracy) reasons.push(t("ls_fail_acc", { acc: Math.round(r.acc), min: course.min_accuracy }));
+      if (r.wpm < r.target) reasons.push(t("ls_fail_speed", { wpm: Math.round(r.wpm), target: r.target }));
+    } else if (r.stars < 3) {
+      reasons.push(t("ls_star_hint", { two: r.target + 5, three: r.target + 10 }));
+    } else {
+      reasons.push(t("ls_perfect"));
+    }
+    els.resText.textContent = reasons.join(" ");
+    els.resWpm.textContent = Math.round(r.wpm);
+    els.resAcc.textContent = Math.round(r.acc) + "%";
+    els.resTime.textContent = TZ.formatTime(r.seconds);
+    els.next.classList.toggle("hidden", !passed || isLast);
+    els.retry.className = "btn btn-lg " + (passed && !isLast ? "btn-ghost" : "btn-primary");
+    els.result.classList.remove("hidden");
+    els.stage.classList.add("show-result");
+    els.focus.classList.add("hidden");
+    (passed && !isLast ? els.next : els.retry).focus({ preventScroll: true });
+  }
+
+  function hideResult() {
+    lastResult = null;
+    els.result.classList.add("hidden");
+    els.stage.classList.remove("show-result");
+  }
+
+  function continueAfterResult() {
+    if (!lastResult) return;
+    const passed = lastResult.stars > 0;
+    if (passed && lastResult.n < lessonCount() - 1) openLesson(lastResult.n + 1);
+    else openLesson(lastResult.n);
+  }
+
+  els.retry.addEventListener("click", () => current && openLesson(current.n));
+  els.next.addEventListener("click", () => lastResult && openLesson(lastResult.n + 1));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && lastResult && document.activeElement === document.body) {
+      e.preventDefault();
+      continueAfterResult();
+    }
+  });
+
+  /* ---------- Til ---------- */
+  async function selectLang(next) {
+    lang = next;
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch (e) {
+      /* majburiy emas */
+    }
+    els.switchBtns.forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+    buildKeyboard(lang);
+    current = null;
+    run = null;
+    hideResult();
+    try {
+      course = await TZ.api(`/api/lessons/?lang=${lang}`);
+    } catch (e) {
+      els.text.textContent = e.message;
+      return;
+    }
+    if (course.lang !== lang) return;
+    progress = authed ? course.progress : loadGuest();
+    openLesson(firstOpenLesson());
+  }
+
+  els.switchBtns.forEach((b) => b.addEventListener("click", () => b.dataset.lang !== lang && selectLang(b.dataset.lang)));
+
+  document.addEventListener("langchange", () => {
+    renderMap();
+    renderHeader();
+    if (run && !run.done) {
+      highlightNext(run.text[run.idx]);
+      if (!run.started) els.hint.textContent = t("ls_press_start");
+    }
+    if (lastResult) renderResult();
+  });
+
+  async function init() {
+    buildHands();
+    const user = await TZ.ready();
+    authed = Boolean(user && user.authenticated);
+    let saved = null;
+    try {
+      saved = localStorage.getItem(LANG_KEY);
+    } catch (e) {
+      saved = null;
+    }
+    selectLang(["uz", "ru", "en"].includes(saved) ? saved : ["uz", "ru", "en"].includes(currentLang) ? currentLang : "uz");
+  }
+
+  init();
 })();

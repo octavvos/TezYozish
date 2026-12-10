@@ -10,6 +10,7 @@ from django.db.models import Count, Max, Sum
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
+from .lessons import lesson_count
 from .models import Achievement, LessonProgress, TypingSession
 
 XP_PER_LEVEL_STEP = 50
@@ -30,7 +31,7 @@ BADGES = [
     ("daily_first", "📅", lambda s: s["daily_days"] >= 1),
     ("daily_7", "🗓️", lambda s: s["daily_days"] >= 7),
     ("streak_7", "🔥", lambda s: s["streak"] >= 7),
-    ("lessons_all", "🎓", lambda s: s["lessons_done"] >= 9),
+    ("lessons_all", "🎓", lambda s: s["lessons_all"]),
 ]
 BADGE_KEYS = [key for key, _, _ in BADGES]
 
@@ -71,11 +72,11 @@ def streak_days(user):
 def user_stats(user):
     sessions = TypingSession.objects.filter(user=user)
     agg = sessions.aggregate(count=Count("id"), best=Max("wpm"), xp=Sum("correct_chars"))
-    lessons = (
+    lessons_done = dict(
         LessonProgress.objects.filter(user=user, completed=True)
         .values("lang")
         .annotate(n=Count("id"))
-        .aggregate(best=Max("n"))
+        .values_list("lang", "n")
     )
     return {
         "sessions": agg["count"] or 0,
@@ -90,7 +91,7 @@ def user_stats(user):
         .distinct()
         .count(),
         "streak": streak_days(user),
-        "lessons_done": lessons["best"] or 0,
+        "lessons_all": any(n >= lesson_count(lang) for lang, n in lessons_done.items()),
     }
 
 

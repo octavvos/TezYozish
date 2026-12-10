@@ -69,7 +69,7 @@ class TypingSession(models.Model):
 
 
 class LessonProgress(models.Model):
-    """Tez yozish darslari (o'yin darajalari) bo'yicha foydalanuvchi natijasi."""
+    """Tez yozish darslari bo'yicha foydalanuvchi natijasi (level — dars raqami, 0 dan)."""
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="lesson_progress"
@@ -77,7 +77,9 @@ class LessonProgress(models.Model):
     lang = models.CharField(max_length=2, choices=LANG_CHOICES)
     level = models.PositiveSmallIntegerField()
     completed = models.BooleanField(default=False)
-    best_caught = models.PositiveIntegerField(default=0)
+    stars = models.PositiveSmallIntegerField(default=0)
+    best_wpm = models.FloatField(default=0)
+    best_accuracy = models.FloatField(default=0)
     attempts = models.PositiveIntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)
 
