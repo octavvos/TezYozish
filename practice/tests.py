@@ -316,3 +316,22 @@ class AchievementTests(TestCase):
         earned = {b["key"] for b in data["badges"] if b["earned"]}
         self.assertIn("first_text", earned)
         self.assertNotIn("perfect", earned)
+
+
+class LessonRecheckMigrationTests(TestCase):
+    def test_slow_completed_lessons_are_reopened(self):
+        import importlib
+        from django.apps import apps as global_apps
+
+        recheck = importlib.import_module("practice.migrations.0006_recheck_lessons_with_speed").recheck
+        user = User.objects.create_user("old", password="abc")
+        fast = LessonProgress.objects.create(user=user, lang="en", level=1, completed=True, stars=1, best_wpm=30, best_accuracy=99)
+        slow = LessonProgress.objects.create(user=user, lang="en", level=2, completed=True, stars=1, best_wpm=2, best_accuracy=99)
+        intro = LessonProgress.objects.create(user=user, lang="en", level=0, completed=True)
+        recheck(global_apps, None)
+        fast.refresh_from_db(); slow.refresh_from_db(); intro.refresh_from_db()
+        self.assertTrue(fast.completed)
+        self.assertEqual(fast.stars, 3)
+        self.assertFalse(slow.completed)
+        self.assertEqual(slow.stars, 0)
+        self.assertTrue(intro.completed)

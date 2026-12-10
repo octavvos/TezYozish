@@ -295,12 +295,21 @@
   let liveTimer = null;
 
   function loadGuest() {
+    let saved = {};
     try {
-      const all = JSON.parse(localStorage.getItem(GUEST_KEY) || "{}");
-      return all[lang] || {};
+      saved = JSON.parse(localStorage.getItem(GUEST_KEY) || "{}")[lang] || {};
     } catch (e) {
       return {};
     }
+    // Eski natijalarni hozirgi qoida bo'yicha qayta baholaymiz (dars tezlik maqsadiga yetganda tugallanadi)
+    Object.keys(saved).forEach((n) => {
+      const lesson = course.lessons[n];
+      const p = saved[n];
+      if (!lesson || !p || !lesson.target) return;
+      p.stars = starsFor(lesson, p.best_wpm || 0, p.best_accuracy || 0);
+      p.completed = p.stars > 0;
+    });
+    return saved;
   }
 
   function saveGuest() {
