@@ -417,7 +417,7 @@
         const cls = ["ls-step", "k-" + l.kind, p.completed ? "done" : "", current && current.n === l.n ? "active" : ""].join(" ");
         html += `<button type="button" class="${cls}" data-n="${l.n}" ${open ? "" : "disabled"} title="${TZ.escapeHtml(
           open ? lessonTitleText(l) : t("ls_locked")
-        )}"><span class="ls-step-num">${open ? l.n + 1 : "🔒"}</span><span class="ls-step-name">${stepLabel(l)}</span><span class="ls-step-stars">${starsPart}</span></button>`;
+        )}"><span class="ls-step-num">${l.n + 1}</span><span class="ls-step-name">${stepLabel(l)}</span><span class="ls-step-stars">${open ? starsPart : "🔒"}</span></button>`;
       });
       html += "</div></li>";
     });
@@ -456,7 +456,7 @@
       unitName(current.unit) +
       " · " +
       t("ls_lesson_n", { n: current.n + 1, total: lessonCount() });
-    let title = `<span>${TZ.escapeHtml(t("ls_kind_" + current.kind))}</span>`;
+    let title = `<span class="ls-title-num">${TZ.escapeHtml(t("ls_lesson_num", { n: current.n + 1 }))}</span> <span>${TZ.escapeHtml(t("ls_kind_" + current.kind))}</span>`;
     if (current.keys) title += " " + kbdHtml(current.keys);
     if (current.kind === "mix") title += ` <span class="muted">${TZ.escapeHtml(t("ls_with_previous"))}</span>`;
     els.title.innerHTML = title;

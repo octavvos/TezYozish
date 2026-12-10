@@ -1031,8 +1031,12 @@ button, input, select { font: inherit; }
 .ls-unit-stats { margin: -4px 0 12px; font-size: 0.85rem; color: var(--muted); }
 .ls-unit-stats b { color: var(--text); }
 .ls-step { position: relative; }
-.ls-step-num { position: absolute; top: 4px; left: 7px; font-size: 0.62rem; font-weight: 700; color: var(--faint); }
-.ls-step.next-up .ls-step-num { color: rgba(255, 255, 255, 0.7); }
+.ls-title-num { display: inline-block; padding: 2px 10px; margin-right: 4px; border-radius: 999px; font-size: 0.7em; vertical-align: middle; color: #fff; background: var(--primary); }
+.ls-step-num { position: absolute; top: 3px; left: 6px; min-width: 18px; padding: 0 4px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; line-height: 16px; text-align: center; color: var(--muted); background: var(--surface-strong); }
+.ls-step.done .ls-step-num { color: var(--ok); }
+.ls-step:disabled .ls-step-num { opacity: 0.6; }
+.ls-step:disabled .ls-step-stars { font-size: 0.7rem; opacity: 0.7; }
+.ls-step.next-up .ls-step-num { color: #fff; background: rgba(255, 255, 255, 0.2); }
 .ls-unit-done {
   display: flex;
   flex-direction: column;
@@ -1070,8 +1074,8 @@ kbd {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 64px;
-  padding: 8px 6px;
+  min-height: 70px;
+  padding: 20px 6px 8px;
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface);
