@@ -28,6 +28,8 @@ def race_card(race):
         "host": race.host.username if race.host else None,
         "players": race.participants.count(),
         "max_players": race.max_players,
+        "status": race.status,
+        "is_full": race.is_full,
         "created_at": race.created_at.isoformat(),
     }
 
@@ -93,15 +95,26 @@ def remove_participant(participant):
 
 
 @require_http_methods(["GET", "POST"])
-@api_login_required
 def races_api(request):
     if request.method == "GET":
-        races = (
+        # Ro'yxat hammaga (kirmaganlarga ham) ko'rinadi: kutilayotgan poygalar
+        # (to'lganlari ham) va hozir ketayotgan poygalar.
+        now = timezone.now()
+        recent_start = now - timedelta(seconds=RACE_TIME_LIMIT_SECONDS + RACE_COUNTDOWN_SECONDS)
+        waiting = list(
             Race.objects.filter(status="waiting")
             .select_related("text", "host")
             .order_by("-created_at")[:50]
         )
-        return JsonResponse({"races": [race_card(r) for r in races if not r.is_full]})
+        running = list(
+            Race.objects.filter(status="running", started_at__gte=recent_start)
+            .select_related("text", "host")
+            .order_by("-started_at")[:20]
+        )
+        return JsonResponse({"races": [race_card(r) for r in waiting + running]})
+
+    if not request.user.is_authenticated:
+        return json_error("login_required", status=401)
 
     data = parse_json(request)
     if data is None:

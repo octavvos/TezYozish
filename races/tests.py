@@ -85,17 +85,38 @@ class RaceFlowTests(TestCase):
         self.assertEqual(response.json()["status"], "finished")
         self.assertEqual(TypingSession.objects.filter(mode="race", user=self.host).count(), 1)
 
-    def test_list_shows_only_waiting_races(self):
+    def test_list_shows_waiting_full_and_running_races(self):
         code = self.create_race()
         self.client.force_login(self.guest)
         listing = self.client.get("/api/races/").json()["races"]
-        self.assertEqual([r["code"] for r in listing], [code])
+        self.assertEqual([(r["code"], r["status"], r["is_full"]) for r in listing], [(code, "waiting", False)])
 
         post_json(self.client, f"/api/races/{code}/join/")
         self.client.force_login(self.host)
         post_json(self.client, f"/api/races/{code}/start/")
         listing = self.client.get("/api/races/").json()["races"]
-        self.assertEqual(listing, [])
+        self.assertEqual([(r["code"], r["status"]) for r in listing], [(code, "running")])
+
+        # Boshlangan poygaga yangi o'yinchi qo'shila olmaydi
+        late = User.objects.create_user("late", password="abc")
+        self.client.force_login(late)
+        self.assertEqual(post_json(self.client, f"/api/races/{code}/join/").status_code, 409)
+
+    def test_anonymous_user_sees_open_races(self):
+        code = self.create_race()
+        self.client.logout()
+        response = self.client.get("/api/races/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([r["code"] for r in response.json()["races"]], [code])
+        self.assertEqual(post_json(self.client, f"/api/races/{code}/join/").status_code, 401)
+
+    def test_full_race_stays_listed(self):
+        self.client.force_login(self.host)
+        code = post_json(self.client, "/api/races/", {"lang": "en", "category": "any", "max_players": 2}).json()["code"]
+        self.client.force_login(self.guest)
+        post_json(self.client, f"/api/races/{code}/join/")
+        listing = self.client.get("/api/races/").json()["races"]
+        self.assertEqual([(r["code"], r["is_full"]) for r in listing], [(code, True)])
 
     def test_anonymous_user_cannot_create_race(self):
         response = post_json(self.client, "/api/races/", {"lang": "en", "category": "any", "max_players": 4})
