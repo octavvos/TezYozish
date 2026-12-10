@@ -8,4 +8,5 @@ urlpatterns = [
     path("", include("practice.urls")),
     path("", include("accounts.urls")),
     path("", include("races.urls")),
+    path("", include("monitor.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

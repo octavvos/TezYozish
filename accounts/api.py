@@ -22,6 +22,7 @@ def user_payload(user):
         "first_name": user.first_name,
         "last_name": user.last_name,
         "avatar": avatar_url_for(user),
+        "is_admin": user.is_superuser,
     }
 
 

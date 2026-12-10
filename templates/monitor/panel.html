@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Boshqaruv — TezYozish{% endblock %}
+
+{% block content %}
+<div class="page-head adm-head">
+  <div>
+    <h1>Boshqaruv paneli</h1>
+    <p>Bu sahifa faqat sizga ko'rinadi. Ma'lumotlar har 10 soniyada o'zi yangilanadi.</p>
+  </div>
+  <span class="pill live" id="admUpdated">yangilanmoqda…</span>
+</div>
+
+<div class="adm-stats" id="admStats"></div>
+
+<section class="card">
+  <h2>🟢 Hozir saytda <span class="muted" id="admOnlineCount"></span></h2>
+  <div class="table-wrap">
+    <table class="results adm-table">
+      <thead>
+        <tr><th>Kim</th><th>Nima qilmoqda</th><th>Qurilma</th><th>Saytda</th><th>Oxirgi signal</th></tr>
+      </thead>
+      <tbody id="admOnline"></tbody>
+    </table>
+  </div>
+  <div id="admOnlineEmpty" class="empty hidden">Hozir saytda hech kim yo'q.</div>
+</section>
+
+<section class="card">
+  <div class="adm-users-head">
+    <h2>👥 Ro'yxatdan o'tganlar <span class="muted" id="admUserCount"></span></h2>
+    <input class="input adm-search" id="admSearch" type="search" placeholder="Qidirish: login yoki ism">
+  </div>
+  <div class="table-wrap">
+    <table class="results adm-table">
+      <thead>
+        <tr>
+          <th>Foydalanuvchi</th><th>Holat</th><th>Darslar (bosqich)</th><th>Mashqlar</th><th>Eng yaxshi</th><th>Ro'yxatdan o'tgan</th>
+        </tr>
+      </thead>
+      <tbody id="admUsers"></tbody>
+    </table>
+  </div>
+  <p class="hint">Qatorni bosing — foydalanuvchining darslari va so'nggi natijalari ochiladi.</p>
+</section>
+
+<div class="adm-modal hidden" id="admModal" role="dialog" aria-modal="true">
+  <div class="adm-modal-box card">
+    <button type="button" class="btn btn-ghost btn-sm adm-close" id="admClose">✕</button>
+    <div id="admDetail"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/panel.js' %}"></script>
+{% endblock %}

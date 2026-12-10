@@ -101,6 +101,7 @@ const TZ = (() => {
         ? '<img class="avatar avatar-img" src="' + escapeHtml(user.avatar) + '" alt="">'
         : '<span class="avatar">' + escapeHtml(user.username.charAt(0).toUpperCase()) + "</span>";
       box.innerHTML =
+        (user.is_admin ? '<a class="btn btn-ghost btn-sm admin-link" href="/boshqaruv/" title="Boshqaruv">🛡 Boshqaruv</a>' : "") +
         '<a class="user-chip" href="/profile/" title="' + escapeHtml(t("profile_title")) + '">' +
         avatar +
         "<span>" + escapeHtml(user.username) + "</span></a>" +
@@ -162,6 +163,72 @@ const TZ = (() => {
     }
   }
 
+  /* ---------- Saytdagi holat (faqat admin panelida ko'rinadi) ---------- */
+  const presence = { detail: {}, lastKey: 0, typing: false, timer: null, pending: null };
+
+  function clientId() {
+    try {
+      let id = localStorage.getItem("tz_cid");
+      if (!id || !/^[a-z0-9]{8,32}$/.test(id)) {
+        id = (Math.random().toString(36).slice(2) + Date.now().toString(36)).slice(0, 24);
+        localStorage.setItem("tz_cid", id);
+      }
+      return id;
+    } catch (e) {
+      return "nostorage" + Math.random().toString(36).slice(2, 10);
+    }
+  }
+
+  function presenceBody(extra) {
+    return JSON.stringify({
+      cid: clientId(),
+      path: window.location.pathname,
+      detail: presence.detail,
+      typing: presence.typing,
+      hidden: document.hidden,
+      ...extra,
+    });
+  }
+
+  function sendPresence() {
+    clearTimeout(presence.pending);
+    presence.pending = null;
+    presence.typing = Date.now() - presence.lastKey < 10000;
+    fetch("/api/presence/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      keepalive: true,
+      body: presenceBody(),
+    }).catch(() => {});
+  }
+
+  // Sahifa o'z holatini aytadi (masalan: qaysi dars, yozmoqdami); bir zumda yuboriladi
+  function setActivity(detail) {
+    presence.detail = detail || {};
+    clearTimeout(presence.pending);
+    presence.pending = setTimeout(sendPresence, 400);
+  }
+
+  function setupPresence() {
+    document.addEventListener(
+      "keydown",
+      () => {
+        const wasTyping = Date.now() - presence.lastKey < 10000;
+        presence.lastKey = Date.now();
+        if (!wasTyping && !presence.pending) presence.pending = setTimeout(sendPresence, 400);
+      },
+      true
+    );
+    document.addEventListener("visibilitychange", sendPresence);
+    window.addEventListener("pagehide", () => {
+      const blob = new Blob([presenceBody({ leave: true })], { type: "application/json" });
+      if (!(navigator.sendBeacon && navigator.sendBeacon("/api/presence/", blob))) sendPresence();
+    });
+    presence.timer = setInterval(sendPresence, 15000);
+    setTimeout(sendPresence, 1500);
+  }
+
   function init() {
     document.documentElement.lang = currentLang;
     applyI18n();
@@ -169,6 +236,7 @@ const TZ = (() => {
     setupTheme();
     setupNav();
     state.userPromise = refreshUser();
+    setupPresence();
   }
 
   /* Yangi nishonlar haqida xabar (kalitlar API'dan keladi) */
@@ -189,6 +257,7 @@ const TZ = (() => {
     csrfToken,
     state,
     refreshUser,
+    setActivity,
     ready: () => state.userPromise,
     init,
   };

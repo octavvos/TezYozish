@@ -2119,3 +2119,33 @@ table.results.compact td:nth-child(2) { max-width: 130px; overflow: hidden; text
   .user-box .btn-primary { display: none; }
   .user-chip { max-width: 40px; padding-right: 3px; }
 }
+
+/* ---------- Boshqaruv paneli (faqat admin) ---------- */
+.admin-link { white-space: nowrap; }
+.adm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.adm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.adm-stat { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; }
+.adm-stat-icon { font-size: 1.2rem; }
+.adm-stat b { font-family: var(--font-display); font-size: 2rem; line-height: 1.1; }
+.adm-stat span { font-weight: 600; }
+.adm-table td { vertical-align: top; }
+.adm-click, .adm-table tr[data-user] { cursor: pointer; }
+.adm-guest { color: var(--muted); }
+.adm-flag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; border: 1px solid var(--border); color: var(--muted); }
+.adm-flag.typing { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.adm-flag.away { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.adm-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--faint); vertical-align: middle; }
+.adm-dot.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.adm-on { color: var(--ok); }
+.adm-lesson { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 0.88rem; line-height: 1.9; }
+.adm-lang { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; padding: 0 6px; border-radius: 6px; background: var(--surface-strong); border: 1px solid var(--border); }
+.adm-bar { display: inline-block; width: 70px; height: 6px; border-radius: 99px; background: var(--well); overflow: hidden; }
+.adm-bar i { display: block; height: 100%; background: var(--grad); border-radius: inherit; }
+.adm-users-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.adm-users-head h2 { margin: 0; }
+.adm-search { max-width: 280px; }
+.adm-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(6, 8, 20, 0.55); backdrop-filter: blur(4px); }
+.adm-modal-box { position: relative; width: min(980px, 100%); max-height: 88vh; overflow: auto; }
+.adm-modal-box h3 { margin: 20px 0 10px; font-size: 1rem; }
+.adm-close { position: absolute; top: 14px; right: 14px; }
+.adm-detail-lessons { margin-top: -6px; }

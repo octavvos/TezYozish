@@ -604,6 +604,21 @@
     if (push !== false) setHash("");
     renderMap();
     window.scrollTo({ top: 0 });
+    TZ.setActivity({ lang, state: "map" });
+  }
+
+  // Admin paneli uchun: foydalanuvchi qaysi darsda va nima qilmoqda
+  function reportLesson(state, extra) {
+    if (!current) return;
+    TZ.setActivity({
+      lang,
+      n: current.n + 1,
+      unit: current.unit + 1,
+      kind: current.kind,
+      keys: current.keys || "",
+      state,
+      ...extra,
+    });
   }
 
   // Manzil: #uz-12 — o'zbekcha 12-dars
@@ -631,6 +646,7 @@
       window.scrollTo({ top: 0 });
     }
     current = course.lessons[n];
+    reportLesson(current.kind === "intro" ? "intro" : current.kind === "game" ? "game" : "typing");
     renderHeader();
     renderMap();
     hideResult();
@@ -797,6 +813,7 @@
   }
 
   function celebrate(r) {
+    reportLesson("result", { passed: Boolean(r.passed), stars: r.stars || 0, wpm: Math.round(r.wpm || 0) });
     renderResult();
     renderMap();
     if (r.kind === "intro") {
