@@ -1233,6 +1233,69 @@ kbd {
 .ls-res-stats span { font-size: 0.72rem; color: #9097bd; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
 .ls-result .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
+/* Ko'rsatma (animatsiya) */
+.ls-intro { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 4px 0; font-family: var(--font); }
+.ls-intro-tag { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary-2); }
+.ls-intro-key {
+  min-width: 2.2em;
+  padding: 0 0.3em;
+  height: 2.2em;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: var(--text);
+  border-radius: 18px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 5px;
+  box-shadow: var(--glow);
+}
+.ls-intro-key.wide { font-size: 1.6rem; letter-spacing: 0.12em; white-space: pre; }
+.ls-intro-key.tap { animation: ls-tap 0.3s var(--ease); }
+@keyframes ls-tap { 40% { transform: translateY(4px) scale(0.96); border-bottom-width: 2px; } }
+.ls-intro-cap { max-width: 560px; font-size: 1.05rem; font-weight: 600; color: var(--text); min-height: 2.6em; margin: 0; }
+.ls-intro-bar { width: min(420px, 90%); height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.ls-intro-bar i { display: block; height: 100%; width: 0; background: var(--grad); }
+
+/* O'yin */
+.ls-stage.gaming { min-height: 360px; }
+.ls-game { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.ls-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--bad) 55%, transparent) 0 14px, transparent 14px 28px);
+  opacity: 0.7;
+}
+.ls-drop {
+  position: absolute;
+  top: 8px;
+  transform: translate(-50%, 0);
+  padding: 8px 14px;
+  border-radius: 14px;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  white-space: pre;
+  color: var(--text);
+  background: var(--surface-strong);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.5);
+  will-change: transform;
+}
+.ls-drop b { color: var(--ok); }
+.ls-drop.locked { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.25), 0 0 18px rgba(124, 92, 255, 0.45); }
+.ls-drop.shake { animation: ls-wobble 0.25s; }
+@keyframes ls-wobble { 25% { rotate: -5deg; } 75% { rotate: 5deg; } }
+.ls-drop.pop { animation: ls-pop 0.38s var(--ease) forwards; border-color: var(--ok); }
+.ls-drop.miss { animation: ls-miss 0.38s forwards; border-color: var(--bad); color: var(--bad); }
+@keyframes ls-pop { to { opacity: 0; scale: 1.6; } }
+@keyframes ls-miss { to { opacity: 0; } }
+
 /* Ekrandagi klaviatura */
 .ls-kb-wrap { margin-top: 16px; }
 .ls-kb { display: flex; flex-direction: column; gap: 5px; align-items: center; user-select: none; }

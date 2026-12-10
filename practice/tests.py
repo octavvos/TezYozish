@@ -95,6 +95,10 @@ class LessonCurriculumTests(TestCase):
             for lesson in lessons.curriculum(lang)["lessons"]:
                 n, unit = lesson["n"], lesson["unit"]
                 text = lessons.lesson_text(lang, n, seed=n)
+                if lesson["kind"] == "intro":
+                    continue
+                if lesson["kind"] == "game":
+                    self.assertEqual(len(text.split(" ")), lessons.GAME_ITEMS)
                 self.assertGreaterEqual(len(text), 20, (lang, n))
                 if units[unit] == "*":
                     continue  # yakuniy bo'lim: bosh harflar va tinish belgilari
@@ -107,7 +111,8 @@ class LessonCurriculumTests(TestCase):
             for keys in units:
                 if keys != "*":
                     self.assertTrue(set(keys) <= single, (lang, keys))
-        first = lessons.lesson_text("en", 0, seed=1)
+        self.assertEqual(lessons.lesson_kind("en", 0), "intro")
+        first = lessons.lesson_text("en", 1, seed=1)
         self.assertEqual(set(first), {"f", " "})
 
     def test_targets_grow_and_stars(self):
@@ -132,6 +137,9 @@ class LessonProgressTests(TestCase):
         self.user = User.objects.create_user("ali", password="abc")
         self.client.force_login(self.user)
 
+    def watch_intro(self, lang="en"):
+        return post_json(self.client, "/api/lessons/progress/", {"lang": lang, "n": 0, "watched": True})
+
     def send(self, n, chars=60, errors=0, seconds=30, lang="en"):
         return post_json(
             self.client,
@@ -140,36 +148,54 @@ class LessonProgressTests(TestCase):
         )
 
     def test_speed_and_accuracy_are_both_required(self):
+        self.assertTrue(self.watch_intro().json()["passed"])
         # 60 belgi / 30 s = 24 wpm, lekin aniqlik 60/75 = 80%
-        body = self.send(0, errors=15).json()
+        body = self.send(1, errors=15).json()
         self.assertFalse(body["passed"])
         # 60 belgi / 60 s = 12 wpm, aniqlik 100%: birinchi dars maqsadi 5 wpm
-        body = self.send(0, seconds=60).json()
+        body = self.send(1, seconds=60).json()
         self.assertTrue(body["passed"])
         self.assertEqual(body["wpm"], 12.0)
 
-        row = LessonProgress.objects.get(user=self.user, lang="en", level=0)
+        row = LessonProgress.objects.get(user=self.user, lang="en", level=1)
         self.assertTrue(row.completed)
         self.assertEqual(row.attempts, 2)
         self.assertGreaterEqual(row.stars, 1)
 
     def test_best_result_is_kept(self):
-        self.send(0, seconds=10)
-        self.send(0, seconds=60, errors=5)
-        row = LessonProgress.objects.get(user=self.user, lang="en", level=0)
+        self.watch_intro()
+        self.send(1, seconds=10)
+        self.send(1, seconds=60, errors=5)
+        row = LessonProgress.objects.get(user=self.user, lang="en", level=1)
         self.assertEqual(row.best_wpm, 72.0)
         self.assertEqual(row.stars, 3)
 
     def test_next_lesson_is_locked_until_previous_passed(self):
         self.assertEqual(self.send(1).status_code, 403)
-        self.send(0)
+        self.watch_intro()
         self.assertEqual(self.send(1).status_code, 200)
+        self.assertEqual(self.send(2).status_code, 200)
 
     def test_impossible_speed_is_rejected(self):
-        self.assertEqual(self.send(0, chars=300, seconds=1).status_code, 400)
+        self.watch_intro()
+        self.assertEqual(self.send(1, chars=300, seconds=1).status_code, 400)
+        # Ko'rsatma "ko'rildi" belgisisiz o'tmaydi
+        self.assertEqual(post_json(self.client, "/api/lessons/progress/", {"lang": "en", "n": 0}).status_code, 400)
+
+    def test_game_needs_enough_catches(self):
+        n = next(l["n"] for l in lessons.curriculum("en")["lessons"] if l["kind"] == "game")
+        for i in range(n):
+            LessonProgress.objects.create(user=self.user, lang="en", level=i, completed=True)
+        url = "/api/lessons/progress/"
+        body = post_json(self.client, url, {"lang": "en", "n": n, "caught": 12, "total": 20, "errors": 3}).json()
+        self.assertFalse(body["passed"])
+        body = post_json(self.client, url, {"lang": "en", "n": n, "caught": 20, "total": 20, "errors": 1}).json()
+        self.assertTrue(body["passed"])
+        self.assertEqual(body["stars"], 3)
+        self.assertEqual(post_json(self.client, url, {"lang": "en", "n": n, "caught": 30, "total": 30, "errors": 0}).status_code, 400)
 
     def test_progress_listed(self):
-        self.send(0)
+        self.watch_intro()
         data = self.client.get("/api/lessons/?lang=en").json()
         self.assertTrue(data["progress"]["0"]["completed"])
 

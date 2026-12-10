@@ -30,6 +30,11 @@
     retry: $("lsRetry"),
     next: $("lsNext"),
     kb: $("lsKeyboard"),
+    game: $("lsGame"),
+    l1: $("lsL1"),
+    l2: $("lsL2"),
+    resL1: $("lsResL1"),
+    resL2: $("lsResL2"),
     hands: $("lsHands"),
     finger: $("lsFinger"),
   };
@@ -335,6 +340,8 @@
 
   // Yo'l xaritasidagi qisqa nom (tugmaning o'zi yoki mashq turi)
   function stepLabel(lesson) {
+    if (lesson.kind === "intro") return "▶";
+    if (lesson.kind === "game") return "🎮";
     if (lesson.kind === "key") return TZ.escapeHtml(lesson.keys.toUpperCase());
     if (lesson.kind === "pair") return TZ.escapeHtml(lesson.keys.toUpperCase().split("").join("+"));
     return TZ.escapeHtml(t("ls_kind_" + lesson.kind + "_short"));
@@ -356,18 +363,17 @@
       lessons.forEach((l) => {
         const p = progress[l.n] || {};
         totalStars += p.stars || 0;
+        const starsPart = l.kind === "intro" ? (p.completed ? "✓" : "") : starsHtml(p.stars || 0);
         const open = isUnlocked(l.n);
         const cls = ["ls-step", "k-" + l.kind, p.completed ? "done" : "", current && current.n === l.n ? "active" : ""].join(" ");
         html += `<button type="button" class="${cls}" data-n="${l.n}" ${open ? "" : "disabled"} title="${TZ.escapeHtml(
           open ? lessonTitleText(l) : t("ls_locked")
-        )}"><span class="ls-step-name">${open ? "" : "🔒"}${stepLabel(l)}</span><span class="ls-step-stars">${starsHtml(
-          p.stars || 0
-        )}</span></button>`;
+        )}"><span class="ls-step-name">${open ? "" : "🔒"}${stepLabel(l)}</span><span class="ls-step-stars">${starsPart}</span></button>`;
       });
       html += "</div></li>";
     });
     els.units.innerHTML = html;
-    const max = lessonCount() * 3;
+    const max = course.lessons.filter((l) => l.kind !== "intro").length * 3;
     els.total.innerHTML = `${totalStars} / ${max} <b>★</b>`;
     els.overall.style.width = (totalStars / max) * 100 + "%";
     els.guest.classList.toggle("hidden", authed);
@@ -400,9 +406,22 @@
     if (current.keys) title += " " + kbdHtml(current.keys);
     if (current.kind === "mix") title += ` <span class="muted">${TZ.escapeHtml(t("ls_with_previous"))}</span>`;
     els.title.innerHTML = title;
-    els.goal.innerHTML =
-      `<span>${TZ.escapeHtml(t("ls_goal"))}</span>` +
-      `<b>${current.target}</b> ${TZ.escapeHtml(t("wpm_unit"))} · <b>${course.min_accuracy}%</b>`;
+    if (current.kind === "intro") {
+      els.goal.innerHTML = `<span>${TZ.escapeHtml(t("ls_intro_goal"))}</span>`;
+    } else if (current.kind === "game") {
+      els.goal.innerHTML =
+        `<span>${TZ.escapeHtml(t("ls_goal"))}</span>` +
+        TZ.escapeHtml(t("ls_game_goal", { pass: current.game.pass, total: current.game.items }));
+    } else {
+      els.goal.innerHTML =
+        `<span>${TZ.escapeHtml(t("ls_goal"))}</span>` +
+        `<b>${current.target}</b> ${TZ.escapeHtml(t("wpm_unit"))} · <b>${course.min_accuracy}%</b>`;
+    }
+  }
+
+  function setLabel(el, key) {
+    el.dataset.i18n = key;
+    el.textContent = t(key);
   }
 
   function renderText() {
@@ -454,6 +473,11 @@
     renderHeader();
     renderMap();
     hideResult();
+    stopModes();
+    if (current.kind === "intro") {
+      startIntro(current);
+      return;
+    }
     els.text.innerHTML = '<span class="muted">…</span>';
     let text;
     try {
@@ -464,11 +488,14 @@
       return;
     }
     if (!current || current.n !== n) return; // foydalanuvchi boshqa darsga o'tib ketdi
-    startRun(text);
+    if (current.kind === "game") startGame(text.split(" "));
+    else startRun(text);
   }
 
   function startRun(text) {
     clearInterval(liveTimer);
+    setLabel(els.l1, "stat_speed");
+    setLabel(els.l2, "stat_accuracy");
     run = { text, idx: 0, errors: 0, missed: new Set(), started: 0, done: false, spans: [] };
     renderText();
     updateHud();
@@ -480,7 +507,7 @@
   }
 
   function focusInput() {
-    if (!run || run.done) return;
+    if ((!run || run.done) && (!game || game.done)) return;
     els.input.focus({ preventScroll: true });
   }
 
@@ -544,7 +571,10 @@
   els.input.addEventListener("input", () => {
     const value = els.input.value;
     els.input.value = "";
-    for (const ch of value) handleChar(ch);
+    for (const ch of value) {
+      if (game) gameChar(ch);
+      else handleChar(ch);
+    }
   });
 
   els.input.addEventListener("keydown", (e) => {
@@ -566,7 +596,7 @@
   });
   els.input.addEventListener("blur", () => {
     els.stage.classList.remove("focused");
-    if (run && !run.done) els.focus.classList.remove("hidden");
+    if ((run && !run.done) || (game && !game.done)) els.focus.classList.remove("hidden");
   });
   els.stage.addEventListener("click", (e) => {
     if (e.target.closest("button")) return;
@@ -574,6 +604,46 @@
   });
 
   /* ---------- Natija ---------- */
+  // Natijani serverga (yoki mehmon uchun brauzerga) yozadi. local — brauzerda hisoblangan natija.
+  async function saveResult(lesson, body, local) {
+    let out = { ...local, newBadges: [] };
+    if (authed) {
+      try {
+        const res = await TZ.api("/api/lessons/progress/", { method: "POST", body: { lang, n: lesson.n, ...body } });
+        out = { ...out, stars: res.stars, passed: res.passed, newBadges: res.new_badges || [] };
+        if (lesson.kind !== "game" && lesson.kind !== "intro") out = { ...out, wpm: res.wpm, acc: res.accuracy };
+        progress[lesson.n] = res.progress;
+      } catch (e) {
+        TZ.toast(e.message, "error");
+      }
+    } else {
+      const prev = progress[lesson.n] || { completed: false, stars: 0, best_wpm: 0, best_accuracy: 0, attempts: 0 };
+      progress[lesson.n] = {
+        completed: prev.completed || out.passed,
+        stars: Math.max(prev.stars, out.stars),
+        best_wpm: Math.max(prev.best_wpm, out.wpm || 0),
+        best_accuracy: Math.max(prev.best_accuracy, out.acc || 0),
+        attempts: prev.attempts + 1,
+      };
+      saveGuest();
+    }
+    return out;
+  }
+
+  function celebrate(r) {
+    renderResult();
+    renderMap();
+    if (r.kind === "intro") {
+      Sound.play("go");
+    } else if (r.passed) {
+      Sound.play("finish");
+      FX.confetti({ count: 40 + r.stars * 40 });
+    } else {
+      Sound.play("lose");
+    }
+    if (r.newBadges && r.newBadges.length) TZ.announceBadges(r.newBadges);
+  }
+
   async function finish() {
     run.done = true;
     clearInterval(liveTimer);
@@ -583,60 +653,345 @@
     els.input.blur();
 
     const lesson = current;
-    let stars = starsFor(lesson.target, m.wpm, m.acc);
-    let wpm = m.wpm;
-    let acc = m.acc;
-    let newBadges = [];
+    const stars = starsFor(lesson.target, m.wpm, m.acc);
+    const r = await saveResult(
+      lesson,
+      { chars: run.text.length, errors: run.errors, seconds: Math.round(m.seconds * 100) / 100 },
+      { stars, passed: stars > 0, wpm: m.wpm, acc: m.acc }
+    );
+    lastResult = { n: lesson.n, kind: lesson.kind, seconds: m.seconds, target: lesson.target, ...r };
+    celebrate(lastResult);
+  }
 
-    if (authed) {
-      try {
-        const res = await TZ.api("/api/lessons/progress/", {
-          method: "POST",
-          body: { lang, n: lesson.n, chars: run.text.length, errors: run.errors, seconds: Math.round(m.seconds * 100) / 100 },
-        });
-        stars = res.stars;
-        wpm = res.wpm;
-        acc = res.accuracy;
-        progress[lesson.n] = res.progress;
-        newBadges = res.new_badges || [];
-      } catch (e) {
-        TZ.toast(e.message, "error");
+  /* ---------- Ko'rsatma (animatsiyali "video") ---------- */
+  let intro = null;
+
+  function introSteps(lesson) {
+    const steps = [];
+    const unitKeys = course.units[lesson.unit];
+    if (lesson.unit === 0) steps.push({ type: "home" });
+    if (unitKeys === "*") {
+      const sample = layoutOf(lang) === "ru" ? "Д" : "A";
+      steps.push({ type: "shift", ch: sample });
+    } else {
+      lesson.keys.split("").forEach((k) => steps.push({ type: "key", ch: k }));
+    }
+    steps.push({ type: "go" });
+    return steps;
+  }
+
+  function startIntro(lesson) {
+    setLabel(els.l1, "stat_speed");
+    setLabel(els.l2, "stat_accuracy");
+    els.hint.classList.add("hidden");
+    els.warn.classList.add("hidden");
+    run = null;
+    const steps = introSteps(lesson);
+    const STEP_MS = { home: 4200, key: 4200, shift: 5200, go: 2200 };
+    const total = steps.reduce((sum, st) => sum + STEP_MS[st.type], 0);
+    intro = { steps, timers: [], startedAt: performance.now(), total, n: lesson.n };
+    els.text.classList.remove("tiles");
+    els.text.innerHTML =
+      '<div class="ls-intro"><span class="ls-intro-tag">▶ ' +
+      TZ.escapeHtml(t("ls_kind_intro")) +
+      '</span><div id="lsIntroKey" class="ls-intro-key"></div><p id="lsIntroCap" class="ls-intro-cap"></p>' +
+      '<div class="ls-intro-bar"><i id="lsIntroBar"></i></div></div>';
+    let at = 0;
+    steps.forEach((st) => {
+      intro.timers.push(setTimeout(() => playStep(st), at));
+      at += STEP_MS[st.type];
+    });
+    intro.timers.push(setTimeout(endIntro, at));
+    const bar = $("lsIntroBar");
+    const tick = () => {
+      if (!intro) return;
+      const p = Math.min(1, (performance.now() - intro.startedAt) / intro.total);
+      bar.style.width = p * 100 + "%";
+      els.bar.style.width = p * 100 + "%";
+      if (p < 1) intro.raf = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
+  function fingerName(ch) {
+    const info = charMap[ch] || charMap[ch.toLowerCase()];
+    return info ? t("ls_f_" + keyFinger[info.code]) : "";
+  }
+
+  function playStep(st) {
+    if (!intro) return;
+    const keyEl = $("lsIntroKey");
+    const cap = $("lsIntroCap");
+    if (st.type === "home") {
+      highlightNext(undefined);
+      Object.values(HOME).forEach((code) => {
+        keyEls[code].classList.add("next");
+        litKeys.push(keyEls[code]);
+      });
+      keyEl.textContent = layoutOf(lang) === "ru" ? "ФЫВА  ОЛДЖ" : "ASDF  JKL;";
+      keyEl.classList.add("wide");
+      cap.textContent = t(layoutOf(lang) === "ru" ? "ls_intro_home_ru" : "ls_intro_home");
+      return;
+    }
+    keyEl.classList.remove("wide");
+    if (st.type === "go") {
+      highlightNext(undefined);
+      keyEl.textContent = "✓";
+      cap.textContent = t("ls_intro_go");
+      return;
+    }
+    highlightNext(st.ch);
+    keyEl.textContent = st.ch.toUpperCase();
+    cap.textContent =
+      st.type === "shift"
+        ? t("ls_intro_shift", { key: st.ch })
+        : t("ls_intro_key", { key: st.ch.toUpperCase(), finger: fingerName(st.ch) });
+    // Tugma uch marta "bosiladi"
+    const info = charMap[st.ch] || charMap[st.ch.toLowerCase()];
+    [1200, 2100, 3000].forEach((ms) =>
+      intro.timers.push(
+        setTimeout(() => {
+          if (!intro || !info) return;
+          flashKey(info.code, "press");
+          keyEl.classList.remove("tap");
+          void keyEl.offsetWidth;
+          keyEl.classList.add("tap");
+          Sound.play("tick");
+        }, ms)
+      )
+    );
+  }
+
+  function stopIntro() {
+    if (!intro) return;
+    intro.timers.forEach(clearTimeout);
+    cancelAnimationFrame(intro.raf);
+    intro = null;
+  }
+
+  async function endIntro() {
+    const n = intro ? intro.n : null;
+    stopIntro();
+    highlightNext(undefined);
+    if (n === null || !current || current.n !== n) return;
+    const lesson = current;
+    const r = await saveResult(lesson, { watched: true }, { stars: 0, passed: true });
+    lastResult = { n: lesson.n, kind: "intro", ...r, passed: true };
+    celebrate(lastResult);
+  }
+
+  /* ---------- O'yin: tushayotgan harf va so'zlarni ushlash ---------- */
+  let game = null;
+
+  function startGame(items) {
+    run = null;
+    els.text.innerHTML = "";
+    els.text.classList.add("hidden");
+    els.hint.textContent = t("ls_game_hint");
+    els.hint.classList.remove("hidden");
+    els.game.classList.remove("hidden");
+    els.stage.classList.add("gaming");
+    els.game.querySelectorAll(".ls-drop").forEach((el) => el.remove());
+    setLabel(els.l1, "ls_game_caught");
+    setLabel(els.l2, "ls_game_missed");
+    game = {
+      items,
+      total: items.length,
+      spawned: 0,
+      caught: 0,
+      missed: 0,
+      errors: 0,
+      drops: [],
+      lock: null,
+      clock: 0,
+      nextSpawn: 600,
+      last: 0,
+      started: 0,
+      done: false,
+    };
+    updateGameHud();
+    focusInput();
+    game.raf = requestAnimationFrame(gameLoop);
+  }
+
+  function stopGame() {
+    if (!game) return;
+    cancelAnimationFrame(game.raf);
+    game = null;
+    els.game.classList.add("hidden");
+    els.game.querySelectorAll(".ls-drop").forEach((el) => el.remove());
+    els.stage.classList.remove("gaming");
+    els.text.classList.remove("hidden");
+  }
+
+  function stopModes() {
+    stopIntro();
+    stopGame();
+    clearInterval(liveTimer);
+  }
+
+  function updateGameHud() {
+    els.wpm.textContent = game.caught;
+    els.wpm.classList.remove("good");
+    els.acc.textContent = game.missed;
+    els.acc.classList.toggle("bad", game.missed > game.total - (current.game ? current.game.pass : 16));
+    els.err.textContent = game.errors;
+    els.bar.style.width = ((game.caught + game.missed) / game.total) * 100 + "%";
+  }
+
+  function renderDrop(d) {
+    d.el.innerHTML =
+      `<b>${TZ.escapeHtml(d.word.slice(0, d.typed))}</b>` + TZ.escapeHtml(d.word.slice(d.typed));
+  }
+
+  function gameLoop(ts) {
+    if (!game || game.done) return;
+    const dt = game.last ? Math.min(ts - game.last, 100) : 0;
+    game.last = ts;
+    const focused = document.activeElement === els.input;
+    if (focused && game.started) {
+      game.clock += dt;
+      const progressShare = game.spawned / game.total;
+      // Vaqt o'tgan sari biroz tezlashadi
+      const fallMs = 7000 - 2200 * progressShare;
+      const gapMs = 2100 - 800 * progressShare;
+      if (game.spawned < game.total && game.clock >= game.nextSpawn) {
+        spawnDrop();
+        game.nextSpawn = game.clock + gapMs;
       }
-    } else {
-      const prev = progress[lesson.n] || { completed: false, stars: 0, best_wpm: 0, best_accuracy: 0, attempts: 0 };
-      progress[lesson.n] = {
-        completed: prev.completed || stars > 0,
-        stars: Math.max(prev.stars, stars),
-        best_wpm: Math.max(prev.best_wpm, wpm),
-        best_accuracy: Math.max(prev.best_accuracy, acc),
-        attempts: prev.attempts + 1,
-      };
-      saveGuest();
+      const height = els.game.clientHeight - 46;
+      game.drops.slice().forEach((d) => {
+        d.y += (dt / fallMs) * height;
+        d.el.style.transform = `translate(-50%, ${d.y}px)`;
+        if (d.y >= height) {
+          game.missed += 1;
+          removeDrop(d, "miss");
+          updateGameHud();
+        }
+      });
+      if (game.spawned >= game.total && !game.drops.length) {
+        endGame();
+        return;
+      }
+      nextGameKey();
     }
+    game.raf = requestAnimationFrame(gameLoop);
+  }
 
-    lastResult = { n: lesson.n, stars, wpm, acc, seconds: m.seconds, target: lesson.target };
-    renderResult();
-    renderMap();
-
-    if (stars > 0) {
-      Sound.play("finish");
-      FX.confetti({ count: 40 + stars * 40 });
-    } else {
-      Sound.play("lose");
+  function spawnDrop() {
+    const word = game.items[game.spawned];
+    game.spawned += 1;
+    const el = document.createElement("div");
+    el.className = "ls-drop";
+    const d = { word, typed: 0, y: 0, el };
+    // Yonma-yon tushganlar ustma-ust chiqmasligi uchun tasodifiy, lekin oldingisidan uzoqroq joy
+    let x;
+    for (let tries = 0; tries < 6; tries++) {
+      x = 10 + Math.random() * 80;
+      if (!game.drops.some((o) => Math.abs(o.x - x) < 18 && o.y < 80)) break;
     }
-    if (newBadges.length) TZ.announceBadges(newBadges);
+    d.x = x;
+    el.style.left = x + "%";
+    renderDrop(d);
+    els.game.appendChild(el);
+    game.drops.push(d);
+  }
+
+  function removeDrop(d, how) {
+    game.drops = game.drops.filter((o) => o !== d);
+    if (game.lock === d) game.lock = null;
+    d.el.classList.add(how);
+    setTimeout(() => d.el.remove(), 380);
+  }
+
+  function nextGameKey() {
+    let ch;
+    if (game.lock) ch = game.lock.word[game.lock.typed];
+    else if (game.drops.length) {
+      const low = game.drops.reduce((a, b) => (b.y > a.y ? b : a));
+      ch = low.word[0];
+    }
+    if (ch !== game.hinted) {
+      game.hinted = ch;
+      highlightNext(ch);
+    }
+  }
+
+  function gameChar(ch) {
+    if (!game || game.done || ch === "\n" || ch === "\r") return;
+    if (!game.started) {
+      game.started = performance.now();
+      els.hint.classList.add("hidden");
+      return; // birinchi bosish — o'yinni boshlaydi
+    }
+    let target = game.lock;
+    if (!target) {
+      // Shu harf bilan boshlanadigan eng pastdagi so'zni nishonga olamiz
+      const candidates = game.drops.filter((d) => matches(ch, d.word[0]));
+      if (candidates.length) target = candidates.reduce((a, b) => (b.y > a.y ? b : a));
+    }
+    if (!target || !matches(ch, target.word[target.typed])) {
+      if (wrongScript(ch)) {
+        showWarn(t("ls_wrong_layout", { layout: lang === "ru" ? "RU (ЙЦУКЕН)" : lang === "uz" ? "UZ / EN (QWERTY)" : "EN (QWERTY)" }));
+        return;
+      }
+      game.errors += 1;
+      const info = charMap[ch] || charMap[ch.toLowerCase()];
+      if (info) flashKey(info.code, "wrong");
+      if (game.lock) {
+        game.lock.el.classList.remove("shake");
+        void game.lock.el.offsetWidth;
+        game.lock.el.classList.add("shake");
+      }
+      updateGameHud();
+      return;
+    }
+    game.lock = target;
+    target.el.classList.add("locked");
+    target.typed += 1;
+    renderDrop(target);
+    if (target.typed >= target.word.length) {
+      game.caught += 1;
+      removeDrop(target, "pop");
+      Sound.play("tick");
+    }
+    updateGameHud();
+    nextGameKey();
+  }
+
+  async function endGame() {
+    game.done = true;
+    cancelAnimationFrame(game.raf);
+    highlightNext(undefined);
+    els.input.blur();
+    const lesson = current;
+    const { caught, total, errors } = game;
+    const seconds = (performance.now() - game.started) / 1000;
+    const pass = lesson.game.pass;
+    let stars = 0;
+    if (caught >= pass) stars = caught === total && errors <= 2 ? 3 : caught >= pass + 2 ? 2 : 1;
+    const r = await saveResult(lesson, { caught, total, errors }, { stars, passed: stars > 0 });
+    lastResult = { n: lesson.n, kind: "game", caught, total, errors, seconds, ...r };
+    celebrate(lastResult);
   }
 
   function renderResult() {
     const r = lastResult;
     if (!r) return;
-    const passed = r.stars > 0;
+    const passed = r.passed;
     const isLast = r.n >= lessonCount() - 1;
-    els.stars.innerHTML = starsHtml(r.stars);
+    els.stars.innerHTML = r.kind === "intro" ? "" : starsHtml(r.stars);
     els.stars.className = "ls-stars" + (passed ? " won" : "");
-    els.resTitle.textContent = passed ? (isLast ? t("ls_all_done") : t("ls_passed")) : t("ls_failed");
+    els.resTitle.textContent =
+      r.kind === "intro" ? t("ls_intro_done") : passed ? (isLast ? t("ls_all_done") : t("ls_passed")) : t("ls_failed");
     const reasons = [];
-    if (!passed) {
+    if (r.kind === "intro") {
+      reasons.push(t("ls_intro_next"));
+    } else if (r.kind === "game") {
+      if (!passed) reasons.push(t("ls_game_fail", { caught: r.caught, pass: current.game.pass }));
+      else if (r.stars < 3) reasons.push(t("ls_game_star_hint", { total: r.total }));
+      else reasons.push(t("ls_perfect"));
+    } else if (!passed) {
       if (r.acc < course.min_accuracy) reasons.push(t("ls_fail_acc", { acc: Math.round(r.acc), min: course.min_accuracy }));
       if (r.wpm < r.target) reasons.push(t("ls_fail_speed", { wpm: Math.round(r.wpm), target: r.target }));
     } else if (r.stars < 3) {
@@ -645,9 +1000,20 @@
       reasons.push(t("ls_perfect"));
     }
     els.resText.textContent = reasons.join(" ");
-    els.resWpm.textContent = Math.round(r.wpm);
-    els.resAcc.textContent = Math.round(r.acc) + "%";
-    els.resTime.textContent = TZ.formatTime(r.seconds);
+    els.result.querySelector(".ls-res-stats").classList.toggle("hidden", r.kind === "intro");
+    if (r.kind === "game") {
+      setLabel(els.resL1, "ls_game_caught");
+      setLabel(els.resL2, "stat_errors");
+      els.resWpm.textContent = `${r.caught}/${r.total}`;
+      els.resAcc.textContent = r.errors;
+    } else {
+      setLabel(els.resL1, "wpm_unit");
+      setLabel(els.resL2, "stat_accuracy");
+      els.resWpm.textContent = Math.round(r.wpm || 0);
+      els.resAcc.textContent = Math.round(r.acc || 0) + "%";
+    }
+    els.resTime.textContent = TZ.formatTime(r.seconds || 0);
+    setLabel(els.retry, r.kind === "intro" ? "ls_intro_replay" : "ls_retry");
     els.next.classList.toggle("hidden", !passed || isLast);
     els.retry.className = "btn btn-lg " + (passed && !isLast ? "btn-ghost" : "btn-primary");
     els.result.classList.remove("hidden");
@@ -664,7 +1030,7 @@
 
   function continueAfterResult() {
     if (!lastResult) return;
-    const passed = lastResult.stars > 0;
+    const passed = lastResult.passed;
     if (passed && lastResult.n < lessonCount() - 1) openLesson(lastResult.n + 1);
     else openLesson(lastResult.n);
   }
@@ -689,6 +1055,7 @@
     els.switchBtns.forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
     buildKeyboard(lang);
     layoutHands();
+    stopModes();
     current = null;
     run = null;
     hideResult();

@@ -187,15 +187,9 @@ def lesson_progress_api(request):
     try:
         lang = str(data.get("lang", ""))
         n = int(data.get("n", -1))
-        chars = int(data.get("chars", -1))
-        errors = int(data.get("errors", -1))
-        seconds = float(data.get("seconds", 0))
     except (TypeError, ValueError):
         return json_error("bad_request")
-
     if lang not in VALID_LANGS or not (0 <= n < lessons.lesson_count(lang)):
-        return json_error("bad_request")
-    if not (10 <= chars <= 400) or not (0 <= errors <= 2000) or not (1 <= seconds <= 3600):
         return json_error("bad_request")
 
     if n > 0 and not LessonProgress.objects.filter(
@@ -203,16 +197,42 @@ def lesson_progress_api(request):
     ).exists():
         return json_error("lesson_locked", status=403)
 
-    wpm = round(chars / 5 / (seconds / 60), 1)
-    if wpm > MAX_WPM:
-        return json_error("too_fast")
-    accuracy = round(chars * 100 / (chars + errors), 1)
+    kind = lessons.lesson_kind(lang, n)
     target = lessons.target_wpm(lang, n)
-    stars = lessons.stars_for(target, wpm, accuracy)
+    wpm = accuracy = 0
+    try:
+        if kind == "intro":
+            # Ko'rsatma oxirigacha ko'rilsa — o'tilgan hisoblanadi (yulduzsiz)
+            if data.get("watched") is not True:
+                return json_error("bad_request")
+            stars, passed = 0, True
+        elif kind == "game":
+            caught = int(data.get("caught", -1))
+            total = int(data.get("total", -1))
+            errors = int(data.get("errors", -1))
+            if total != lessons.GAME_ITEMS or not (0 <= caught <= total) or not (0 <= errors <= 2000):
+                return json_error("bad_request")
+            stars = lessons.game_stars(caught, total, errors)
+            passed = stars > 0
+            accuracy = round(caught * 100 / total, 1)
+        else:
+            chars = int(data.get("chars", -1))
+            errors = int(data.get("errors", -1))
+            seconds = float(data.get("seconds", 0))
+            if not (10 <= chars <= 400) or not (0 <= errors <= 2000) or not (1 <= seconds <= 3600):
+                return json_error("bad_request")
+            wpm = round(chars / 5 / (seconds / 60), 1)
+            if wpm > MAX_WPM:
+                return json_error("too_fast")
+            accuracy = round(chars * 100 / (chars + errors), 1)
+            stars = lessons.stars_for(target, wpm, accuracy)
+            passed = stars > 0
+    except (TypeError, ValueError):
+        return json_error("bad_request")
 
     row, _ = LessonProgress.objects.get_or_create(user=request.user, lang=lang, level=n)
     row.attempts += 1
-    row.completed = row.completed or stars > 0
+    row.completed = row.completed or passed
     row.stars = max(row.stars, stars)
     if wpm > row.best_wpm:
         row.best_wpm = wpm
@@ -226,7 +246,7 @@ def lesson_progress_api(request):
             "accuracy": accuracy,
             "target": target,
             "stars": stars,
-            "passed": stars > 0,
+            "passed": passed,
             "progress": progress_payload(row),
             "new_badges": check_achievements(request.user),
         }

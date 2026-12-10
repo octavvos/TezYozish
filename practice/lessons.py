@@ -7,7 +7,9 @@ Darslar juda sekin, kichik qadamlar bilan boradi. Har bir bo'lim 1-2 ta yangi tu
   mix       — yangi tugmalar oldin o'rganilganlar bilan aralash,
   words     — faqat o'rganilgan harflardan so'zlar,
   sentences — gaplar (haqiqiy so'zlar yetarli bo'lganda),
-  review    — har uchinchi bo'limdan keyin hamma o'rganilganlarni katta takrorlash.
+  review    — har uchinchi bo'limdan keyin hamma o'rganilganlarni katta takrorlash,
+  intro     — bo'lim boshida animatsiyali ko'rsatma (qaysi barmoq qaysi tugmani bosadi),
+  game      — har ikkinchi bo'lim oxirida o'yin: tushayotgan harf/so'zlarni yozib ushlash.
 Oxirgi bo'lim: bosh harflar (Shift), tinish belgilari va to'liq gaplar.
 
 Mashqlar qisqa (15-40 soniya). Dars o'tilishi uchun aniqlik >= MIN_ACCURACY
@@ -42,6 +44,11 @@ LENGTHS = {
     "punct": 64,
     "final": 120,
 }
+# O'yin: shuncha harf yoki so'z tushadi, o'tish uchun GAME_PASS tasini ushlash kerak
+GAME_ITEMS = 20
+GAME_PASS = 16
+# Matnsiz mashqlar (tezlik va aniqlik o'lchanmaydi)
+SPECIAL_KINDS = {"intro", "game"}
 # Shu turdagi mashqlar ekranda katta kataklarda ko'rsatiladi
 TILE_KINDS = {"key", "pair", "mix"}
 
@@ -70,8 +77,9 @@ def _lessons(lang):
     lessons = []
     units = UNITS[lang]
     for u, new in enumerate(units):
+        lessons.append({"unit": u, "kind": "intro", "keys": "" if new == "*" else new})
         if new == "*":
-            for kind in ("caps", "punct", "final", "final"):
+            for kind in ("caps", "punct", "final", "game", "final"):
                 lessons.append({"unit": u, "kind": kind, "keys": ""})
             continue
         for key in new:
@@ -85,12 +93,18 @@ def _lessons(lang):
             lessons.append({"unit": u, "kind": "sentences", "keys": new})
         if u % 3 == 2:
             lessons.append({"unit": u, "kind": "review", "keys": ""})
+        if u % 2 == 1:
+            lessons.append({"unit": u, "kind": "game", "keys": ""})
     last = len(lessons) - 1
     for n, lesson in enumerate(lessons):
         target = FIRST_TARGET + round((LAST_TARGET - FIRST_TARGET) * n / last)
         if lesson["kind"] == "key":
             target = max(FIRST_TARGET, target - 1)
         lesson.update(n=n, target=target, tiles=lesson["kind"] in TILE_KINDS)
+        if lesson["kind"] in SPECIAL_KINDS:
+            lesson["target"] = 0
+        if lesson["kind"] == "game":
+            lesson["game"] = {"items": GAME_ITEMS, "pass": GAME_PASS}
     return tuple(lessons)
 
 
@@ -100,6 +114,20 @@ def lesson_count(lang):
 
 def target_wpm(lang, n):
     return _lessons(lang)[n]["target"]
+
+
+def lesson_kind(lang, n):
+    return _lessons(lang)[n]["kind"]
+
+
+def game_stars(caught, total, errors):
+    if total != GAME_ITEMS or caught < GAME_PASS:
+        return 0
+    if caught == total and errors <= 2:
+        return 3
+    if caught >= 18:
+        return 2
+    return 1
 
 
 def stars_for(target, wpm, accuracy):
@@ -300,6 +328,26 @@ def _punct_drill(rng, lang, keys, marks, length):
     return _fill(part, length)
 
 
+def _game_items(rng, lang, keys, new, final=False):
+    """O'yin uchun harflar (dastlabki bo'limlar) yoki qisqa so'zlar."""
+    words = [w for w in _words_for(lang, keys - PUNCT) if len(w) <= 6][:80]
+    letters = sorted(keys - PUNCT)
+    items = []
+    while len(items) < GAME_ITEMS:
+        if len(words) >= 12:
+            item = rng.choice(words)
+            if final and rng.random() < 0.4:
+                item = item[0].upper() + item[1:]
+        elif len(words) >= 4 and rng.random() < 0.5:
+            item = rng.choice(words)
+        else:
+            pool = [c for c in new if c in letters] if new and rng.random() < 0.5 else letters
+            item = "".join(rng.choice(pool) for _ in range(rng.randint(1, 2)))
+        if not items or item != items[-1]:
+            items.append(item)
+    return items
+
+
 def _key_drill(rng, lang, keys, key, length):
     """Bitta yangi tugma: "fff ff f ffff"."""
     if key in PUNCT:
@@ -313,9 +361,13 @@ def lesson_text(lang, n, seed=None):
     unit, kind = lesson["unit"], lesson["kind"]
     keys = learned_keys(lang, unit)
     new = UNITS[lang][unit]
-    length = LENGTHS[kind]
+    length = LENGTHS.get(kind, 0)
 
     marks = [c for c in new if c in PUNCT]
+    if kind == "intro":
+        return ""
+    if kind == "game":
+        return " ".join(_game_items(rng, lang, keys, "" if new == "*" else new, final=new == "*"))
     if kind == "key":
         return _key_drill(rng, lang, keys, lesson["keys"], length)
     if kind == "pair":

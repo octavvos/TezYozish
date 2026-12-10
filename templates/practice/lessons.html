@@ -35,8 +35,8 @@
     </header>
 
     <div class="ls-hud">
-      <div><span data-i18n="stat_speed">Tezlik</span><strong id="lsWpm">0</strong></div>
-      <div><span data-i18n="stat_accuracy">Aniqlik</span><strong id="lsAcc">100%</strong></div>
+      <div><span id="lsL1" data-i18n="stat_speed">Tezlik</span><strong id="lsWpm">0</strong></div>
+      <div><span id="lsL2" data-i18n="stat_accuracy">Aniqlik</span><strong id="lsAcc">100%</strong></div>
       <div><span data-i18n="stat_errors">Xatolar</span><strong id="lsErr">0</strong></div>
       <div class="ls-hud-bar"><span data-i18n="ls_progress">Jarayon</span><div class="ls-bar"><i id="lsBar"></i></div></div>
     </div>
@@ -44,6 +44,7 @@
     <div id="lsStage" class="ls-stage" tabindex="-1">
       <p id="lsHint" class="ls-hint"></p>
       <div id="lsText" class="ls-text" aria-live="off"></div>
+      <div id="lsGame" class="ls-game hidden" aria-hidden="true"><div class="ls-ground"></div></div>
       <textarea id="lsInput" class="ls-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Typing input"></textarea>
       <div id="lsFocus" class="ls-focus hidden"><span data-i18n="ls_click_focus">Davom etish uchun shu yerni bosing</span></div>
       <div id="lsLayoutWarn" class="ls-warn hidden"></div>
@@ -53,8 +54,8 @@
         <h3 id="lsResTitle"></h3>
         <p id="lsResText" class="sub"></p>
         <div class="ls-res-stats">
-          <div><strong id="lsResWpm">0</strong><span data-i18n="wpm_unit">so'z/daq</span></div>
-          <div><strong id="lsResAcc">0%</strong><span data-i18n="stat_accuracy">Aniqlik</span></div>
+          <div><strong id="lsResWpm">0</strong><span id="lsResL1" data-i18n="wpm_unit">so'z/daq</span></div>
+          <div><strong id="lsResAcc">0%</strong><span id="lsResL2" data-i18n="stat_accuracy">Aniqlik</span></div>
           <div><strong id="lsResTime">0:00</strong><span data-i18n="stat_time">Vaqt</span></div>
         </div>
         <div class="btn-row">
