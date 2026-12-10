@@ -381,43 +381,98 @@
       .map((k) => `<kbd>${TZ.escapeHtml(k.toUpperCase())}</kbd>`)
       .join("");
 
-  // Yo'l xaritasidagi qisqa nom (tugmaning o'zi yoki mashq turi)
-  function stepLabel(lesson) {
-    if (lesson.kind === "intro") return "▶";
-    if (lesson.kind === "game") return "🎮";
-    if (lesson.kind === "key") return TZ.escapeHtml(lesson.keys.toUpperCase());
-    if (lesson.kind === "pair") return TZ.escapeHtml(lesson.keys.toUpperCase().split("").join("+"));
-    return TZ.escapeHtml(t("ls_kind_" + lesson.kind + "_short"));
+  /* Yo'l xaritasi kartalari: chiziqli ikonka, ostida dars nomi */
+  const svg = (body) =>
+    `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  const ICONS = {
+    intro: svg('<rect x="8" y="12" width="40" height="30" rx="4"/><path d="M20 50h16M28 42v8"/><circle cx="46" cy="42" r="10" class="ac"/><path d="M43 37.5v9l7-4.5z" class="ac"/>'),
+    mix: svg('<path d="M10 20h10c8 0 12 24 22 24h10"/><path d="M10 44h10c8 0 12-24 22-24h10"/><path d="M47 14l6 6-6 6M47 38l6 6-6 6" class="ac"/>'),
+    words: svg('<rect x="8" y="16" width="48" height="32" rx="6"/><path d="M16 28h10M30 28h18M16 37h20M40 37h8" class="ac"/>'),
+    sentences: svg('<path d="M16 8h24l10 10v38H16z"/><path d="M40 8v10h10"/><path d="M22 28h22M22 35h22M22 42h14" class="ac"/>'),
+    review: svg('<circle cx="27" cy="27" r="15"/><path d="M38 38l14 14" class="ac"/><path d="M21 27l4 4 8-8" class="ac"/>'),
+    caps: svg('<path d="M8 48l12-32 12 32M12 38h16"/><path d="M48 32a7 7 0 1 0 0 12 7 7 0 0 0 0-12zM55 30v18" class="ac"/>'),
+    punct: svg('<circle cx="16" cy="44" r="3" class="ac"/><path d="M30 42c0 4-2 7-5 9" class="ac"/><path d="M44 14v22" /><circle cx="44" cy="46" r="3"/>'),
+    final: svg('<circle cx="32" cy="36" r="18"/><path d="M26 10h12M32 10v8M46 20l4-4"/><path d="M32 36l7-8" class="ac"/>'),
+    balloon: svg('<path d="M32 8c-11 0-18 8-18 18 0 12 10 20 18 24 8-4 18-12 18-24 0-10-7-18-18-18z"/><path d="M29 50l3 4 3-4M32 54c-3 4 2 6-1 10" class="ac"/><path d="M24 20c2-4 5-5 8-5"/>'),
+    car: svg('<path d="M6 40v-8l8-2 6-10h20l8 10 8 2v8z"/><circle cx="18" cy="42" r="6" class="ac"/><circle cx="46" cy="42" r="6" class="ac"/><path d="M22 30h22"/>'),
+  };
+
+  function cardIcon(l) {
+    if (l.kind === "key" || l.kind === "pair") {
+      const caps = l.keys
+        .split("")
+        .map((k) => `<b>${TZ.escapeHtml(k.toUpperCase())}</b>`)
+        .join("");
+      return `<span class="ls-card-keys">${caps}</span>`;
+    }
+    if (l.kind === "game") return ICONS[gameTheme(l)];
+    return ICONS[l.kind] || ICONS.words;
+  }
+
+  function cardLabel(l) {
+    const up = (k) => k.toUpperCase();
+    if (l.kind === "key") return t("ls_card_key", { k: up(l.keys) });
+    if (l.kind === "pair") return t("ls_card_pair", { a: up(l.keys[0]), b: up(l.keys.slice(1)) });
+    if (l.kind === "game") return t("ls_card_" + gameTheme(l));
+    return t("ls_kind_" + l.kind);
+  }
+
+  const LOCK_SVG =
+    '<svg class="ls-card-lock" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>';
+
+  function unitGoal(lessons) {
+    const fin = lessons.find((l) => l.require_speed);
+    if (fin) return t("ls_unit_goal_speed", { wpm: fin.target, acc: fin.min_accuracy });
+    const typing = lessons.find((l) => l.min_accuracy);
+    return t("ls_unit_goal_learn", { acc: typing ? typing.min_accuracy : 80 });
   }
 
   function renderMap() {
     if (!course) return;
     let totalStars = 0;
     let html = "";
+    const next = firstOpenLesson();
+    const allDoneMap = course.lessons.every((l) => progress[l.n] && progress[l.n].completed);
     course.units.forEach((keys, u) => {
       const lessons = course.lessons.filter((l) => l.unit === u);
       const unitDone = lessons.every((l) => progress[l.n] && progress[l.n].completed);
-      const unitOpen = isUnlocked(lessons[0].n);
       const active = current && current.unit === u;
-      html += `<li class="ls-unit${unitDone ? " done" : ""}${unitOpen ? "" : " locked"}${active ? " active" : ""}">`;
       const stats = unitStats(u);
-      html += `<div class="ls-unit-head"><span class="ls-unit-num">${u + 1}</span><div class="ls-unit-info">`;
-      html += `<span class="ls-unit-label">${TZ.escapeHtml(t("ls_unit", { n: u + 1 }))}${
-        keys === "*" ? "" : " " + kbdHtml(keys)
-      }</span><span class="ls-unit-name">${TZ.escapeHtml(unitName(u))}</span></div></div>`;
+      html += `<li class="ls-unit${unitDone ? " done" : ""}${active ? " active" : ""}">`;
+      html += `<div class="ls-unit-head"><div class="ls-unit-info"><h3 class="ls-unit-name">${TZ.escapeHtml(
+        t("ls_unit", { n: u + 1 })
+      )}${unitDone ? ' <span class="ls-unit-check">✓</span>' : ""}</h3>`;
+      html += `<p class="ls-unit-sub">${TZ.escapeHtml(unitName(u))}${keys === "*" ? "" : " " + kbdHtml(keys)}</p>`;
+      html += `<p class="ls-unit-goal">${TZ.escapeHtml(unitGoal(lessons))} · ${TZ.escapeHtml(
+        t("ls_unit_count", { n: lessons.length })
+      )}</p></div>`;
       if (stats) {
-        html += `<div class="ls-unit-stats">⚡ <b>${stats.wpm}</b> ${TZ.escapeHtml(t("wpm_unit"))} · 🎯 <b>${stats.acc}%</b></div>`;
+        html += `<div class="ls-unit-stats">⚡ <b>${stats.wpm}</b> ${TZ.escapeHtml(t("wpm_unit"))}<br>🎯 <b>${stats.acc}%</b></div>`;
       }
-      html += '<div class="ls-steps">';
+      html += '</div><div class="ls-steps">';
       lessons.forEach((l) => {
         const p = progress[l.n] || {};
         totalStars += p.stars || 0;
-        const starsPart = l.kind === "intro" ? (p.completed ? "✓" : "") : starsHtml(p.stars || 0);
         const open = isUnlocked(l.n);
-        const cls = ["ls-step", "k-" + l.kind, p.completed ? "done" : "", current && current.n === l.n ? "active" : ""].join(" ");
+        let corner = "";
+        if (!open) corner = LOCK_SVG;
+        else if (p.completed) corner = l.kind === "intro" ? '<span class="ls-card-ok">✓</span>' : `<span class="ls-step-stars">${starsHtml(p.stars || 0)}</span>`;
+        const cls = [
+          "ls-step",
+          "k-" + l.kind,
+          p.completed ? "done" : "",
+          open ? "" : "locked",
+          current && current.n === l.n ? "active" : "",
+        ].join(" ");
+        const num = String(l.n + 1).padStart(2, "0");
+        const label = cardLabel(l);
         html += `<button type="button" class="${cls}" data-n="${l.n}" ${open ? "" : "disabled"} title="${TZ.escapeHtml(
-          open ? lessonTitleText(l) : t("ls_locked")
-        )}"><span class="ls-step-num">${l.n + 1}</span><span class="ls-step-name">${stepLabel(l)}</span><span class="ls-step-stars">${open ? starsPart : "🔒"}</span></button>`;
+          open ? label : t("ls_locked")
+        )}"><span class="ls-card-top"><span class="ls-step-num">${num}</span>${corner}</span><span class="ls-card-icon">${cardIcon(
+          l
+        )}</span><span class="ls-step-name">${TZ.escapeHtml(label)}</span>${
+          l.n === next && !allDoneMap ? `<span class="ls-card-here">${TZ.escapeHtml(t("ls_here"))}</span>` : ""
+        }</button>`;
       });
       html += "</div></li>";
     });
@@ -429,7 +484,6 @@
     els.guest.textContent = t("ls_guest");
     const doneCount = course.lessons.filter((l) => progress[l.n] && progress[l.n].completed).length;
     els.done.textContent = t("ls_done_count", { done: doneCount, total: lessonCount(), units: course.units.length });
-    const next = firstOpenLesson();
     const allDone = doneCount >= lessonCount();
     els.cont.textContent = allDone ? t("ls_all_done") : t(doneCount ? "ls_continue" : "ls_start", { n: next + 1 });
     const nextBtn = els.units.querySelector(`.ls-step[data-n="${next}"]`);
