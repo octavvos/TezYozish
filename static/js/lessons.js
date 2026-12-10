@@ -780,8 +780,26 @@
     celebrate(lastResult);
   }
 
-  /* ---------- O'yin: tushayotgan harf va so'zlarni ushlash ---------- */
+  /* ---------- O'yin: sharlar yoki mashinalar ----------
+     Sharlar pastdan osmonga ko'tariladi, mashinalar o'ngdan chapga yo'l bo'ylab yuradi.
+     d.p — 0 dan 1 gacha: 1 ga yetsa, so'z qochib ketgan (o'tkazilgan) hisoblanadi. */
   let game = null;
+  const BALLOON_COLORS = ["#ff4d8d", "#ffb020", "#3ee8a0", "#22d3ee", "#7c5cff", "#ff7a45", "#4f8bff", "#e14dff"];
+  const CAR_COLORS = ["#ff4d6d", "#ffb020", "#22c55e", "#3b82f6", "#a855f7", "#f97316", "#06b6d4", "#e11d48"];
+  const LANES = [0.3, 0.56, 0.82];
+
+  const CAR_SVG =
+    '<svg class="car-svg" viewBox="0 0 120 52" aria-hidden="true">' +
+    '<path class="car-body" d="M8 34c0-6 3-9 9-10l14-2 14-12c3-2 6-3 10-3h26c5 0 9 2 12 5l10 10 9 2c4 1 6 4 6 8v6c0 2-2 4-4 4H12c-2 0-4-2-4-4z"/>' +
+    '<path class="car-glass" d="M38 22l11-10c2-1 4-2 6-2h11v12z"/><path class="car-glass" d="M70 10h12c3 0 5 1 7 3l8 9H70z"/>' +
+    '<rect class="car-light" x="8" y="30" width="7" height="5" rx="2"/>' +
+    '<g class="wheel" transform="translate(30 44)"><g class="spin"><circle r="9"/><path d="M0-9V9M-9 0H9"/></g></g>' +
+    '<g class="wheel" transform="translate(94 44)"><g class="spin"><circle r="9"/><path d="M0-9V9M-9 0H9"/></g></g></svg>';
+
+  function gameTheme(lesson) {
+    const before = course.lessons.filter((l) => l.kind === "game" && l.n < lesson.n).length;
+    return before % 2 === 0 ? "balloon" : "car";
+  }
 
   function startGame(items) {
     run = null;
@@ -789,12 +807,17 @@
     els.text.classList.add("hidden");
     els.hint.textContent = t("ls_game_hint");
     els.hint.classList.remove("hidden");
-    els.game.classList.remove("hidden");
+    const theme = gameTheme(current);
+    els.game.className = "ls-game theme-" + theme;
+    els.game.innerHTML =
+      theme === "balloon"
+        ? '<div class="sky-sun"></div><div class="sky-clouds"></div><div class="sky-clouds back"></div><div class="sky-grass"></div>'
+        : '<div class="road"><i></i><i></i></div><div class="road-finish"></div>';
     els.stage.classList.add("gaming");
-    els.game.querySelectorAll(".ls-drop").forEach((el) => el.remove());
     setLabel(els.l1, "ls_game_caught");
     setLabel(els.l2, "ls_game_missed");
     game = {
+      theme,
       items,
       total: items.length,
       spawned: 0,
@@ -804,7 +827,7 @@
       drops: [],
       lock: null,
       clock: 0,
-      nextSpawn: 600,
+      nextSpawn: 500,
       last: 0,
       started: 0,
       done: false,
@@ -818,8 +841,8 @@
     if (!game) return;
     cancelAnimationFrame(game.raf);
     game = null;
-    els.game.classList.add("hidden");
-    els.game.querySelectorAll(".ls-drop").forEach((el) => el.remove());
+    els.game.className = "ls-game hidden";
+    els.game.innerHTML = "";
     els.stage.classList.remove("gaming");
     els.text.classList.remove("hidden");
   }
@@ -840,8 +863,22 @@
   }
 
   function renderDrop(d) {
-    d.el.innerHTML =
+    d.wordEl.innerHTML =
       `<b>${TZ.escapeHtml(d.word.slice(0, d.typed))}</b>` + TZ.escapeHtml(d.word.slice(d.typed));
+  }
+
+  function placeDrop(d) {
+    const W = els.game.clientWidth;
+    const H = els.game.clientHeight;
+    if (game.theme === "balloon") {
+      // Pastdan yuqoriga, biroz chayqalib
+      const y = H + 10 - d.p * (H + 150);
+      const sway = Math.sin(d.p * 9 + d.seed) * 14;
+      d.el.style.transform = `translate(calc(-50% + ${sway.toFixed(1)}px), ${y.toFixed(1)}px)`;
+    } else {
+      const x = W + 20 - d.p * (W + d.el.offsetWidth + 40);
+      d.el.style.transform = `translate(${x.toFixed(1)}px, -50%)`;
+    }
   }
 
   function gameLoop(ts) {
@@ -849,21 +886,21 @@
     const dt = game.last ? Math.min(ts - game.last, 100) : 0;
     game.last = ts;
     const focused = document.activeElement === els.input;
+    els.game.classList.toggle("paused", !(focused && game.started));
     if (focused && game.started) {
       game.clock += dt;
-      const progressShare = game.spawned / game.total;
+      const share = game.spawned / game.total;
       // Vaqt o'tgan sari biroz tezlashadi
-      const fallMs = 7000 - 2200 * progressShare;
-      const gapMs = 2100 - 800 * progressShare;
+      const travelMs = (game.theme === "car" ? 8200 : 7200) - 2300 * share;
+      const gapMs = 2100 - 800 * share;
       if (game.spawned < game.total && game.clock >= game.nextSpawn) {
         spawnDrop();
         game.nextSpawn = game.clock + gapMs;
       }
-      const height = els.game.clientHeight - 46;
       game.drops.slice().forEach((d) => {
-        d.y += (dt / fallMs) * height;
-        d.el.style.transform = `translate(-50%, ${d.y}px)`;
-        if (d.y >= height) {
+        d.p += dt / travelMs;
+        placeDrop(d);
+        if (d.p >= 1) {
           game.missed += 1;
           removeDrop(d, "miss");
           updateGameHud();
@@ -880,37 +917,71 @@
 
   function spawnDrop() {
     const word = game.items[game.spawned];
+    const idx = game.spawned;
     game.spawned += 1;
     const el = document.createElement("div");
-    el.className = "ls-drop";
-    const d = { word, typed: 0, y: 0, el };
-    // Yonma-yon tushganlar ustma-ust chiqmasligi uchun tasodifiy, lekin oldingisidan uzoqroq joy
-    let x;
-    for (let tries = 0; tries < 6; tries++) {
-      x = 10 + Math.random() * 80;
-      if (!game.drops.some((o) => Math.abs(o.x - x) < 18 && o.y < 80)) break;
+    const d = { word, typed: 0, p: 0, el, seed: Math.random() * 6 };
+    if (game.theme === "balloon") {
+      el.className = "ls-drop balloon";
+      el.style.setProperty("--bc", BALLOON_COLORS[idx % BALLOON_COLORS.length]);
+      el.innerHTML = '<div class="bl-body"><span class="bl-word"></span></div><i class="bl-knot"></i><i class="bl-string"></i>';
+      // Yangi shar yaqinda chiqqan sharning ustiga tushmasin
+      let x;
+      for (let tries = 0; tries < 8; tries++) {
+        x = 12 + Math.random() * 76;
+        if (!game.drops.some((o) => Math.abs(o.x - x) < 20 && o.p < 0.35)) break;
+      }
+      d.x = x;
+      el.style.left = x + "%";
+    } else {
+      el.className = "ls-drop ls-car";
+      el.style.setProperty("--cc", CAR_COLORS[idx % CAR_COLORS.length]);
+      el.innerHTML = '<span class="car-word"></span>' + CAR_SVG;
+      // Bo'sh yo'lakni tanlaymiz: shu yo'lakdagi oxirgi mashina yetarlicha uzoqlashgan bo'lishi kerak
+      const free = LANES.map((_, i) => i).filter((i) => !game.drops.some((o) => o.lane === i && o.p < 0.4));
+      const choices = free.length ? free : [0, 1, 2];
+      d.lane = choices[Math.floor(Math.random() * choices.length)];
+      el.style.top = LANES[d.lane] * 100 + "%";
     }
-    d.x = x;
-    el.style.left = x + "%";
+    d.wordEl = el.querySelector(game.theme === "balloon" ? ".bl-word" : ".car-word");
     renderDrop(d);
     els.game.appendChild(el);
+    placeDrop(d);
     game.drops.push(d);
+  }
+
+  function burst(d) {
+    // Shar yorilganda rangli parchalar sochiladi
+    const box = d.el.getBoundingClientRect();
+    const host = els.game.getBoundingClientRect();
+    const cx = box.left - host.left + box.width / 2;
+    const cy = box.top - host.top + box.height * 0.35;
+    const color = getComputedStyle(d.el).getPropertyValue("--bc");
+    for (let i = 0; i < 10; i++) {
+      const s = document.createElement("i");
+      s.className = "ls-shard";
+      const a = (i / 10) * Math.PI * 2;
+      s.style.cssText = `left:${cx}px;top:${cy}px;--dx:${Math.cos(a) * 60}px;--dy:${Math.sin(a) * 60}px;background:${color}`;
+      els.game.appendChild(s);
+      setTimeout(() => s.remove(), 600);
+    }
   }
 
   function removeDrop(d, how) {
     game.drops = game.drops.filter((o) => o !== d);
     if (game.lock === d) game.lock = null;
+    if (how === "pop" && game.theme === "balloon") burst(d);
     d.el.classList.add(how);
-    setTimeout(() => d.el.remove(), 380);
+    setTimeout(() => d.el.remove(), 700);
   }
+
+  // Eng xavfli (qochib ketishiga eng yaqin) so'z
+  const mostUrgent = (list) => list.reduce((a, b) => (b.p > a.p ? b : a));
 
   function nextGameKey() {
     let ch;
     if (game.lock) ch = game.lock.word[game.lock.typed];
-    else if (game.drops.length) {
-      const low = game.drops.reduce((a, b) => (b.y > a.y ? b : a));
-      ch = low.word[0];
-    }
+    else if (game.drops.length) ch = mostUrgent(game.drops).word[0];
     if (ch !== game.hinted) {
       game.hinted = ch;
       highlightNext(ch);
@@ -928,7 +999,7 @@
     if (!target) {
       // Shu harf bilan boshlanadigan eng pastdagi so'zni nishonga olamiz
       const candidates = game.drops.filter((d) => matches(ch, d.word[0]));
-      if (candidates.length) target = candidates.reduce((a, b) => (b.y > a.y ? b : a));
+      if (candidates.length) target = mostUrgent(candidates);
     }
     if (!target || !matches(ch, target.word[target.typed])) {
       if (wrongScript(ch)) {
