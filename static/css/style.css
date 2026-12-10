@@ -1263,18 +1263,37 @@ kbd {
 .ls-key.press { transform: translateY(2px); border-bottom-width: 1px; }
 .ls-key.wrong { background: var(--bad); border-color: var(--bad); color: #fff; animation: none; }
 
-.ls-hands-row { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 10px; flex-wrap: wrap; }
-.ls-hands { width: 100%; max-width: 420px; height: auto; }
-.ls-hands .palm { fill: var(--input-bg); stroke: var(--border-strong); stroke-width: 1.5; }
-.ls-hands .f {
-  --fc: #9aa3c7;
-  fill: color-mix(in srgb, var(--fc) 18%, transparent);
-  stroke: color-mix(in srgb, var(--fc) 55%, transparent);
-  stroke-width: 1.5;
-  transition: fill 0.15s, filter 0.15s;
+.ls-kb-wrap {
+  --hand-fill: rgba(58, 64, 104, 0.62);
+  --hand-line: rgba(196, 204, 255, 0.55);
+  position: relative;
+  padding-bottom: 110px;
+  overflow: hidden;
+  border-radius: 0 0 18px 18px;
 }
-.ls-hands .f.on { fill: var(--fc); stroke: var(--fc); filter: drop-shadow(0 0 10px var(--fc)); }
-.ls-finger { min-width: 170px; font-weight: 700; font-size: 0.9rem; text-align: center; }
+:root[data-theme="light"] .ls-kb-wrap { --hand-fill: rgba(255, 255, 255, 0.66); --hand-line: rgba(70, 78, 120, 0.55); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .ls-kb-wrap { --hand-fill: rgba(255, 255, 255, 0.66); --hand-line: rgba(70, 78, 120, 0.55); }
+}
+.ls-hands { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ls-hands .palm { fill: var(--hand-fill); stroke: none; }
+.ls-hands .edge { fill: none; stroke: var(--hand-line); stroke-width: 2; stroke-linecap: round; }
+.ls-hands .fg {
+  --fc: #9aa3c7;
+  fill: var(--hand-fill);
+  stroke: var(--hand-line);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: d 0.16s var(--ease), stroke 0.15s, fill 0.15s;
+}
+.ls-hands .fg.on {
+  fill: color-mix(in srgb, var(--fc) 16%, transparent);
+  stroke: var(--fc);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px var(--fc));
+}
+.ls-finger { min-height: 1.4em; margin-top: 6px; font-weight: 700; font-size: 0.9rem; text-align: center; }
 .ls-finger span { color: var(--fc); }
 
 .ls-tip { margin-top: 18px; padding: 16px 20px; }

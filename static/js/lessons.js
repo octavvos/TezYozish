@@ -118,57 +118,141 @@
     if (layoutOf(lang) === "ru") charMap[","] = { code: "Slash", shift: true };
   }
 
-  function buildHands() {
-    // Ikki qo'l: kaft + 5 barmoq. O'ng qo'l chap qo'lning ko'zgudagi aksi.
-    const fingers = [
-      ["P", 40, 58],
-      ["R", 74, 76],
-      ["M", 108, 86],
-      ["I", 142, 76],
-    ];
+  /* Klaviatura ustida yotgan ikki qo'l. Barmoq uchlari asosiy qatorda (A S D F / J K L ;),
+     bosh barmoqlar probelda. Faol barmoq rangga kiradi va kerakli tugmaga cho'ziladi. */
+  const HOME = { LP: "KeyA", LR: "KeyS", LM: "KeyD", LI: "KeyF", RI: "KeyJ", RM: "KeyK", RR: "KeyL", RP: "Semicolon" };
+  const HANDS = {
+    L: { fingers: ["LP", "LR", "LM", "LI"], out: -1 },
+    R: { fingers: ["RP", "RR", "RM", "RI"], out: 1 },
+  };
+  // Barmoq kengligi (tugma kengligiga nisbatan) va bo'g'imning balandligi (tugma balandligiga nisbatan)
+  const SHAPE = { P: [0.7, 2.2], R: [0.78, 2.5], M: [0.8, 2.6], I: [0.8, 2.5] };
+  let geo = null;
+  let reach = {}; // barmoq -> cho'zilishi kerak bo'lgan tugma kodi
+
+  function keyCenter(code, box) {
+    const el = keyEls[code];
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, w: r.width, h: r.height };
+  }
+
+  function layoutHands() {
+    const wrap = els.kb.parentElement;
+    if (!wrap.offsetWidth || !keyEls.KeyF) return;
+    const box = wrap.getBoundingClientRect();
+    const f = keyCenter("KeyF", box);
+    geo = { box, kw: f.w, kh: f.h, W: wrap.clientWidth, H: wrap.clientHeight, space: keyCenter("Space", box), home: {} };
+    Object.keys(HOME).forEach((fg) => (geo.home[fg] = keyCenter(HOME[fg], box)));
+    els.hands.setAttribute("viewBox", `0 0 ${geo.W} ${geo.H}`);
+    drawHands();
+  }
+
+  const pt = (p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+
+  // Uchi yumaloq, asosi ochiq "naycha": to'ldirilganda yopiladi, chiziq esa asosda chizilmaydi
+  function capsule(tip, base, wt, wb) {
+    const len = Math.hypot(base.x - tip.x, base.y - tip.y) || 1;
+    const nx = -(base.y - tip.y) / len;
+    const ny = (base.x - tip.x) / len;
+    const r = wt / 2;
+    const a = { x: tip.x + nx * r, y: tip.y + ny * r };
+    const b = { x: tip.x - nx * r, y: tip.y - ny * r };
+    const bl = { x: base.x + (nx * wb) / 2, y: base.y + (ny * wb) / 2 };
+    const br = { x: base.x - (nx * wb) / 2, y: base.y - (ny * wb) / 2 };
+    return `M${pt(bl)} L${pt(a)} A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${pt(b)} L${pt(br)}`;
+  }
+
+  function drawHands() {
+    if (!geo) return;
+    const { kw, kh, H, space } = geo;
+    const box = els.kb.parentElement.getBoundingClientRect();
     let svg = "";
-    ["L", "R"].forEach((side) => {
-      const mx = (x) => (side === "L" ? x : 520 - x);
-      const palmX = side === "L" ? 34 : 520 - 34 - 140;
-      svg += `<rect class="palm" x="${palmX}" y="88" width="140" height="58" rx="26"/>`;
-      fingers.forEach(([f, x, h]) => {
-        const cx = mx(x + 13);
-        svg += `<rect class="f" data-f="${side}${f}" x="${cx - 13}" y="${96 - h}" width="26" height="${h}" rx="13"/>`;
+    Object.keys(HANDS).forEach((side) => {
+      const hand = HANDS[side];
+      const s = hand.out;
+      const homes = hand.fingers.map((fg) => geo.home[fg]);
+      const cx = homes.reduce((sum, p) => sum + p.x, 0) / homes.length;
+      const baseY = homes[0].y + kh * 2.7;
+      const parts = hand.fingers.map((fg) => {
+        const [wf, lf] = SHAPE[fg[1]];
+        const home = geo.home[fg];
+        const base = { x: cx + (home.x - cx) * 0.9, y: home.y + kh * lf };
+        const target = reach[fg] && keyCenter(reach[fg], box);
+        const tip = target ? { x: target.x, y: target.y + kh * 0.05 } : { x: home.x, y: home.y - kh * 0.05 };
+        return { fg, tip, base, wt: kw * wf, wb: kw * wf * 1.12 };
       });
-      // Bosh barmoq kaftning ichki pastki burchagidan yuqoriga va ichkariga (probel tomonga) qaraydi
-      const px = mx(160);
-      const rot = side === "L" ? 38 : -38;
-      svg += `<rect class="f" data-f="T" x="${px - 13}" y="70" width="26" height="62" rx="13" transform="rotate(${rot} ${px} 126)"/>`;
+      const pinky = parts[0];
+      const index = parts[3];
+      const pinkyOuter = { x: pinky.base.x + (s * pinky.wb) / 2, y: pinky.base.y };
+      const indexInner = { x: index.base.x - (s * index.wb) / 2, y: index.base.y };
+      const thumbBase = { x: index.base.x - s * kw * 0.55, y: baseY + kh * 0.7 };
+      const thumbTip = { x: space.x + s * space.w * 0.2, y: space.y + kh * 0.1 };
+      const wristOuter = { x: pinkyOuter.x - s * kw * 0.1, y: H + 4 };
+      const wristInner = { x: thumbBase.x + s * kw * 0.2, y: H + 4 };
+
+      const thumbFg = reach.T === side;
+      svg += `<path class="fg${thumbFg ? " on" : ""}" style="--fc:${FINGER_COLORS.T}" d="${capsule(
+        thumbTip,
+        thumbBase,
+        kw * 0.82,
+        kw * 1.05
+      )}"/>`;
+      // Kaft: to'ldirilgan shakl va faqat tashqi chiziqlar
+      const topEdge = parts.map((p) => pt(p.base)).join(" L");
+      svg += `<path class="palm" d="M${pt(pinkyOuter)} Q${pt({ x: pinkyOuter.x + s * kw * 0.25, y: (pinkyOuter.y + H) / 2 })} ${pt(
+        wristOuter
+      )} L${pt(wristInner)} Q${pt({ x: wristInner.x, y: thumbBase.y + kh * 0.4 })} ${pt(thumbBase)} L${pt(indexInner)} L${topEdge} Z"/>`;
+      svg += `<path class="edge" d="M${pt(pinkyOuter)} Q${pt({ x: pinkyOuter.x + s * kw * 0.25, y: (pinkyOuter.y + H) / 2 })} ${pt(
+        wristOuter
+      )} M${pt(wristInner)} Q${pt({ x: wristInner.x, y: thumbBase.y + kh * 0.4 })} ${pt({
+        x: thumbBase.x - s * kw * 0.1,
+        y: thumbBase.y + kh * 0.3,
+      })}"/>`;
+      parts.forEach((p) => {
+        svg += `<path class="fg${reach[p.fg] !== undefined ? " on" : ""}" style="--fc:${FINGER_COLORS[p.fg]}" d="${capsule(
+          p.tip,
+          p.base,
+          p.wt,
+          p.wb
+        )}"/>`;
+      });
     });
     els.hands.innerHTML = svg;
-    els.hands.querySelectorAll(".f").forEach((el) => {
-      el.style.setProperty("--fc", FINGER_COLORS[el.dataset.f]);
-    });
   }
 
   let litKeys = [];
   function highlightNext(ch) {
     litKeys.forEach((el) => el.classList.remove("next"));
     litKeys = [];
-    els.hands.querySelectorAll(".f.on").forEach((el) => el.classList.remove("on"));
+    reach = {};
     els.finger.textContent = "";
-    if (ch === undefined) return;
+    if (ch === undefined) {
+      drawHands();
+      return;
+    }
 
     const info = charMap[ch] || charMap[ch.toLowerCase()];
-    if (!info) return;
-    const fingers = [keyFinger[info.code]];
-    const keys = [keyEls[info.code]];
+    if (!info) {
+      drawHands();
+      return;
+    }
+    const press = [info.code];
     if (info.shift) {
       // Shift — tugmani bosayotgan qo'lga qarama-qarshi qo'l bilan bosiladi
-      const shiftCode = fingers[0][0] === "L" ? "ShiftRight" : "ShiftLeft";
-      keys.push(keyEls[shiftCode]);
-      fingers.push(keyFinger[shiftCode]);
+      press.push(keyFinger[info.code][0] === "L" ? "ShiftRight" : "ShiftLeft");
     }
-    keys.forEach((el) => el && el.classList.add("next"));
-    litKeys = keys.filter(Boolean);
-    fingers.forEach((f) => {
-      els.hands.querySelectorAll(`.f[data-f="${f}"]`).forEach((el) => el.classList.add("on"));
+    const fingers = press.map((code) => keyFinger[code]);
+    press.forEach((code, i) => {
+      const fg = fingers[i];
+      if (fg === "T") reach.T = "R";
+      else reach[fg] = HOME[fg] === code ? null : code;
+      if (keyEls[code]) {
+        keyEls[code].classList.add("next");
+        litKeys.push(keyEls[code]);
+      }
     });
+    drawHands();
     els.finger.innerHTML = fingers
       .map((f) => `<span style="--fc:${FINGER_COLORS[f]}">${TZ.escapeHtml(t("ls_f_" + f))}</span>`)
       .join(" + ");
@@ -596,6 +680,7 @@
     }
     els.switchBtns.forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
     buildKeyboard(lang);
+    layoutHands();
     current = null;
     run = null;
     hideResult();
@@ -623,7 +708,8 @@
   });
 
   async function init() {
-    buildHands();
+    if (window.ResizeObserver) new ResizeObserver(layoutHands).observe(els.kb.parentElement);
+    window.addEventListener("resize", layoutHands);
     const user = await TZ.ready();
     authed = Boolean(user && user.authenticated);
     let saved = null;
