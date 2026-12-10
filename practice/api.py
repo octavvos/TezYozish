@@ -225,7 +225,7 @@ def lesson_progress_api(request):
             if wpm > MAX_WPM:
                 return json_error("too_fast")
             accuracy = round(chars * 100 / (chars + errors), 1)
-            stars = lessons.stars_for(target, wpm, accuracy)
+            stars = lessons.lesson_stars(lang, n, wpm, accuracy)
             passed = stars > 0
     except (TypeError, ValueError):
         return json_error("bad_request")

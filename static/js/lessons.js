@@ -29,6 +29,7 @@
     stars: $("lsStars"),
     resTitle: $("lsResTitle"),
     resText: $("lsResText"),
+    unitDone: $("lsUnitDone"),
     resWpm: $("lsResWpm"),
     resAcc: $("lsResAcc"),
     resTime: $("lsResTime"),
@@ -85,6 +86,7 @@
   const layoutOf = (lang) => (lang === "ru" ? "ru" : "latin");
   const keyEls = {}; // code -> element
   const keyFinger = {}; // code -> finger
+  const keyRow = {}; // code -> qator (0 — raqamlar, 1 — yuqori, 2 — asosiy, 3 — pastki)
   let charMap = {}; // belgi -> { code, shift }
 
   function makeKey(code, label, finger, extra) {
@@ -112,6 +114,7 @@
         const finger = FINGERS[r][i];
         const isLetter = ch.toUpperCase() !== ch.toLowerCase();
         const el = makeKey(code, isLetter ? ch.toUpperCase() : ch, finger, r === 0 ? "num" : "");
+        keyRow[code] = r;
         if (code === "KeyF" || code === "KeyJ") el.classList.add("bump");
         rowEl.appendChild(el);
         charMap[ch] = { code, shift: false };
@@ -320,11 +323,49 @@
     return lessonCount() - 1;
   }
 
-  function starsFor(target, wpm, acc) {
-    if (acc < course.min_accuracy || wpm < target) return 0;
-    if (wpm >= target + 10 && acc >= 98) return 3;
-    if (wpm >= target + 5 && acc >= 95) return 2;
+  // Serverdagi lessons.stars_for bilan bir xil qoida
+  function starsFor(lesson, wpm, acc) {
+    const target = lesson.target;
+    if (acc < lesson.min_accuracy) return 0;
+    if (lesson.require_speed) {
+      if (wpm < target) return 0;
+      if (wpm >= target + 10 && acc >= 98) return 3;
+      if (wpm >= target + 5 && acc >= 95) return 2;
+      return 1;
+    }
+    if (wpm >= target + 5 && acc >= 97) return 3;
+    if (wpm >= target && acc >= 92) return 2;
     return 1;
+  }
+
+  /* Bosqich nomi tugmalarning qatori va barmoqlaridan tuziladi:
+     "Asosiy qator: ko'rsatkich barmoqlar" */
+  const FINGER_ORDER = ["I", "M", "R", "P"];
+  function unitName(u) {
+    const keys = course.units[u];
+    if (keys === "*") return t("ls_final");
+    const rows = new Set();
+    const kinds = new Set();
+    keys.split("").forEach((k) => {
+      const info = charMap[k];
+      if (!info) return;
+      rows.add(keyRow[info.code]);
+      kinds.add(keyFinger[info.code][1]);
+    });
+    const rowText = [...rows].sort().map((r) => t("ls_row_" + r)).join(" + ");
+    const fingers = FINGER_ORDER.filter((f) => kinds.has(f)).map((f) => t("ls_fk_" + f));
+    const fingerText = fingers.length > 1 ? fingers.slice(0, -1).join(", ") + " " + t("ls_and") + " " + fingers.slice(-1) : fingers[0];
+    return t("ls_unit_name", { rows: rowText, fingers: fingerText });
+  }
+
+  // Bosqichdagi yozish darslari bo'yicha o'rtacha eng yaxshi tezlik va aniqlik
+  function unitStats(u) {
+    const done = course.lessons.filter(
+      (l) => l.unit === u && l.kind !== "intro" && l.kind !== "game" && progress[l.n] && progress[l.n].completed
+    );
+    if (!done.length) return null;
+    const avg = (key) => done.reduce((sum, l) => sum + (progress[l.n][key] || 0), 0) / done.length;
+    return { wpm: Math.round(avg("best_wpm")), acc: Math.round(avg("best_accuracy")) };
   }
 
   function starsHtml(n, total) {
@@ -332,9 +373,6 @@
     for (let i = 0; i < (total || 3); i++) out += `<i class="${i < n ? "on" : ""}">★</i>`;
     return out;
   }
-
-  const keysLabel = (keys) =>
-    keys === "*" ? t("ls_final") : keys.split("").map((k) => k.toUpperCase()).join(" ");
 
   /* ---------- Yo'l xaritasi ---------- */
   const kbdHtml = (keys) =>
@@ -362,8 +400,14 @@
       const unitOpen = isUnlocked(lessons[0].n);
       const active = current && current.unit === u;
       html += `<li class="ls-unit${unitDone ? " done" : ""}${unitOpen ? "" : " locked"}${active ? " active" : ""}">`;
-      html += `<div class="ls-unit-head"><span class="ls-unit-num">${u + 1}</span>`;
-      html += `<span class="ls-unit-keys">${keys === "*" ? TZ.escapeHtml(t("ls_final")) : kbdHtml(keys)}</span></div>`;
+      const stats = unitStats(u);
+      html += `<div class="ls-unit-head"><span class="ls-unit-num">${u + 1}</span><div class="ls-unit-info">`;
+      html += `<span class="ls-unit-label">${TZ.escapeHtml(t("ls_unit", { n: u + 1 }))}${
+        keys === "*" ? "" : " " + kbdHtml(keys)
+      }</span><span class="ls-unit-name">${TZ.escapeHtml(unitName(u))}</span></div></div>`;
+      if (stats) {
+        html += `<div class="ls-unit-stats">⚡ <b>${stats.wpm}</b> ${TZ.escapeHtml(t("wpm_unit"))} · 🎯 <b>${stats.acc}%</b></div>`;
+      }
       html += '<div class="ls-steps">';
       lessons.forEach((l) => {
         const p = progress[l.n] || {};
@@ -373,7 +417,7 @@
         const cls = ["ls-step", "k-" + l.kind, p.completed ? "done" : "", current && current.n === l.n ? "active" : ""].join(" ");
         html += `<button type="button" class="${cls}" data-n="${l.n}" ${open ? "" : "disabled"} title="${TZ.escapeHtml(
           open ? lessonTitleText(l) : t("ls_locked")
-        )}"><span class="ls-step-name">${open ? "" : "🔒"}${stepLabel(l)}</span><span class="ls-step-stars">${starsPart}</span></button>`;
+        )}"><span class="ls-step-num">${open ? l.n + 1 : "🔒"}</span><span class="ls-step-name">${stepLabel(l)}</span><span class="ls-step-stars">${starsPart}</span></button>`;
       });
       html += "</div></li>";
     });
@@ -384,7 +428,7 @@
     els.guest.classList.toggle("hidden", authed);
     els.guest.textContent = t("ls_guest");
     const doneCount = course.lessons.filter((l) => progress[l.n] && progress[l.n].completed).length;
-    els.done.textContent = t("ls_done_count", { done: doneCount, total: lessonCount() });
+    els.done.textContent = t("ls_done_count", { done: doneCount, total: lessonCount(), units: course.units.length });
     const next = firstOpenLesson();
     const allDone = doneCount >= lessonCount();
     els.cont.textContent = allDone ? t("ls_all_done") : t(doneCount ? "ls_continue" : "ls_start", { n: next + 1 });
@@ -407,7 +451,11 @@
   function renderHeader() {
     if (!current) return;
     els.crumb.textContent =
-      t("ls_unit", { n: current.unit + 1 }) + " · " + t("ls_lesson_n", { n: current.n + 1, total: lessonCount() });
+      t("ls_unit", { n: current.unit + 1 }) +
+      " · " +
+      unitName(current.unit) +
+      " · " +
+      t("ls_lesson_n", { n: current.n + 1, total: lessonCount() });
     let title = `<span>${TZ.escapeHtml(t("ls_kind_" + current.kind))}</span>`;
     if (current.keys) title += " " + kbdHtml(current.keys);
     if (current.kind === "mix") title += ` <span class="muted">${TZ.escapeHtml(t("ls_with_previous"))}</span>`;
@@ -421,7 +469,9 @@
     } else {
       els.goal.innerHTML =
         `<span>${TZ.escapeHtml(t("ls_goal"))}</span>` +
-        `<b>${current.target}</b> ${TZ.escapeHtml(t("wpm_unit"))} · <b>${course.min_accuracy}%</b>`;
+        (current.require_speed
+          ? `<b>${current.target}</b> ${TZ.escapeHtml(t("wpm_unit"))} · <b>${current.min_accuracy}%</b>`
+          : TZ.escapeHtml(t("ls_goal_learn", { acc: current.min_accuracy, target: current.target })));
     }
   }
 
@@ -468,7 +518,7 @@
     els.wpm.textContent = Math.round(m.wpm);
     els.wpm.classList.toggle("good", run.started && m.wpm >= current.target);
     els.acc.textContent = Math.round(m.acc) + "%";
-    els.acc.classList.toggle("bad", m.acc < course.min_accuracy);
+    els.acc.classList.toggle("bad", m.acc < current.min_accuracy);
     els.err.textContent = run.errors;
     els.bar.style.width = (run.idx / run.text.length) * 100 + "%";
   }
@@ -702,7 +752,7 @@
     els.input.blur();
 
     const lesson = current;
-    const stars = starsFor(lesson.target, m.wpm, m.acc);
+    const stars = starsFor(lesson, m.wpm, m.acc);
     const r = await saveResult(
       lesson,
       { chars: run.text.length, errors: run.errors, seconds: Math.round(m.seconds * 100) / 100 },
@@ -1112,14 +1162,20 @@
       else if (r.stars < 3) reasons.push(t("ls_game_star_hint", { total: r.total }));
       else reasons.push(t("ls_perfect"));
     } else if (!passed) {
-      if (r.acc < course.min_accuracy) reasons.push(t("ls_fail_acc", { acc: Math.round(r.acc), min: course.min_accuracy }));
-      if (r.wpm < r.target) reasons.push(t("ls_fail_speed", { wpm: Math.round(r.wpm), target: r.target }));
+      const l = course.lessons[r.n];
+      if (r.acc < l.min_accuracy) reasons.push(t("ls_fail_acc", { acc: Math.round(r.acc), min: l.min_accuracy }));
+      if (l.require_speed && r.wpm < r.target) reasons.push(t("ls_fail_speed", { wpm: Math.round(r.wpm), target: r.target }));
     } else if (r.stars < 3) {
-      reasons.push(t("ls_star_hint", { two: r.target + 5, three: r.target + 10 }));
+      reasons.push(
+        course.lessons[r.n].require_speed
+          ? t("ls_star_hint", { two: r.target + 5, three: r.target + 10 })
+          : t("ls_star_hint_learn", { two: r.target, three: r.target + 5 })
+      );
     } else {
       reasons.push(t("ls_perfect"));
     }
     els.resText.textContent = reasons.join(" ");
+    renderUnitDone(r);
     els.result.querySelector(".ls-res-stats").classList.toggle("hidden", r.kind === "intro");
     if (r.kind === "game") {
       setLabel(els.resL1, "ls_game_caught");
@@ -1140,6 +1196,26 @@
     els.stage.classList.add("show-result");
     els.focus.classList.add("hidden");
     (passed && !isLast ? els.next : els.retry).focus({ preventScroll: true });
+  }
+
+  // Bosqichning oxirgi darsi o'tilganda — shu bosqichdagi natija va keyingi bosqich
+  function renderUnitDone(r) {
+    const lesson = course.lessons[r.n];
+    const unitLessons = course.lessons.filter((l) => l.unit === lesson.unit);
+    const isUnitEnd = unitLessons[unitLessons.length - 1].n === lesson.n;
+    const allDone = unitLessons.every((l) => progress[l.n] && progress[l.n].completed);
+    const box = els.unitDone;
+    if (!r.passed || !isUnitEnd || !allDone) {
+      box.classList.add("hidden");
+      return;
+    }
+    const stats = unitStats(lesson.unit);
+    const nextUnit = lesson.unit + 1 < course.units.length ? lesson.unit + 1 : null;
+    box.innerHTML =
+      `<strong>🎉 ${TZ.escapeHtml(t("ls_unit_done", { n: lesson.unit + 1 }))}</strong>` +
+      (stats ? `<span>${TZ.escapeHtml(t("ls_unit_speed", { wpm: stats.wpm, acc: stats.acc }))}</span>` : "") +
+      (nextUnit !== null ? `<span class="muted">${TZ.escapeHtml(t("ls_next_unit", { n: nextUnit + 1, name: unitName(nextUnit) }))}</span>` : "");
+    box.classList.remove("hidden");
   }
 
   function hideResult() {

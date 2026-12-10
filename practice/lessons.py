@@ -12,8 +12,10 @@ Darslar juda sekin, kichik qadamlar bilan boradi. Har bir bo'lim 1-2 ta yangi tu
   game      — har ikkinchi bo'lim oxirida o'yin: tushayotgan harf/so'zlarni yozib ushlash.
 Oxirgi bo'lim: bosh harflar (Shift), tinish belgilari va to'liq gaplar.
 
-Mashqlar qisqa (15-40 soniya). Dars o'tilishi uchun aniqlik >= MIN_ACCURACY
-va tezlik >= darsning maqsadi bo'lishi kerak; maqsad 5 so'z/daqiqadan sekin o'sadi.
+Mashqlar qisqa (15-40 soniya). Noldan o'rganayotgan odam to'xtab qolmasligi uchun harflarni
+o'rganish bosqichlarida darsdan o'tishga faqat aniqlik (LEARN_ACCURACY) kerak; tezlik maqsadi
+faqat qo'shimcha yulduzlar beradi. Hamma harflar o'rganilgach, yakuniy bosqichda tezlik ham
+talab qilinadi (FINAL_SPEED, FINAL_ACCURACY).
 """
 import json
 import random
@@ -21,9 +23,13 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-MIN_ACCURACY = 90
+LEARN_ACCURACY = 80
+FINAL_ACCURACY = 90
+FINAL_SPEED = 15
+# Yulduz uchun tezlik maqsadi (harflarni o'rganish bosqichlarida) 5 dan 20 gacha o'sadi
 FIRST_TARGET = 5
-LAST_TARGET = 25
+LAST_TARGET = 20
+MIN_ACCURACY = FINAL_ACCURACY
 
 # Bo'limlar: yangi tugmalar. "*" — yakuniy bo'lim (bosh harflar va tinish belgilari).
 UNITS = {
@@ -46,7 +52,7 @@ LENGTHS = {
 }
 # O'yin: shuncha harf yoki so'z tushadi, o'tish uchun GAME_PASS tasini ushlash kerak
 GAME_ITEMS = 20
-GAME_PASS = 16
+GAME_PASS = 14
 # Matnsiz mashqlar (tezlik va aniqlik o'lchanmaydi)
 SPECIAL_KINDS = {"intro", "game"}
 # Shu turdagi mashqlar ekranda katta kataklarda ko'rsatiladi
@@ -100,7 +106,14 @@ def _lessons(lang):
         target = FIRST_TARGET + round((LAST_TARGET - FIRST_TARGET) * n / last)
         if lesson["kind"] == "key":
             target = max(FIRST_TARGET, target - 1)
-        lesson.update(n=n, target=target, tiles=lesson["kind"] in TILE_KINDS)
+        final = units[lesson["unit"]] == "*"
+        lesson.update(
+            n=n,
+            target=FINAL_SPEED if final else target,
+            tiles=lesson["kind"] in TILE_KINDS,
+            require_speed=final,
+            min_accuracy=FINAL_ACCURACY if final else LEARN_ACCURACY,
+        )
         if lesson["kind"] in SPECIAL_KINDS:
             lesson["target"] = 0
         if lesson["kind"] == "game":
@@ -125,19 +138,33 @@ def game_stars(caught, total, errors):
         return 0
     if caught == total and errors <= 2:
         return 3
-    if caught >= 18:
+    if caught >= 17:
         return 2
     return 1
 
 
-def stars_for(target, wpm, accuracy):
-    if accuracy < MIN_ACCURACY or wpm < target:
+def stars_for(target, wpm, accuracy, require_speed=True, min_accuracy=MIN_ACCURACY):
+    """0 — o'tilmadi. Tezlik talab qilinmasa, maqsad faqat 2-3 yulduz uchun kerak."""
+    if accuracy < min_accuracy:
         return 0
-    if wpm >= target + 10 and accuracy >= 98:
+    if require_speed:
+        if wpm < target:
+            return 0
+        if wpm >= target + 10 and accuracy >= 98:
+            return 3
+        if wpm >= target + 5 and accuracy >= 95:
+            return 2
+        return 1
+    if wpm >= target + 5 and accuracy >= 97:
         return 3
-    if wpm >= target + 5 and accuracy >= 95:
+    if wpm >= target and accuracy >= 92:
         return 2
     return 1
+
+
+def lesson_stars(lang, n, wpm, accuracy):
+    lesson = _lessons(lang)[n]
+    return stars_for(lesson["target"], wpm, accuracy, lesson["require_speed"], lesson["min_accuracy"])
 
 
 def curriculum(lang):
