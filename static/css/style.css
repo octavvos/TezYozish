@@ -1047,7 +1047,7 @@ kbd {
   color: var(--text);
 }
 
-.ls-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ls-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; }
 .ls-step {
   display: flex;
   flex-direction: column;
@@ -1068,7 +1068,8 @@ kbd {
 .ls-step:disabled { cursor: not-allowed; color: var(--muted); }
 .ls-step.active { border-color: var(--primary); background: rgba(124, 92, 255, 0.16); }
 .ls-step-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.ls-step-stars { letter-spacing: 1px; font-size: 0.7rem; }
+.ls-step-stars { letter-spacing: 0; font-size: 0.62rem; }
+.ls-step.k-key .ls-step-name, .ls-step.k-pair .ls-step-name { font-family: var(--font-mono); font-weight: 800; font-size: 0.82rem; }
 .ls-step-stars i, .ls-stars i { font-style: normal; color: var(--faint); }
 .ls-step-stars i.on { color: var(--warn); text-shadow: 0 0 8px rgba(255, 197, 61, 0.6); }
 
@@ -1139,6 +1140,28 @@ kbd {
 @keyframes ls-shake { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
 .ls-text .w { display: inline-block; white-space: pre; }
 .ls-text .w > span { display: inline-block; }
+
+/* Dastlabki mashqlar: har bir belgi katta katakda */
+.ls-text.tiles { line-height: 1; display: flex; flex-wrap: wrap; gap: 10px 0; }
+.ls-text.tiles .w { display: inline-flex; gap: 6px; margin-right: 6px; }
+.ls-text.tiles .w > span {
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.3em;
+  font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-strong);
+  color: var(--muted);
+  box-shadow: none;
+  position: relative;
+}
+.ls-text.tiles .w > span.sp { width: 1.2em; background: transparent; border-style: dashed; }
+.ls-text.tiles .w > span.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 60%, transparent); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.ls-text.tiles .w > span.ok.miss { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 60%, transparent); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.ls-text.tiles .w > span.cur { color: var(--text); background: var(--surface-strong); border-color: var(--primary); box-shadow: 0 4px 0 -1px var(--primary); }
+.ls-text.tiles .w > span.cur.miss { border-color: var(--bad); box-shadow: 0 4px 0 -1px var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--surface-strong)); }
 
 .ls-input {
   position: absolute;

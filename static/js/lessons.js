@@ -327,36 +327,42 @@
     keys === "*" ? t("ls_final") : keys.split("").map((k) => k.toUpperCase()).join(" ");
 
   /* ---------- Yo'l xaritasi ---------- */
+  const kbdHtml = (keys) =>
+    keys
+      .split("")
+      .map((k) => `<kbd>${TZ.escapeHtml(k.toUpperCase())}</kbd>`)
+      .join("");
+
+  // Yo'l xaritasidagi qisqa nom (tugmaning o'zi yoki mashq turi)
+  function stepLabel(lesson) {
+    if (lesson.kind === "key") return TZ.escapeHtml(lesson.keys.toUpperCase());
+    if (lesson.kind === "pair") return TZ.escapeHtml(lesson.keys.toUpperCase().split("").join("+"));
+    return TZ.escapeHtml(t("ls_kind_" + lesson.kind + "_short"));
+  }
+
   function renderMap() {
     if (!course) return;
-    const steps = ["letters", "words", "sentences"];
     let totalStars = 0;
     let html = "";
     course.units.forEach((keys, u) => {
-      const lessons = steps.map((_, s) => u * 3 + s);
-      const unitDone = lessons.every((n) => progress[n] && progress[n].completed);
-      const unitOpen = isUnlocked(lessons[0]);
-      const active = current && lessons.includes(current.n);
+      const lessons = course.lessons.filter((l) => l.unit === u);
+      const unitDone = lessons.every((l) => progress[l.n] && progress[l.n].completed);
+      const unitOpen = isUnlocked(lessons[0].n);
+      const active = current && current.unit === u;
       html += `<li class="ls-unit${unitDone ? " done" : ""}${unitOpen ? "" : " locked"}${active ? " active" : ""}">`;
       html += `<div class="ls-unit-head"><span class="ls-unit-num">${u + 1}</span>`;
-      html += `<span class="ls-unit-keys">${
-        keys === "*"
-          ? TZ.escapeHtml(t("ls_final"))
-          : keys
-              .split("")
-              .map((k) => `<kbd>${TZ.escapeHtml(k.toUpperCase())}</kbd>`)
-              .join("")
-      }</span></div><div class="ls-steps">`;
-      lessons.forEach((n, s) => {
-        const p = progress[n] || {};
+      html += `<span class="ls-unit-keys">${keys === "*" ? TZ.escapeHtml(t("ls_final")) : kbdHtml(keys)}</span></div>`;
+      html += '<div class="ls-steps">';
+      lessons.forEach((l) => {
+        const p = progress[l.n] || {};
         totalStars += p.stars || 0;
-        const open = isUnlocked(n);
-        const cls = ["ls-step", p.completed ? "done" : "", current && current.n === n ? "active" : ""].join(" ");
-        html += `<button type="button" class="${cls}" data-n="${n}" ${open ? "" : "disabled"} title="${TZ.escapeHtml(
-          open ? t("ls_step_" + steps[s]) : t("ls_locked")
-        )}"><span class="ls-step-name">${open ? "" : "🔒 "}${TZ.escapeHtml(
-          t("ls_step_" + steps[s])
-        )}</span><span class="ls-step-stars">${starsHtml(p.stars || 0)}</span></button>`;
+        const open = isUnlocked(l.n);
+        const cls = ["ls-step", "k-" + l.kind, p.completed ? "done" : "", current && current.n === l.n ? "active" : ""].join(" ");
+        html += `<button type="button" class="${cls}" data-n="${l.n}" ${open ? "" : "disabled"} title="${TZ.escapeHtml(
+          open ? lessonTitleText(l) : t("ls_locked")
+        )}"><span class="ls-step-name">${open ? "" : "🔒"}${stepLabel(l)}</span><span class="ls-step-stars">${starsHtml(
+          p.stars || 0
+        )}</span></button>`;
       });
       html += "</div></li>";
     });
@@ -367,11 +373,16 @@
     els.guest.classList.toggle("hidden", authed);
     els.guest.textContent = t("ls_guest");
     const activeEl = els.units.querySelector(".ls-step.active");
-    if (activeEl && activeEl.scrollIntoView && els.units.scrollHeight > els.units.clientHeight) {
+    if (activeEl && els.units.scrollHeight > els.units.clientHeight) {
       const box = els.units.getBoundingClientRect();
       const r = activeEl.getBoundingClientRect();
       if (r.top < box.top || r.bottom > box.bottom) els.units.scrollTop += r.top - box.top - 60;
     }
+  }
+
+  function lessonTitleText(l) {
+    const keys = l.keys ? " " + l.keys.toUpperCase().split("").join(" ") : "";
+    return t("ls_kind_" + l.kind) + keys;
   }
 
   els.units.addEventListener("click", (e) => {
@@ -384,15 +395,11 @@
   function renderHeader() {
     if (!current) return;
     els.crumb.textContent =
-      t("ls_unit", { n: current.unit + 1 }) + " · " + t("ls_step_" + current.step) + " · " + t("ls_lesson_n", { n: current.n + 1, total: lessonCount() });
-    els.title.innerHTML =
-      current.keys === "*"
-        ? TZ.escapeHtml(t("ls_final"))
-        : `<span class="muted">${TZ.escapeHtml(t("ls_new_keys"))}</span> ` +
-          current.keys
-            .split("")
-            .map((k) => `<kbd>${TZ.escapeHtml(k.toUpperCase())}</kbd>`)
-            .join("");
+      t("ls_unit", { n: current.unit + 1 }) + " · " + t("ls_lesson_n", { n: current.n + 1, total: lessonCount() });
+    let title = `<span>${TZ.escapeHtml(t("ls_kind_" + current.kind))}</span>`;
+    if (current.keys) title += " " + kbdHtml(current.keys);
+    if (current.kind === "mix") title += ` <span class="muted">${TZ.escapeHtml(t("ls_with_previous"))}</span>`;
+    els.title.innerHTML = title;
     els.goal.innerHTML =
       `<span>${TZ.escapeHtml(t("ls_goal"))}</span>` +
       `<b>${current.target}</b> ${TZ.escapeHtml(t("wpm_unit"))} · <b>${course.min_accuracy}%</b>`;
@@ -410,6 +417,7 @@
       if (ch === " " && i < text.length - 1) html += '</span><span class="w">';
     }
     els.text.innerHTML = html + "</span>";
+    els.text.classList.toggle("tiles", Boolean(current && current.tiles));
     run.spans = Array.from(els.text.querySelectorAll(".w > span"));
   }
 

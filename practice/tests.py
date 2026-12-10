@@ -92,14 +92,23 @@ class SoloSessionTests(TestCase):
 class LessonCurriculumTests(TestCase):
     def test_every_lesson_has_text_typable_with_learned_keys(self):
         for lang, units in lessons.UNITS.items():
-            for n in range(lessons.lesson_count(lang)):
-                unit = n // 3
+            for lesson in lessons.curriculum(lang)["lessons"]:
+                n, unit = lesson["n"], lesson["unit"]
                 text = lessons.lesson_text(lang, n, seed=n)
-                self.assertGreaterEqual(len(text), 40, (lang, n))
+                self.assertGreaterEqual(len(text), 20, (lang, n))
                 if units[unit] == "*":
                     continue  # yakuniy bo'lim: bosh harflar va tinish belgilari
                 keys = lessons.learned_keys(lang, unit) | {" "}
                 self.assertTrue(set(text) <= keys, (lang, n, set(text) - keys))
+
+    def test_every_key_gets_its_own_lesson(self):
+        for lang, units in lessons.UNITS.items():
+            single = {l["keys"] for l in lessons.curriculum(lang)["lessons"] if l["kind"] == "key"}
+            for keys in units:
+                if keys != "*":
+                    self.assertTrue(set(keys) <= single, (lang, keys))
+        first = lessons.lesson_text("en", 0, seed=1)
+        self.assertEqual(set(first), {"f", " "})
 
     def test_targets_grow_and_stars(self):
         self.assertLess(lessons.target_wpm("en", 0), lessons.target_wpm("en", lessons.lesson_count("en") - 1))
@@ -134,7 +143,7 @@ class LessonProgressTests(TestCase):
         # 60 belgi / 30 s = 24 wpm, lekin aniqlik 60/75 = 80%
         body = self.send(0, errors=15).json()
         self.assertFalse(body["passed"])
-        # 60 belgi / 60 s = 12 wpm, aniqlik 100%: birinchi dars maqsadi 6 wpm
+        # 60 belgi / 60 s = 12 wpm, aniqlik 100%: birinchi dars maqsadi 5 wpm
         body = self.send(0, seconds=60).json()
         self.assertTrue(body["passed"])
         self.assertEqual(body["wpm"], 12.0)

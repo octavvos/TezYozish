@@ -1,13 +1,17 @@
 """
 Tez yozish darslari: kurrikulum va mashq matnlari.
 
-Har bir bo'lim (unit) bir nechta yangi tugmani o'rgatadi va 3 ta qisqa darsdan iborat:
-  0 — harflar (yangi tugmalarni takrorlash),
-  1 — so'zlar (faqat o'rganilgan harflardan),
-  2 — gaplar.
-Oxirgi bo'lim — bosh harflar (Shift) va tinish belgilari bilan haqiqiy gaplar.
+Darslar juda sekin, kichik qadamlar bilan boradi. Har bir bo'lim 1-2 ta yangi tugmani o'rgatadi:
+  key       — har bir yangi tugma alohida ("fff ff f"),
+  pair      — bo'limning yangi tugmalari birga,
+  mix       — yangi tugmalar oldin o'rganilganlar bilan aralash,
+  words     — faqat o'rganilgan harflardan so'zlar,
+  sentences — gaplar (haqiqiy so'zlar yetarli bo'lganda),
+  review    — har uchinchi bo'limdan keyin hamma o'rganilganlarni katta takrorlash.
+Oxirgi bo'lim: bosh harflar (Shift), tinish belgilari va to'liq gaplar.
 
-Dars o'tilishi uchun aniqlik >= MIN_ACCURACY va tezlik >= darsning maqsadi bo'lishi kerak.
+Mashqlar qisqa (15-40 soniya). Dars o'tilishi uchun aniqlik >= MIN_ACCURACY
+va tezlik >= darsning maqsadi bo'lishi kerak; maqsad 5 so'z/daqiqadan sekin o'sadi.
 """
 import json
 import random
@@ -16,17 +20,30 @@ from functools import lru_cache
 from pathlib import Path
 
 MIN_ACCURACY = 90
-STEPS = ("letters", "words", "sentences")
+FIRST_TARGET = 5
+LAST_TARGET = 25
 
 # Bo'limlar: yangi tugmalar. "*" — yakuniy bo'lim (bosh harflar va tinish belgilari).
 UNITS = {
     "en": ["fj", "dk", "sl", "a;", "gh", "ei", "ru", "ty", "on", "wm", "vb", "cx", "pq", "z.,", "*"],
-    "uz": ["fj", "dk", "sl", "agh", "ei", "ru", "ty", "on", "m'", "bv", "xq", "cp", "z.,", "*"],
-    "ru": ["ао", "вл", "ыд", "фж", "пр", "ке", "ми", "гш", "нт", "сь", "уц", "яч", "бю", "йзх", "щэъё.", "*"],
+    "uz": ["fj", "dk", "sl", "a", "gh", "ei", "ru", "ty", "on", "m'", "bv", "xq", "cp", "z.,", "*"],
+    "ru": ["ао", "вл", "ыд", "фж", "пр", "ке", "ми", "гш", "нт", "сь", "уц", "яч", "бю", "йз", "хъ", "щэ", "ё.", "*"],
 }
 
-# Darsdagi matn uzunligi (belgilar), bosqich bo'yicha
-LENGTHS = (60, 90, 120)
+# Mashq turi -> matn uzunligi (belgilar)
+LENGTHS = {
+    "key": 24,
+    "pair": 32,
+    "mix": 40,
+    "words": 56,
+    "sentences": 84,
+    "review": 76,
+    "caps": 48,
+    "punct": 64,
+    "final": 120,
+}
+# Shu turdagi mashqlar ekranda katta kataklarda ko'rsatiladi
+TILE_KINDS = {"key", "pair", "mix"}
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "texts.json"
 WORD_RE = {
@@ -36,18 +53,53 @@ WORD_RE = {
 }
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 VOWELS = set("aeiouаоуыэяеёию")
+# Gaplar mashqi shuncha haqiqiy so'z topilgandan keyin qo'shiladi
+SENTENCE_MIN_WORDS = 25
+
+
+def learned_keys(lang, unit):
+    keys = set()
+    for k in UNITS[lang][: unit + 1]:
+        if k != "*":
+            keys.update(k)
+    return keys
+
+
+@lru_cache(maxsize=None)
+def _lessons(lang):
+    lessons = []
+    units = UNITS[lang]
+    for u, new in enumerate(units):
+        if new == "*":
+            for kind in ("caps", "punct", "final", "final"):
+                lessons.append({"unit": u, "kind": kind, "keys": ""})
+            continue
+        for key in new:
+            lessons.append({"unit": u, "kind": "key", "keys": key})
+        if len(new) > 1:
+            lessons.append({"unit": u, "kind": "pair", "keys": new})
+        if u > 0:
+            lessons.append({"unit": u, "kind": "mix", "keys": new})
+        lessons.append({"unit": u, "kind": "words", "keys": new})
+        if len(_words_for(lang, learned_keys(lang, u))) >= SENTENCE_MIN_WORDS:
+            lessons.append({"unit": u, "kind": "sentences", "keys": new})
+        if u % 3 == 2:
+            lessons.append({"unit": u, "kind": "review", "keys": ""})
+    last = len(lessons) - 1
+    for n, lesson in enumerate(lessons):
+        target = FIRST_TARGET + round((LAST_TARGET - FIRST_TARGET) * n / last)
+        if lesson["kind"] == "key":
+            target = max(FIRST_TARGET, target - 1)
+        lesson.update(n=n, target=target, tiles=lesson["kind"] in TILE_KINDS)
+    return tuple(lessons)
 
 
 def lesson_count(lang):
-    return len(UNITS[lang]) * len(STEPS)
+    return len(_lessons(lang))
 
 
 def target_wpm(lang, n):
-    """Dars maqsadi (so'z/daqiqa): bo'limlar oldinga borgan sari 8 dan 26 gacha o'sadi."""
-    unit, step = divmod(n, len(STEPS))
-    last = len(UNITS[lang]) - 1
-    base = 8 + round(18 * unit / last)
-    return max(6, base - 2) if step == 0 else base
+    return _lessons(lang)[n]["target"]
 
 
 def stars_for(target, wpm, accuracy):
@@ -60,32 +112,12 @@ def stars_for(target, wpm, accuracy):
     return 1
 
 
-def learned_keys(lang, unit):
-    keys = set()
-    for k in UNITS[lang][: unit + 1]:
-        if k != "*":
-            keys.update(k)
-    return keys
-
-
 def curriculum(lang):
-    lessons = []
-    for n in range(lesson_count(lang)):
-        unit, step = divmod(n, len(STEPS))
-        lessons.append(
-            {
-                "n": n,
-                "unit": unit,
-                "step": STEPS[step],
-                "keys": UNITS[lang][unit],
-                "target": target_wpm(lang, n),
-            }
-        )
     return {
         "lang": lang,
         "units": UNITS[lang],
         "min_accuracy": MIN_ACCURACY,
-        "lessons": lessons,
+        "lessons": [dict(lesson) for lesson in _lessons(lang)],
     }
 
 
@@ -192,7 +224,9 @@ def _clean_sentence(s, keys, keep_case):
         low = ch.lower()
         if ch == " " or low in keys:
             out.append(ch)
-        elif ch in ".,;:!?-—«»\"" and ch not in allowed_punct:
+        elif ch in "-—":
+            out.append(" ")
+        elif ch in ".,;:!?«»\"" and ch not in allowed_punct:
             continue
         else:
             return None
@@ -244,19 +278,62 @@ def _capitals_drill(rng, lang, keys, step, length):
     return text.rstrip(",") + ("" if text.endswith(".") else ".")
 
 
+PUNCT = set(".,;'")
+
+
+def _punct_drill(rng, lang, keys, marks, length):
+    """Tinish belgisi so'zga yopishib yoziladi: "dala. kel, o'g'il"."""
+    words = _words_for(lang, keys - PUNCT)[:60]
+
+    def part():
+        mark = rng.choice(marks)
+        if mark == "'":
+            # O'zbekcha o' va g' — apostrof harfdan keyin keladi
+            if words and rng.random() < 0.5:
+                with_apo = [w for w in _words_for(lang, keys) if "'" in w][:40]
+                if with_apo:
+                    return rng.choice(with_apo)
+            return rng.choice([c for c in "og" if c in keys] or ["o"]) + "'"
+        base = rng.choice(words) if words else _pseudo_word(rng, keys - PUNCT, "")
+        return base + mark
+
+    return _fill(part, length)
+
+
+def _key_drill(rng, lang, keys, key, length):
+    """Bitta yangi tugma: "fff ff f ffff"."""
+    if key in PUNCT:
+        return _punct_drill(rng, lang, keys, [key], length)
+    return _fill(lambda: key * rng.randint(1, 4), length)
+
+
 def lesson_text(lang, n, seed=None):
     rng = random.Random(seed)
-    unit, step = divmod(n, len(STEPS))
-    new = UNITS[lang][unit]
+    lesson = _lessons(lang)[n]
+    unit, kind = lesson["unit"], lesson["kind"]
     keys = learned_keys(lang, unit)
-    length = LENGTHS[step]
+    new = UNITS[lang][unit]
+    length = LENGTHS[kind]
 
-    if new == "*":
-        if step == 2:
-            return _sentences_drill(rng, lang, keys, "", 150, final=True)
-        return _capitals_drill(rng, lang, keys, step, length)
-    if step == 0:
+    marks = [c for c in new if c in PUNCT]
+    if kind == "key":
+        return _key_drill(rng, lang, keys, lesson["keys"], length)
+    if kind == "pair":
+        if marks:
+            return _punct_drill(rng, lang, keys, marks, length)
+        return _letters_drill(rng, set(new), new, length)
+    if kind == "mix" and marks:
+        return _punct_drill(rng, lang, keys, marks, length)
+    if kind == "mix":
         return _letters_drill(rng, keys, new, length)
-    if step == 1:
+    if kind == "words":
         return _words_drill(rng, lang, keys, new, length)
-    return _sentences_drill(rng, lang, keys, new, length)
+    if kind == "sentences":
+        return _sentences_drill(rng, lang, keys, new, length)
+    if kind == "review":
+        return _words_drill(rng, lang, keys, "".join(sorted(keys)), length)
+    if kind == "caps":
+        return _capitals_drill(rng, lang, keys, 0, length)
+    if kind == "punct":
+        return _capitals_drill(rng, lang, keys, 1, length)
+    return _sentences_drill(rng, lang, keys, "", length, final=True)
