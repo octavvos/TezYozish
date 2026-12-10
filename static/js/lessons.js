@@ -313,7 +313,8 @@
     }
   }
 
-  const isUnlocked = (n) => n === 0 || Boolean(progress[n - 1] && progress[n - 1].completed);
+  // Hamma darslar ochiq: istalganini mashq qilish mumkin, tugallanishi esa natijaga bog'liq
+  const isUnlocked = () => true;
   const lessonCount = () => course.lessons.length;
 
   function firstOpenLesson() {
@@ -421,10 +422,11 @@
     '<svg class="ls-card-lock" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>';
 
   function unitGoal(lessons) {
-    const fin = lessons.find((l) => l.require_speed);
-    if (fin) return t("ls_unit_goal_speed", { wpm: fin.target, acc: fin.min_accuracy });
-    const typing = lessons.find((l) => l.min_accuracy);
-    return t("ls_unit_goal_learn", { acc: typing ? typing.min_accuracy : 80 });
+    const typing = lessons.filter((l) => l.target > 0);
+    if (!typing.length) return "";
+    const lo = Math.min(...typing.map((l) => l.target));
+    const hi = Math.max(...typing.map((l) => l.target));
+    return t("ls_unit_goal_speed", { wpm: lo === hi ? lo : `${lo}–${hi}`, acc: typing[0].min_accuracy });
   }
 
   function renderMap() {
@@ -456,6 +458,8 @@
         const open = isUnlocked(l.n);
         let corner = "";
         if (!open) corner = LOCK_SVG;
+        else if (!p.completed && p.attempts && l.target > 0)
+          corner = `<span class="ls-card-try" title="${TZ.escapeHtml(t("ls_card_try_title"))}">⚡ ${Math.round(p.best_wpm || 0)}/${l.target}</span>`;
         else if (p.completed) corner = l.kind === "intro" ? '<span class="ls-card-ok">✓</span>' : `<span class="ls-step-stars">${starsHtml(p.stars || 0)}</span>`;
         const cls = [
           "ls-step",
@@ -1244,7 +1248,7 @@
     }
     els.resTime.textContent = TZ.formatTime(r.seconds || 0);
     setLabel(els.retry, r.kind === "intro" ? "ls_intro_replay" : "ls_retry");
-    els.next.classList.toggle("hidden", !passed || isLast);
+    els.next.classList.toggle("hidden", isLast);
     els.retry.className = "btn btn-lg " + (passed && !isLast ? "btn-ghost" : "btn-primary");
     els.result.classList.remove("hidden");
     els.stage.classList.add("show-result");

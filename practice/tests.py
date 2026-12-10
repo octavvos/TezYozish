@@ -123,11 +123,10 @@ class LessonCurriculumTests(TestCase):
         self.assertEqual(lessons.stars_for(10, 10, 90), 1)
         self.assertEqual(lessons.stars_for(10, 15, 95), 2)
         self.assertEqual(lessons.stars_for(10, 20, 98), 3)
-        # Harflarni o'rganish: sekin yozsa ham o'tadi, tezlik faqat yulduz beradi
-        self.assertEqual(lessons.stars_for(10, 2, 85, require_speed=False, min_accuracy=80), 1)
-        self.assertEqual(lessons.stars_for(10, 2, 70, require_speed=False, min_accuracy=80), 0)
-        self.assertEqual(lessons.stars_for(10, 10, 93, require_speed=False, min_accuracy=80), 2)
-        self.assertEqual(lessons.stars_for(10, 15, 97, require_speed=False, min_accuracy=80), 3)
+        # Harflarni o'rganishda ham tezlik maqsadi kerak, aniqlik esa 80%
+        self.assertEqual(lessons.stars_for(10, 9, 100, min_accuracy=80), 0)
+        self.assertEqual(lessons.stars_for(10, 10, 82, min_accuracy=80), 1)
+        self.assertTrue(all(l["require_speed"] for l in lessons.curriculum("uz")["lessons"] if l["target"]))
 
     def test_public_endpoints(self):
         data = self.client.get("/api/lessons/?lang=ru").json()
@@ -158,8 +157,9 @@ class LessonProgressTests(TestCase):
         # 60 belgi / 30 s = 24 wpm, lekin aniqlik 60/80 = 75%
         body = self.send(1, errors=20).json()
         self.assertFalse(body["passed"])
-        # Juda sekin (60 belgi / 600 s = 1.2 wpm), lekin aniq — harflarni o'rganishda o'tadi
-        self.assertTrue(self.send(1, seconds=600).json()["passed"])
+        # Juda sekin (60 belgi / 600 s = 1.2 wpm), aniq bo'lsa ham tugallanmaydi
+        self.assertFalse(self.send(1, seconds=600).json()["passed"])
+        self.assertFalse(LessonProgress.objects.get(user=self.user, lang="en", level=1).completed)
         # 60 belgi / 60 s = 12 wpm, aniqlik 100%: birinchi dars maqsadi 5 wpm
         body = self.send(1, seconds=60).json()
         self.assertTrue(body["passed"])
@@ -178,11 +178,11 @@ class LessonProgressTests(TestCase):
         self.assertEqual(row.best_wpm, 72.0)
         self.assertEqual(row.stars, 3)
 
-    def test_next_lesson_is_locked_until_previous_passed(self):
-        self.assertEqual(self.send(1).status_code, 403)
-        self.watch_intro()
-        self.assertEqual(self.send(1).status_code, 200)
-        self.assertEqual(self.send(2).status_code, 200)
+    def test_any_lesson_can_be_practised(self):
+        # Oldingi darslar o'tilmagan bo'lsa ham istalgan dars ochiq
+        body = self.send(10, seconds=30).json()
+        self.assertTrue(body["passed"])
+        self.assertFalse(LessonProgress.objects.filter(user=self.user, level__lt=10).exists())
 
     def test_impossible_speed_is_rejected(self):
         self.watch_intro()

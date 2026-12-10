@@ -12,10 +12,10 @@ Darslar juda sekin, kichik qadamlar bilan boradi. Har bir bo'lim 1-2 ta yangi tu
   game      — har ikkinchi bo'lim oxirida o'yin: tushayotgan harf/so'zlarni yozib ushlash.
 Oxirgi bo'lim: bosh harflar (Shift), tinish belgilari va to'liq gaplar.
 
-Mashqlar qisqa (15-40 soniya). Noldan o'rganayotgan odam to'xtab qolmasligi uchun harflarni
-o'rganish bosqichlarida darsdan o'tishga faqat aniqlik (LEARN_ACCURACY) kerak; tezlik maqsadi
-faqat qo'shimcha yulduzlar beradi. Hamma harflar o'rganilgach, yakuniy bosqichda tezlik ham
-talab qilinadi (FINAL_SPEED, FINAL_ACCURACY).
+Mashqlar qisqa (15-40 soniya). Hamma darslar ochiq: istalganini mashq qilish mumkin. Yozish
+darsi faqat maqsad tezlikka va aniqlikka yetganda tugallangan hisoblanadi. Harflarni
+o'rganishda aniqlik LEARN_ACCURACY, tezlik maqsadi 5 dan 20 gacha sekin o'sadi; yakuniy
+bosqichda FINAL_SPEED va FINAL_ACCURACY.
 """
 import json
 import random
@@ -111,7 +111,7 @@ def _lessons(lang):
             n=n,
             target=FINAL_SPEED if final else target,
             tiles=lesson["kind"] in TILE_KINDS,
-            require_speed=final,
+            require_speed=True,
             min_accuracy=FINAL_ACCURACY if final else LEARN_ACCURACY,
         )
         if lesson["kind"] in SPECIAL_KINDS:

@@ -1062,6 +1062,7 @@ kbd {
 .ls-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; padding: 14px 16px 0; }
 .ls-step-num { font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; line-height: 1; color: var(--text); letter-spacing: 0.02em; }
 .ls-card-lock { width: 20px; height: 20px; color: var(--faint); margin-top: 2px; }
+.ls-card-try { padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
 .ls-card-ok { color: var(--ok); font-weight: 800; font-size: 1.1rem; }
 .ls-card-icon { flex: 1; display: grid; place-items: center; padding: 8px 16px 12px; color: var(--muted); }
 .ls-card-icon svg { width: 74px; height: 74px; }

@@ -192,11 +192,6 @@ def lesson_progress_api(request):
     if lang not in VALID_LANGS or not (0 <= n < lessons.lesson_count(lang)):
         return json_error("bad_request")
 
-    if n > 0 and not LessonProgress.objects.filter(
-        user=request.user, lang=lang, level=n - 1, completed=True
-    ).exists():
-        return json_error("lesson_locked", status=403)
-
     kind = lessons.lesson_kind(lang, n)
     target = lessons.target_wpm(lang, n)
     wpm = accuracy = 0
