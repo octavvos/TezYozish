@@ -49,6 +49,7 @@ Yangi matn qo'shish uchun JSON'ga `{"lang": "uz|ru|en", "category": "story|compu
    - `DJANGO_SECRET_KEY` — uzun tasodifiy kalit
    - `DJANGO_DEBUG=0`
    - `DJANGO_ALLOWED_HOSTS=sizning-domeningiz.uz`
+   - `DJANGO_CSRF_TRUSTED_ORIGINS=https://sizning-domeningiz.uz`
 2. `python manage.py collectstatic --noinput` va `python manage.py migrate`.
 3. WSGI serveri bilan ishga tushiring, masalan `gunicorn config.wsgi` (`pip install gunicorn`), oldida Nginx.
 4. Ma'lumotlar bazasi hozircha SQLite. Ko'p foydalanuvchi uchun PostgreSQL'ga o'tish tavsiya etiladi (`DATABASES` sozlamasi).
