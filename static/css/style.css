@@ -1226,8 +1226,8 @@ kbd {
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--text);
-  background: color-mix(in srgb, var(--fc) 13%, transparent);
-  border: 1px solid color-mix(in srgb, var(--fc) 40%, transparent);
+  background: var(--surface-strong);
+  border: 1px solid var(--border-strong);
   border-bottom-width: 3px;
   transition: transform 0.08s, background 0.12s, box-shadow 0.15s;
 }
