@@ -1,32 +1,90 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block content %}
 <section class="hero">
-  <h1 data-i18n="home_title">Tez yozishni o'rganing va poygada g'alaba qozoning</h1>
-  <p data-i18n="home_sub">Mashq, o'yin orqali o'rganish va jonli poygalar — hammasi bir joyda.</p>
-  <a class="btn btn-primary btn-lg" href="{% url 'practice:practice' %}" data-i18n="home_start">Mashqni boshlash</a>
+  <div class="hero-copy">
+    <span class="kicker"><b data-i18n="home_kicker_new">YANGI</b> <span data-i18n="home_kicker">15 kishilik jonli mashina poygasi</span></span>
+    <h1>
+      <span data-i18n="home_h1_a">Tez yozing.</span><br>
+      <span class="gradient-text" data-i18n="home_h1_b">Poygada yuting.</span>
+    </h1>
+    <p class="lead" data-i18n="home_lead">Mashq qiling, o'yin orqali o'rganing va do'stlaringiz bilan real vaqtda poygalashing. Har kuni yangi musobaqa, darajalar va nishonlar.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary btn-lg" href="{% url 'practice:practice' %}" data-i18n="home_start">Mashqni boshlash</a>
+      <a class="btn btn-ghost btn-lg" href="{% url 'races:lobby' %}"><span aria-hidden="true">🏁</span> <span data-i18n="home_race_cta">Poygaga kirish</span></a>
+    </div>
+    <div class="hero-stats">
+      <div><strong>180+</strong><span data-i18n="home_stat_texts">matn</span></div>
+      <div><strong>3</strong><span data-i18n="home_stat_langs">til</span></div>
+      <div><strong>15</strong><span data-i18n="home_stat_players">o'yinchi bir poygada</span></div>
+      <div><strong>15</strong><span data-i18n="home_stat_badges">nishon</span></div>
+    </div>
+  </div>
+
+  <div class="card demo" aria-hidden="true">
+    <div class="demo-bar"><i></i><i></i><i></i><span>tezyoz.bann.uz</span></div>
+    <div class="demo-stats">
+      <div><span data-i18n="stat_speed">Tezlik</span><strong id="demoWpm">0</strong></div>
+      <div><span data-i18n="stat_accuracy">Aniqlik</span><strong id="demoAcc">100%</strong></div>
+      <div><span data-i18n="stat_time">Vaqt</span><strong id="demoTime">0:00</strong></div>
+    </div>
+    <div class="demo-text" id="demoText"></div>
+    <div class="keyboard" id="demoKeyboard"></div>
+    <div class="mini-race" id="demoRace"></div>
+  </div>
 </section>
 
-<section class="grid grid-2">
+<div class="section-title">
+  <h2 data-i18n="home_features_title">Hammasi bitta joyda</h2>
+  <p data-i18n="home_features_sub">Yangi boshlovchidan chempiongacha — har bosqich uchun o'z mashg'uloti.</p>
+</div>
+
+<section class="bento">
+  <a class="card feature" href="{% url 'races:lobby' %}">
+    <span class="icon" aria-hidden="true">🏎️</span>
+    <h3 data-i18n="card_race_title">Poyga</h3>
+    <p data-i18n="card_race_desc">Lobby oching yoki kod orqali do'stlaringiz bilan real vaqtda poyga qiling.</p>
+    <span class="go" data-i18n="card_go">Boshlash →</span>
+    <span class="big-emoji" aria-hidden="true">🏁</span>
+  </a>
+  <a class="card feature" href="{% url 'practice:daily' %}">
+    <span class="icon" aria-hidden="true">📅</span>
+    <h3 data-i18n="card_daily_title">Kunlik musobaqa</h3>
+    <p data-i18n="card_daily_desc">Har kuni hamma bitta matnni yozadi. Kun oxirida eng tezlar g'olib bo'ladi.</p>
+    <span class="go" data-i18n="card_go">Boshlash →</span>
+    <span class="big-emoji" aria-hidden="true">🏆</span>
+  </a>
   <a class="card feature" href="{% url 'practice:practice' %}">
-    <span class="icon" aria-hidden="true">✍️</span>
+    <span class="icon" aria-hidden="true">⌨️</span>
     <h3 data-i18n="card_practice_title">Yakka mashq</h3>
     <p data-i18n="card_practice_desc">Turli mavzudagi matnlarni yozing va natijangizni kuzating.</p>
+    <span class="go" data-i18n="card_go">Boshlash →</span>
   </a>
   <a class="card feature" href="{% url 'practice:lessons' %}">
     <span class="icon" aria-hidden="true">🎮</span>
     <h3 data-i18n="card_lessons_title">Tez yozish darslari</h3>
     <p data-i18n="card_lessons_desc">Harflar tushib kelayotganda ularni ushlab, barmoqlaringizni o'rgating.</p>
+    <span class="go" data-i18n="card_go">Boshlash →</span>
   </a>
-  <a class="card feature" href="{% url 'races:lobby' %}">
-    <span class="icon" aria-hidden="true">🏁</span>
-    <h3 data-i18n="card_race_title">Poyga</h3>
-    <p data-i18n="card_race_desc">Lobby oching yoki kod orqali do'stlaringiz bilan real vaqtda poyga qiling.</p>
-  </a>
-  <a class="card feature" href="{% url 'practice:history' %}">
-    <span class="icon" aria-hidden="true">📈</span>
-    <h3 data-i18n="card_history_title">Natijalar</h3>
-    <p data-i18n="card_history_desc">Har bir mashq va poyga natijasi saqlanadi, o'sishingizni ko'ring.</p>
+  <a class="card feature" href="{% url 'accounts:profile' %}">
+    <span class="icon" aria-hidden="true">🏅</span>
+    <h3 data-i18n="card_badges_title">Darajalar va nishonlar</h3>
+    <p data-i18n="card_badges_desc">Har bir yozilgan belgi XP beradi. 15 ta nishonni to'plang.</p>
+    <span class="go" data-i18n="card_go">Boshlash →</span>
   </a>
 </section>
+
+<section class="card cta-band">
+  <h2 data-i18n="home_cta_title">Birinchi poygangizga tayyormisiz?</h2>
+  <p data-i18n="home_cta_sub">Ro'yxatdan o'tish 10 soniya oladi. Natijalaringiz saqlanadi va reytingda ko'rinasiz.</p>
+  <div class="hero-cta" style="justify-content: center;">
+    <a class="btn btn-primary btn-lg" href="{% url 'races:lobby' %}" data-i18n="home_race_cta">Poygaga kirish</a>
+    <a class="btn btn-ghost btn-lg" href="{% url 'practice:leaderboard' %}" data-i18n="nav_leaderboard">Reyting</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/home.js' %}"></script>
 {% endblock %}

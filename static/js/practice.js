@@ -48,6 +48,7 @@
     els.time.textContent = TZ.formatTime(seconds);
     showResult(local.wpm, local.accuracy, seconds);
     Sound.play("finish");
+    FX.confetti({ count: 90 });
     els.notice.className = "notice";
     els.notice.textContent = "";
 

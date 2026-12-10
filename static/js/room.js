@@ -325,6 +325,7 @@
     const live = race.status === "running" && now >= started;
 
     els.countdownPanel.classList.toggle("hidden", !counting);
+    els.track.classList.toggle("live", live && !(mine && mine.finished));
     if (counting) {
       const n = Math.max(1, Math.ceil((started - now) / 1000));
       els.countdownNum.textContent = n;
@@ -341,6 +342,9 @@
     if (soundReady && !finishSoundPlayed && mine && (mine.finished || race.status === "finished")) {
       finishSoundPlayed = true;
       Sound.play(mine.finished ? "finish" : "lose");
+      if (mine.finished && mine.position && mine.position <= 3) {
+        FX.confetti({ count: mine.position === 1 ? 200 : 110 });
+      }
     }
 
     if (race.status === "running" && live) {

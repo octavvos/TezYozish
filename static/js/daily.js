@@ -156,6 +156,7 @@
       const before = data.me ? data.me.best_wpm : 0;
       await refreshRanking();
       els.notice.className = "notice success";
+      if (saved.wpm > before) FX.confetti();
       els.notice.textContent =
         saved.wpm > before && data.me
           ? t("daily_new_best", { n: data.me.rank })
