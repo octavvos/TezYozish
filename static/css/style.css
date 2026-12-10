@@ -980,57 +980,50 @@ button, input, select { font: inherit; }
 .ls-switch button:hover { color: var(--text); }
 .ls-switch button.active { background: var(--grad); color: #fff; box-shadow: var(--glow); }
 
-.ls-layout {
-  display: grid;
-  grid-template-columns: 290px minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
-}
-
-/* Yo'l xaritasi */
-.ls-map { padding: 18px; position: sticky; top: 92px; }
-.ls-map-head { display: flex; justify-content: space-between; align-items: center; }
-.ls-total { font-family: var(--font-display); font-weight: 700; font-size: 0.9rem; }
+/* Yo'l xaritasi — alohida katta sahifa */
+.ls-map { padding: 26px; }
+.ls-map-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.ls-map-title { font-family: var(--font-display); font-size: 1.5rem; }
+.ls-map-stats { display: flex; gap: 16px; align-items: baseline; margin-top: 6px; flex-wrap: wrap; }
+.ls-total { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
 .ls-total b { color: var(--warn); }
-.ls-overall { height: 6px; border-radius: 99px; background: var(--well); margin: 10px 0 14px; overflow: hidden; }
+.ls-overall { height: 8px; border-radius: 99px; background: var(--well); margin: 16px 0 6px; overflow: hidden; }
 .ls-overall div { height: 100%; width: 0; background: linear-gradient(90deg, var(--warn), #ff9f43); border-radius: inherit; transition: width 0.6s var(--ease); }
+.ls-map .hint { margin: 6px 0 0; }
 
 .ls-units {
   list-style: none;
-  margin: 0;
-  padding: 0 4px 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: calc(100vh - 230px);
-  overflow-y: auto;
-  scrollbar-width: thin;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
 }
 .ls-unit {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 10px;
+  padding: 16px;
   background: var(--input-bg);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.25s var(--ease);
 }
+.ls-unit:not(.locked):hover { border-color: var(--border-strong); transform: translateY(-2px); }
 .ls-unit.active { border-color: var(--primary); box-shadow: var(--glow); }
 .ls-unit.locked { opacity: 0.5; }
-.ls-unit-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ls-unit-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .ls-unit-num {
-  width: 26px;
-  height: 26px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: 11px;
   font-family: var(--font-display);
-  font-size: 0.75rem;
+  font-size: 0.95rem;
   font-weight: 700;
   background: var(--well);
   border: 1px solid var(--border);
 }
 .ls-unit.done .ls-unit-num { background: linear-gradient(135deg, #10b981, #3ee8a0); color: #04120c; border-color: transparent; }
-.ls-unit-keys { font-weight: 700; font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 4px; }
-
+.ls-unit-keys { font-weight: 700; font-size: 1.05rem; display: flex; flex-wrap: wrap; gap: 6px; }
 kbd {
   display: inline-grid;
   place-items: center;
@@ -1047,31 +1040,60 @@ kbd {
   color: var(--text);
 }
 
-.ls-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; }
+.ls-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
 .ls-step {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 6px 4px;
-  border-radius: 10px;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 8px 6px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s var(--ease), box-shadow 0.2s;
+}
+.ls-step:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-2px); }
+.ls-step:disabled { cursor: not-allowed; color: var(--muted); }
+.ls-step.done { border-color: color-mix(in srgb, var(--ok) 40%, var(--border)); }
+.ls-step.active { border-color: var(--primary); background: rgba(124, 92, 255, 0.12); }
+.ls-step.next-up {
+  border-color: var(--primary);
+  background: var(--grad);
+  color: #fff;
+  box-shadow: var(--glow);
+  animation: next-up 1.6s ease-in-out infinite;
+}
+.ls-step.next-up .ls-step-stars i { color: rgba(255, 255, 255, 0.45); }
+@keyframes next-up { 50% { transform: translateY(-3px); } }
+.ls-step-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ls-step-stars { letter-spacing: 1px; font-size: 0.78rem; }
+.ls-step.k-key .ls-step-name, .ls-step.k-pair .ls-step-name { font-family: var(--font-mono); font-weight: 800; font-size: 1rem; }
+.ls-step.k-intro .ls-step-name, .ls-step.k-game .ls-step-name { font-size: 1.1rem; }
+.ls-step-stars i, .ls-stars i { font-style: normal; color: var(--faint); }
+.ls-step-stars i.on { color: var(--warn); text-shadow: 0 0 8px rgba(255, 197, 61, 0.6); }
+
+/* Dars sahifasi */
+.ls-back {
+  border: 1px solid var(--border-strong);
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 7px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
   cursor: pointer;
   transition: border-color 0.2s, transform 0.2s var(--ease);
 }
-.ls-step:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-1px); }
-.ls-step:disabled { cursor: not-allowed; color: var(--muted); }
-.ls-step.active { border-color: var(--primary); background: rgba(124, 92, 255, 0.16); }
-.ls-step-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.ls-step-stars { letter-spacing: 0; font-size: 0.62rem; }
-.ls-step.k-key .ls-step-name, .ls-step.k-pair .ls-step-name { font-family: var(--font-mono); font-weight: 800; font-size: 0.82rem; }
-.ls-step-stars i, .ls-stars i { font-style: normal; color: var(--faint); }
-.ls-step-stars i.on { color: var(--warn); text-shadow: 0 0 8px rgba(255, 197, 61, 0.6); }
+.ls-back:hover { border-color: var(--primary); transform: translateX(-2px); }
 
 /* Asosiy dars maydoni */
 .ls-main { padding: 20px; min-width: 0; }
@@ -1517,11 +1539,8 @@ kbd {
 }
 
 @media (max-width: 900px) {
-  .ls-layout { grid-template-columns: minmax(0, 1fr); }
-  .ls-map { min-width: 0; }
-  .ls-map { position: static; }
-  .ls-units { flex-direction: row; overflow-x: auto; max-height: none; padding-bottom: 6px; }
-  .ls-unit { flex: 0 0 220px; }
+  .ls-map { padding: 18px; }
+  .ls-units { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 640px) {

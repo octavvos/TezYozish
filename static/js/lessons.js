@@ -4,6 +4,11 @@
   const els = {
     switchBtns: document.querySelectorAll(".ls-switch button"),
     units: $("lsUnits"),
+    mapView: $("lsMapView"),
+    lessonView: $("lsLessonView"),
+    back: $("lsBack"),
+    cont: $("lsContinue"),
+    done: $("lsDone"),
     total: $("lsTotal"),
     overall: $("lsOverall"),
     guest: $("lsGuest"),
@@ -378,12 +383,13 @@
     els.overall.style.width = (totalStars / max) * 100 + "%";
     els.guest.classList.toggle("hidden", authed);
     els.guest.textContent = t("ls_guest");
-    const activeEl = els.units.querySelector(".ls-step.active");
-    if (activeEl && els.units.scrollHeight > els.units.clientHeight) {
-      const box = els.units.getBoundingClientRect();
-      const r = activeEl.getBoundingClientRect();
-      if (r.top < box.top || r.bottom > box.bottom) els.units.scrollTop += r.top - box.top - 60;
-    }
+    const doneCount = course.lessons.filter((l) => progress[l.n] && progress[l.n].completed).length;
+    els.done.textContent = t("ls_done_count", { done: doneCount, total: lessonCount() });
+    const next = firstOpenLesson();
+    const allDone = doneCount >= lessonCount();
+    els.cont.textContent = allDone ? t("ls_all_done") : t(doneCount ? "ls_continue" : "ls_start", { n: next + 1 });
+    const nextBtn = els.units.querySelector(`.ls-step[data-n="${next}"]`);
+    if (nextBtn && !allDone) nextBtn.classList.add("next-up");
   }
 
   function lessonTitleText(l) {
@@ -467,8 +473,46 @@
     els.bar.style.width = (run.idx / run.text.length) * 100 + "%";
   }
 
-  async function openLesson(n) {
+  function setHash(hash) {
+    if (location.hash !== hash) history.pushState(null, "", hash || location.pathname + location.search);
+  }
+
+  function showMap(push) {
+    stopModes();
+    hideResult();
+    run = null;
+    els.input.blur();
+    els.lessonView.classList.add("hidden");
+    els.mapView.classList.remove("hidden");
+    if (push !== false) setHash("");
+    renderMap();
+    window.scrollTo({ top: 0 });
+  }
+
+  // Manzil: #uz-12 — o'zbekcha 12-dars
+  function route() {
+    const m = location.hash.match(/^#(uz|ru|en)-(\d+)$/);
+    if (!m) return showMap(false);
+    if (m[1] !== lang) return selectLang(m[1], true);
+    const n = Number(m[2]) - 1;
+    if (!course || !course.lessons[n] || !isUnlocked(n)) return showMap(false);
+    openLesson(n, false);
+  }
+
+  window.addEventListener("popstate", route);
+  els.back.addEventListener("click", () => showMap());
+  els.cont.addEventListener("click", () => openLesson(firstOpenLesson()));
+
+  async function openLesson(n, push) {
     if (!course || !isUnlocked(n)) return;
+    const wasHidden = els.lessonView.classList.contains("hidden");
+    els.mapView.classList.add("hidden");
+    els.lessonView.classList.remove("hidden");
+    if (push !== false) setHash(`#${lang}-${n + 1}`);
+    if (wasHidden) {
+      layoutHands();
+      window.scrollTo({ top: 0 });
+    }
     current = course.lessons[n];
     renderHeader();
     renderMap();
@@ -578,6 +622,11 @@
   });
 
   els.input.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      showMap();
+      return;
+    }
     if (e.key === "Enter" && !els.result.classList.contains("hidden")) {
       e.preventDefault();
       continueAfterResult();
@@ -1116,7 +1165,7 @@
   });
 
   /* ---------- Til ---------- */
-  async function selectLang(next) {
+  async function selectLang(next, fromRoute) {
     lang = next;
     try {
       localStorage.setItem(LANG_KEY, lang);
@@ -1138,7 +1187,8 @@
     }
     if (course.lang !== lang) return;
     progress = authed ? course.progress : loadGuest();
-    openLesson(firstOpenLesson());
+    if (fromRoute) route();
+    else showMap();
   }
 
   els.switchBtns.forEach((b) => b.addEventListener("click", () => b.dataset.lang !== lang && selectLang(b.dataset.lang)));
@@ -1164,7 +1214,9 @@
     } catch (e) {
       saved = null;
     }
-    selectLang(["uz", "ru", "en"].includes(saved) ? saved : ["uz", "ru", "en"].includes(currentLang) ? currentLang : "uz");
+    const fromHash = location.hash.match(/^#(uz|ru|en)-/);
+    const start = fromHash ? fromHash[1] : ["uz", "ru", "en"].includes(saved) ? saved : ["uz", "ru", "en"].includes(currentLang) ? currentLang : "uz";
+    selectLang(start, true);
   }
 
   init();

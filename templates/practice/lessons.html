@@ -14,18 +14,22 @@
   </div>
 </div>
 
-<div class="ls-layout">
-  <aside class="card ls-map">
-    <div class="ls-map-head">
-      <strong data-i18n="ls_roadmap">Yo'l xaritasi</strong>
-      <span id="lsTotal" class="ls-total"></span>
+<section id="lsMapView" class="card ls-map">
+  <div class="ls-map-head">
+    <div>
+      <h2 class="ls-map-title" data-i18n="ls_roadmap">Yo'l xaritasi</h2>
+      <div class="ls-map-stats"><span id="lsTotal" class="ls-total"></span><span id="lsDone" class="muted"></span></div>
     </div>
-    <div class="ls-overall"><div id="lsOverall"></div></div>
-    <ol id="lsUnits" class="ls-units"></ol>
-    <p id="lsGuest" class="hint hidden"></p>
-  </aside>
+    <button id="lsContinue" class="btn btn-primary btn-lg" type="button"></button>
+  </div>
+  <div class="ls-overall"><div id="lsOverall"></div></div>
+  <p id="lsGuest" class="hint hidden"></p>
+  <ol id="lsUnits" class="ls-units"></ol>
+</section>
 
+<div id="lsLessonView" class="ls-lesson-view hidden">
   <section class="card ls-main">
+    <button id="lsBack" class="ls-back" type="button">← <span data-i18n="ls_roadmap">Yo'l xaritasi</span></button>
     <header class="ls-lesson-head">
       <div>
         <div id="lsCrumb" class="ls-crumb"></div>
