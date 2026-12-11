@@ -351,9 +351,12 @@
   /* Bosqich nomi tugmalarning qatori va barmoqlaridan tuziladi:
      "Asosiy qator: ko'rsatkich barmoqlar" */
   const FINGER_ORDER = ["I", "M", "R", "P"];
+  // Hamma harflar o'rganilgandan keyingi tezlik bosqichlari: "+30" — maqsad 30 so'z/daq
+  const isSpeedUnit = (keys) => keys.charAt(0) === "+";
   function unitName(u) {
     const keys = course.units[u];
     if (keys === "*") return t("ls_final");
+    if (isSpeedUnit(keys)) return t("ls_speed_unit", { wpm: keys.slice(1) });
     const rows = new Set();
     const kinds = new Set();
     keys.split("").forEach((k) => {
@@ -402,6 +405,9 @@
     review: svg('<circle cx="27" cy="27" r="15"/><path d="M38 38l14 14" class="ac"/><path d="M21 27l4 4 8-8" class="ac"/>'),
     caps: svg('<path d="M8 48l12-32 12 32M12 38h16"/><path d="M48 32a7 7 0 1 0 0 12 7 7 0 0 0 0-12zM55 30v18" class="ac"/>'),
     punct: svg('<circle cx="16" cy="44" r="3" class="ac"/><path d="M30 42c0 4-2 7-5 9" class="ac"/><path d="M44 14v22" /><circle cx="44" cy="46" r="3"/>'),
+    fastwords: svg('<path d="M30 10L14 36h14l-4 18 22-28H32l6-16z" class="ac"/><path d="M6 22h6M4 32h6M6 42h6"/>'),
+    text: svg('<rect x="10" y="10" width="44" height="44" rx="6"/><path d="M18 22h28M18 30h28M18 38h28M18 46h16" class="ac"/>'),
+    test: svg('<circle cx="32" cy="36" r="20"/><path d="M32 36l9-10" class="ac"/><path d="M26 10h12M32 10v6"/><path d="M18 36h3M43 36h3M32 22v3" class="ac"/>'),
     final: svg('<circle cx="32" cy="36" r="18"/><path d="M26 10h12M32 10v8M46 20l4-4"/><path d="M32 36l7-8" class="ac"/>'),
     balloon: svg('<path d="M32 8c-11 0-18 8-18 18 0 12 10 20 18 24 8-4 18-12 18-24 0-10-7-18-18-18z"/><path d="M29 50l3 4 3-4M32 54c-3 4 2 6-1 10" class="ac"/><path d="M24 20c2-4 5-5 8-5"/>'),
     car: svg('<path d="M6 40v-8l8-2 6-10h20l8 10 8 2v8z"/><circle cx="18" cy="42" r="6" class="ac"/><circle cx="46" cy="42" r="6" class="ac"/><path d="M22 30h22"/>'),
@@ -453,7 +459,7 @@
       html += `<div class="ls-unit-head"><div class="ls-unit-info"><h3 class="ls-unit-name">${TZ.escapeHtml(
         t("ls_unit", { n: u + 1 })
       )}${unitDone ? ' <span class="ls-unit-check">✓</span>' : ""}</h3>`;
-      html += `<p class="ls-unit-sub">${TZ.escapeHtml(unitName(u))}${keys === "*" ? "" : " " + kbdHtml(keys)}</p>`;
+      html += `<p class="ls-unit-sub">${TZ.escapeHtml(unitName(u))}${keys === "*" || isSpeedUnit(keys) ? "" : " " + kbdHtml(keys)}</p>`;
       html += `<p class="ls-unit-goal">${TZ.escapeHtml(unitGoal(lessons))} · ${TZ.escapeHtml(
         t("ls_unit_count", { n: lessons.length })
       )}</p></div>`;
@@ -1074,8 +1080,10 @@
       game.clock += dt;
       const share = game.spawned / game.total;
       // Vaqt o'tgan sari biroz tezlashadi
-      const travelMs = (game.theme === "car" ? 8200 : 7200) - 2300 * share;
-      const gapMs = 2100 - 800 * share;
+      // Tezlik bosqichlarida o'yin tezroq (current.game.speed)
+      const pace = (current && current.game && current.game.speed) || 1;
+      const travelMs = ((game.theme === "car" ? 8200 : 7200) - 2300 * share) / pace;
+      const gapMs = (2100 - 800 * share) / pace;
       if (game.spawned < game.total && game.clock >= game.nextSpawn) {
         spawnDrop();
         game.nextSpawn = game.clock + gapMs;

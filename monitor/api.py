@@ -115,7 +115,7 @@ def _lesson_summary(done_by_lang, touched_langs):
             "total": total,
             "next": None if nxt is None else nxt + 1,
             "unit": unit + 1,
-            "units": len(lessons.UNITS[lang]),
+            "units": len(lessons.all_units(lang)),
         }
     return out
 

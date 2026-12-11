@@ -10,7 +10,9 @@ Darslar juda sekin, kichik qadamlar bilan boradi. Har bir bo'lim 1-2 ta yangi tu
   review    — har uchinchi bo'limdan keyin hamma o'rganilganlarni katta takrorlash,
   intro     — bo'lim boshida animatsiyali ko'rsatma (qaysi barmoq qaysi tugmani bosadi),
   game      — har ikkinchi bo'lim oxirida o'yin: tushayotgan harf/so'zlarni yozib ushlash.
-Oxirgi bo'lim: bosh harflar (Shift), tinish belgilari va to'liq gaplar.
+Oxirgi harf bo'limi: bosh harflar (Shift), tinish belgilari va to'liq gaplar.
+Keyin tezlik bosqichlari (SPEED_STAGES): hamma tugmalar bilan tez so'zlar, gaplar, matn,
+tezlik sinovi va o'yin; maqsad bosqichma-bosqich 18 dan 50 so'z/daq gacha oshadi.
 
 Mashqlar qisqa (15-40 soniya). Hamma darslar ochiq: istalganini mashq qilish mumkin. Yozish
 darsi faqat maqsad tezlikka va aniqlikka yetganda tugallangan hisoblanadi. Harflarni
@@ -37,6 +39,12 @@ UNITS = {
     "uz": ["fj", "dk", "sl", "a", "gh", "ei", "ru", "ty", "on", "m'", "bv", "xq", "cp", "z.,", "*"],
     "ru": ["ао", "вл", "ыд", "фж", "пр", "ке", "ми", "гш", "нт", "сь", "уц", "яч", "бю", "йз", "хъ", "щэ", "ё.", "*"],
 }
+
+# Tezlik bosqichlari: (maqsad tezlik, kerakli aniqlik). Hamma harflar o'rganilgandan keyin keladi.
+SPEED_STAGES = [(18, 90), (22, 91), (26, 92), (30, 93), (35, 94), (40, 95), (45, 95), (50, 95)]
+# Bo'limlar ro'yxatida tezlik bosqichi "+18" ko'rinishida yoziladi
+SPEED_PREFIX = "+"
+SPEED_LENGTHS = {"fastwords": 100, "sentences": 140, "text": 200, "test": 280}
 
 # Mashq turi -> matn uzunligi (belgilar)
 LENGTHS = {
@@ -70,10 +78,19 @@ VOWELS = set("aeiouаоуыэяеёию")
 SENTENCE_MIN_WORDS = 25
 
 
+def all_units(lang):
+    """Harf bo'limlari va ulardan keyingi tezlik bosqichlari."""
+    return UNITS[lang] + [f"{SPEED_PREFIX}{wpm}" for wpm, _ in SPEED_STAGES]
+
+
+def is_speed_unit(marker):
+    return marker.startswith(SPEED_PREFIX)
+
+
 def learned_keys(lang, unit):
     keys = set()
-    for k in UNITS[lang][: unit + 1]:
-        if k != "*":
+    for k in all_units(lang)[: unit + 1]:
+        if k != "*" and not is_speed_unit(k):
             keys.update(k)
     return keys
 
@@ -118,6 +135,26 @@ def _lessons(lang):
             lesson["target"] = 0
         if lesson["kind"] == "game":
             lesson["game"] = {"items": GAME_ITEMS, "pass": GAME_PASS}
+
+    # Tezlik bosqichlari oxiriga qo'shiladi, shuning uchun oldingi darslar raqami o'zgarmaydi
+    for i, (wpm, accuracy) in enumerate(SPEED_STAGES):
+        u = len(units) + i
+        kinds = ["fastwords", "sentences", "text"] + (["game"] if i % 2 == 1 else []) + ["test"]
+        for kind in kinds:
+            lesson = {
+                "unit": u,
+                "kind": kind,
+                "keys": "",
+                "n": len(lessons),
+                "target": 0 if kind == "game" else wpm,
+                "tiles": False,
+                "require_speed": True,
+                "min_accuracy": accuracy,
+            }
+            if kind == "game":
+                # O'yin ham bosqich sayin tezlashadi
+                lesson["game"] = {"items": GAME_ITEMS, "pass": GAME_PASS, "speed": round(1.15 + 0.1 * i, 2)}
+            lessons.append(lesson)
     return tuple(lessons)
 
 
@@ -170,7 +207,7 @@ def lesson_stars(lang, n, wpm, accuracy):
 def curriculum(lang):
     return {
         "lang": lang,
-        "units": UNITS[lang],
+        "units": all_units(lang),
         "min_accuracy": MIN_ACCURACY,
         "lessons": [dict(lesson) for lesson in _lessons(lang)],
     }
@@ -382,12 +419,26 @@ def _key_drill(rng, lang, keys, key, length):
     return _fill(lambda: key * rng.randint(1, 4), length)
 
 
+def _speed_text(rng, lang, keys, kind):
+    """Tezlik bosqichlari: hamma tugmalar, haqiqiy so'zlar va bosh harfli, tinish belgili gaplar."""
+    if kind == "game":
+        return " ".join(_game_items(rng, lang, keys, "", final=True))
+    length = SPEED_LENGTHS[kind]
+    if kind == "fastwords":
+        # Eng ko'p uchraydigan so'zlar: ularni tez yozish umumiy tezlikni eng ko'p oshiradi
+        words = _words_for(lang, keys - PUNCT)[:60]
+        return _fill(lambda: rng.choice(words), length)
+    return _sentences_drill(rng, lang, keys, "", length, final=True)
+
+
 def lesson_text(lang, n, seed=None):
     rng = random.Random(seed)
     lesson = _lessons(lang)[n]
     unit, kind = lesson["unit"], lesson["kind"]
     keys = learned_keys(lang, unit)
-    new = UNITS[lang][unit]
+    new = all_units(lang)[unit]
+    if is_speed_unit(new):
+        return _speed_text(rng, lang, keys, kind)
     length = LENGTHS.get(kind, 0)
 
     marks = [c for c in new if c in PUNCT]

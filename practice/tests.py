@@ -91,7 +91,8 @@ class SoloSessionTests(TestCase):
 
 class LessonCurriculumTests(TestCase):
     def test_every_lesson_has_text_typable_with_learned_keys(self):
-        for lang, units in lessons.UNITS.items():
+        for lang in lessons.UNITS:
+            units = lessons.all_units(lang)
             for lesson in lessons.curriculum(lang)["lessons"]:
                 n, unit = lesson["n"], lesson["unit"]
                 text = lessons.lesson_text(lang, n, seed=n)
@@ -100,8 +101,8 @@ class LessonCurriculumTests(TestCase):
                 if lesson["kind"] == "game":
                     self.assertEqual(len(text.split(" ")), lessons.GAME_ITEMS)
                 self.assertGreaterEqual(len(text), 20, (lang, n))
-                if units[unit] == "*":
-                    continue  # yakuniy bo'lim: bosh harflar va tinish belgilari
+                if units[unit] == "*" or lessons.is_speed_unit(units[unit]):
+                    continue  # bosh harflar, tinish belgilari va tezlik bosqichlari: hamma tugmalar
                 keys = lessons.learned_keys(lang, unit) | {" "}
                 self.assertTrue(set(text) <= keys, (lang, n, set(text) - keys))
 
@@ -127,6 +128,19 @@ class LessonCurriculumTests(TestCase):
         self.assertEqual(lessons.stars_for(10, 9, 100, min_accuracy=80), 0)
         self.assertEqual(lessons.stars_for(10, 10, 82, min_accuracy=80), 1)
         self.assertTrue(all(l["require_speed"] for l in lessons.curriculum("uz")["lessons"] if l["target"]))
+
+    def test_speed_stages_lead_to_fifty_wpm(self):
+        for lang in ("uz", "ru", "en"):
+            course = lessons.curriculum(lang)["lessons"]
+            typing = [l for l in course if l["target"]]
+            self.assertEqual(typing[-1]["target"], 50)
+            self.assertEqual(typing[-1]["kind"], "test")
+            speed = [l for l in course if l["kind"] in ("fastwords", "text", "test")]
+            self.assertTrue(speed)
+            for l in speed:
+                text = lessons.lesson_text(lang, l["n"], seed=3)
+                self.assertGreaterEqual(len(text), 60)
+                self.assertLessEqual(len(text), 400)  # progress API shuncha belgigacha qabul qiladi
 
     def test_public_endpoints(self):
         data = self.client.get("/api/lessons/?lang=ru").json()

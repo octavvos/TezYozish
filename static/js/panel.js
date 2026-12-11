@@ -16,6 +16,9 @@
     caps: "Bosh harflar",
     punct: "Tinish belgilari",
     final: "Yakuniy matn",
+    fastwords: "Tez so'zlar",
+    text: "Matn",
+    test: "Tezlik sinovi",
   };
   const STATE = {
     intro: "ko'rsatmani ko'rmoqda",
