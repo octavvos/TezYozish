@@ -1,4 +1,4 @@
-/* Poyga lobbisi: poyga yaratish, kod bilan yoki ro'yxatdan qo'shilish */
+/* Poyga lobbisi: poyga yaratish va ochiq poygalar ro'yxatidan qo'shilish */
 (async () => {
   const $ = (id) => document.getElementById(id);
   const els = {
@@ -9,8 +9,6 @@
     category: $("createCategory"),
     max: $("createMax"),
     createBtn: $("createBtn"),
-    code: $("joinCode"),
-    joinBtn: $("joinBtn"),
     list: $("raceList"),
     empty: $("raceEmpty"),
     openSection: $("openSection"),
@@ -125,10 +123,6 @@
 
   if (loggedIn) {
     els.createBtn.addEventListener("click", createRace);
-    els.joinBtn.addEventListener("click", () => joinRace(els.code.value));
-    els.code.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") joinRace(els.code.value);
-    });
   }
   document.addEventListener("langchange", () => renderRaces(lastRaces));
 
