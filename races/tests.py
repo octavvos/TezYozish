@@ -87,6 +87,28 @@ class RaceFlowTests(TestCase):
         self.assertEqual(response.json()["status"], "finished")
         self.assertEqual(TypingSession.objects.filter(mode="race", user=self.host).count(), 1)
 
+    def test_others_get_45_seconds_after_the_first_finish(self):
+        code = self.create_race()
+        self.client.force_login(self.guest)
+        post_json(self.client, f"/api/races/{code}/join/")
+        self.client.force_login(self.host)
+        post_json(self.client, f"/api/races/{code}/start/")
+        race = Race.objects.get(code=code)
+        race.started_at = timezone.now() - timedelta(seconds=10)
+        race.save(update_fields=["started_at"])
+
+        body = post_json(self.client, f"/api/races/{code}/progress/", {"correct": 11, "errors": 0}).json()
+        self.assertEqual(body["status"], "running")  # mehmon hali yozmoqda
+        ends_at = timezone.datetime.fromisoformat(body["ends_at"])
+        finished_at = RaceParticipant.objects.get(race=race, user=self.host).finished_at
+        self.assertAlmostEqual((ends_at - finished_at).total_seconds(), 45, delta=1)
+
+        # 45 soniya o'tdi: poyga tugaydi, mehmonning yozgani saqlanadi
+        RaceParticipant.objects.filter(race=race, user=self.host).update(finished_at=timezone.now() - timedelta(seconds=46))
+        self.client.force_login(self.guest)
+        self.assertEqual(self.client.get(f"/api/races/{code}/").json()["status"], "finished")
+        self.assertTrue(RaceParticipant.objects.get(race=race, user=self.guest).saved)
+
     def test_list_shows_waiting_full_and_running_races(self):
         code = self.create_race()
         self.client.force_login(self.guest)

@@ -9,7 +9,7 @@
   </div>
 
   <div id="roomBody" class="room-layout hidden">
-    <section class="card">
+    <section class="card room-main">
       <div class="room-head">
         <div class="row" style="gap: 12px;">
           <span id="roomCode" class="code-badge">{{ race_code }}</span>
@@ -19,6 +19,7 @@
           <button id="startBtn" class="btn btn-primary hidden" type="button" data-i18n="btn_start_race">Poygani boshlash</button>
           <button id="leaveBtn" class="btn btn-ghost hidden" type="button" data-i18n="btn_leave">Chiqish</button>
           <button id="soundToggle" class="icon-btn" type="button">🔊</button>
+          <button id="fullBtn" class="icon-btn" type="button" data-i18n-aria="room_fullscreen" aria-label="Full screen" title="">⛶</button>
         </div>
       </div>
 
@@ -37,14 +38,21 @@
         <div id="countdownNum" class="countdown">3</div>
       </div>
 
+      <div id="graceBanner" class="race-grace hidden" role="status"></div>
+
       <div id="raceTrack" class="race-track" aria-label="Race track"></div>
 
       <div id="racePanel" class="hidden">
-        <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
-          <strong id="raceTitle"></strong>
-          <span id="raceTimer" class="pill"></span>
+        <div class="race-hud">
+          <strong id="raceTitle" class="race-title"></strong>
+          <div class="race-hud-stats">
+            <span><small data-i18n="stat_speed">Tezlik</small><b id="hudWpm">0</b></span>
+            <span><small data-i18n="stat_accuracy">Aniqlik</small><b id="hudAcc">100%</b></span>
+            <span><small data-i18n="room_place">O'rin</small><b id="hudPlace">—</b></span>
+            <span id="raceTimer" class="race-timer"></span>
+          </div>
         </div>
-        <div id="raceDisplay" class="text-display"></div>
+        <div id="raceDisplay" class="text-display race-text"></div>
         <input id="raceInput" class="input type-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
       </div>
 
@@ -59,7 +67,7 @@
       </div>
     </section>
 
-    <aside class="card">
+    <aside class="card room-side">
       <h2 data-i18n="room_players">Ishtirokchilar</h2>
       <div id="playerList"></div>
     </aside>

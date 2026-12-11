@@ -866,6 +866,9 @@ button, input, select { font: inherit; }
   text-underline-offset: 5px;
 }
 .text-display span:not(.ok):not(.bad):not(.cur) { color: var(--faint); }
+/* Hozir yozilayotgan so'z */
+.text-display span.word:not(.ok):not(.bad) { color: var(--text); }
+.text-display span.word { box-shadow: inset 0 -2px 0 rgba(124, 92, 255, 0.45); border-radius: 0; }
 
 /* Nur sochuvchi kursor — joriy belgining chap tomonida */
 .text-display .cur { color: var(--text); background: rgba(124, 92, 255, 0.16); }
@@ -1782,7 +1785,7 @@ kbd {
 
 .lane-road {
   position: relative;
-  height: 26px;
+  height: var(--lane-h, 26px);
   border-radius: 6px;
   background:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.5) 0 16px, transparent 16px 34px) 0 50% / 100% 2px no-repeat,
@@ -1807,9 +1810,12 @@ kbd {
   opacity: 0.9;
 }
 
+.race-track { --lane-h: 26px; --car-w: calc(var(--lane-h) * 1.95); }
+.car svg { display: block; width: var(--car-w); height: auto; }
 .car {
   position: absolute;
-  top: 3px;
+  top: 50%;
+  margin-top: calc(var(--car-w) * -0.22);
   left: 0;
   line-height: 0;
   transition: left 0.6s var(--ease);
@@ -2171,3 +2177,91 @@ table.results.compact td:nth-child(2) { max-width: 130px; overflow: hidden; text
 }
 .pw-eye:hover, .pw-eye[aria-pressed="true"] { color: var(--primary); background: var(--surface-strong); }
 .pw-eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Poyga: katta ekran va qulay yozish ---------- */
+.room-main { position: relative; }
+.race-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.race-title { font-size: 0.95rem; color: var(--muted); }
+.race-hud-stats { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.race-hud-stats > span:not(.race-timer) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 78px;
+  padding: 5px 12px;
+  border-radius: 12px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+}
+.race-hud-stats small { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.race-hud-stats b { font-family: var(--font-mono); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.race-timer { font-family: var(--font-mono); font-size: 1.35rem; font-weight: 800; padding: 6px 14px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.race-timer:empty { display: none; }
+.race-timer.urgent { color: #fff; background: var(--bad); border-color: transparent; animation: pulse 1s infinite; }
+
+.race-text {
+  font-size: clamp(1.2rem, 2.1vw, 1.6rem);
+  line-height: 2.1;
+  min-height: 0;
+  max-height: calc(2.1em * 4 + 8px); /* aniq 4 qator */
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 4px 18px;
+  border-radius: 16px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+}
+.race-text::-webkit-scrollbar { display: none; }
+
+.race-grace {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #1f1300;
+  background: linear-gradient(90deg, #ffc53d, #ff9f43);
+  box-shadow: 0 10px 30px -12px rgba(255, 159, 67, 0.8);
+}
+.race-grace-bar { display: block; height: 6px; border-radius: 99px; background: rgba(0, 0, 0, 0.18); overflow: hidden; }
+.race-grace-bar i { display: block; height: 100%; background: #1f1300; border-radius: inherit; transition: width 0.25s linear; }
+
+.lane-wpm { white-space: nowrap; }
+.lane-wpm b { color: #ffc53d; }
+
+/* Poyga paytida: sahifa kengayadi, trassa va matn katta, ro'yxat pastga tushadi */
+body.race-wide .container { max-width: 1600px; }
+/* Poyga paytida sarlavha trassani yopmasin */
+body.race-wide .topbar { position: relative; top: 0; }
+#roomRoot.racing .room-layout { grid-template-columns: minmax(0, 1fr); }
+#roomRoot.racing .room-side { display: none; }
+#roomRoot.racing .race-track { padding: 16px 16px 16px 12px; gap: 8px; }
+#roomRoot.racing .lane { grid-template-columns: minmax(80px, 150px) minmax(0, 1fr) 96px; }
+#roomRoot.racing .lane-name { font-size: 0.95rem; }
+#roomRoot.racing .lane-wpm { font-size: 0.85rem; }
+#roomRoot.racing .type-input { font-size: 1.2rem; padding: 16px 18px; }
+
+/* To'liq ekran */
+#roomBody.is-full { background: var(--bg); padding: 22px; overflow-y: auto; display: block; }
+#roomBody.is-full .room-main { min-height: calc(100vh - 44px); }
+#roomBody.is-full .room-side { display: none; }
+
+@media (max-width: 640px) {
+  /* Telefonda ism va tezlik yo'l ustida, yo'l esa butun kenglikda */
+  .lane, #roomRoot.racing .lane { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .lane-name { grid-column: 1; grid-row: 1; }
+  .lane-wpm { grid-column: 2; grid-row: 1; }
+  .lane-road { grid-column: 1 / -1; grid-row: 2; }
+  .race-hud-stats > span:not(.race-timer) { min-width: 64px; padding: 4px 8px; }
+  .race-text { font-size: 1.1rem; }
+}

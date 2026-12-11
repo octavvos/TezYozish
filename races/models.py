@@ -10,6 +10,8 @@ from practice.models import LANG_CHOICES, TextSample, TypingSession, calculate_m
 
 RACE_COUNTDOWN_SECONDS = 3
 RACE_TIME_LIMIT_SECONDS = 180
+# Birinchi o'yinchi marraga yetgach qolganlarga shuncha vaqt beriladi, keyin poyga tugaydi
+FINISH_GRACE_SECONDS = 45
 MIN_PLAYERS_TO_START = 2
 MAX_PLAYERS = 15
 # 300 so'z/daqiqa = 25 belgi/soniya. Bundan tezi inson uchun imkonsiz — aldash deb hisoblanadi.
@@ -54,6 +56,17 @@ class Race(models.Model):
     def is_full(self):
         return self.participants.count() >= self.max_players
 
+    def deadline(self, participants=None):
+        """Poyga tugaydigan vaqt: umumiy vaqt chegarasi yoki birinchi finishdan keyin FINISH_GRACE_SECONDS."""
+        if self.started_at is None:
+            return None
+        end = self.started_at + timedelta(seconds=RACE_TIME_LIMIT_SECONDS)
+        participants = participants if participants is not None else list(self.participants.all())
+        finishes = [p.finished_at for p in participants if p.finished_at]
+        if finishes:
+            end = min(end, min(finishes) + timedelta(seconds=FINISH_GRACE_SECONDS))
+        return end
+
     def settle(self, now=None):
         """
         Poyga vaqti tugagan yoki hamma finish qilgan bo'lsa, poygani yakunlaydi
@@ -62,8 +75,8 @@ class Race(models.Model):
         if self.status != "running" or self.started_at is None:
             return
         now = now or timezone.now()
-        time_limit = self.started_at + timedelta(seconds=RACE_TIME_LIMIT_SECONDS)
         participants = list(self.participants.select_related("user"))
+        time_limit = self.deadline(participants)
         all_finished = all(p.finished_at for p in participants)
         if not all_finished and now < time_limit:
             return

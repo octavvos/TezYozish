@@ -27,6 +27,11 @@
     resultList: $("resultList"),
     playerList: $("playerList"),
     track: $("raceTrack"),
+    grace: $("graceBanner"),
+    fullBtn: $("fullBtn"),
+    hudWpm: $("hudWpm"),
+    hudAcc: $("hudAcc"),
+    hudPlace: $("hudPlace"),
   };
 
   /* 15 ta o'yinchi uchun bir-biridan farq qiladigan mashina ranglari */
@@ -38,7 +43,7 @@
 
   function carSvg(color) {
     return (
-      '<svg viewBox="0 0 64 28" width="46" height="20" aria-hidden="true">' +
+      '<svg viewBox="0 0 64 28" aria-hidden="true">' +
       '<path d="M4 18 L8 10 Q10 7 14 7 L34 7 Q38 7 41 10 L47 15 L58 16 Q62 17 62 21 L62 22 L2 22 L2 20 Q2 18 4 18 Z" fill="' + color + '"/>' +
       '<path d="M15 9 L30 9 L30 15 L11 15 Z M33 9 L36 9 Q38 9 40 11 L44 15 L33 15 Z" fill="rgba(255,255,255,0.75)"/>' +
       '<circle cx="15" cy="22" r="5" fill="#111827"/><circle cx="15" cy="22" r="2" fill="#9ca3af"/>' +
@@ -62,6 +67,7 @@
   let socket = null;
   let socketLive = false;
   let reconnectDelay = 1000;
+  let lastSettleAsk = 0;
 
   const POLL_FAST = 900; // WebSocket ishlamasa
   const POLL_SLOW = 5000; // WebSocket ishlasa — faqat zaxira
@@ -122,7 +128,11 @@
       engine = new TypingEngine(race.text, {
         display: els.raceDisplay,
         input: els.raceInput,
-        onChange: () => queueProgress(false),
+        onChange: () => {
+          queueProgress(false);
+          followCursor();
+          updateHud();
+        },
         onFinish: () => queueProgress(true),
       });
       engine.setEnabled(false);
@@ -143,6 +153,11 @@
   function renderTrack() {
     const total = race.total_chars;
     const lanes = race.participants;
+    // Ishtirokchi kam bo'lsa yo'laklar va mashinalar kattaroq
+    // Tor ekranda (telefon) mashina yo'lga sig'ishi uchun balandlik eniga qarab ham cheklanadi
+    const width = els.track.clientWidth || 800;
+    const laneH = Math.round(Math.max(26, Math.min(62, 460 / Math.max(lanes.length, 1), width / 9)));
+    els.track.style.setProperty("--lane-h", laneH + "px");
     // Bo'lak (lane) elementlarini qayta ishlatamiz, shunda mashinalar silliq harakatlanadi
     const existing = new Map([...els.track.querySelectorAll(".lane")].map((el) => [el.dataset.id, el]));
     const keep = new Set();
@@ -168,15 +183,62 @@
       lane.classList.toggle("done", Boolean(p.finished));
       lane.querySelector(".lane-name").textContent = p.username + (p.is_me ? " ★" : "");
       lane.querySelector(".lane-name").style.color = colorFor(p);
-      lane.querySelector(".car").style.left = "calc((100% - 46px) * " + (percent / 100).toFixed(4) + ")";
+      lane.querySelector(".car").style.left = "calc((100% - var(--car-w)) * " + (percent / 100).toFixed(4) + ")";
       const wpmEl = lane.querySelector(".lane-wpm");
-      if (p.finished) wpmEl.textContent = "#" + p.position;
-      else wpmEl.textContent = race.status === "waiting" ? "" : Math.round(percent) + "%";
+      if (p.finished) wpmEl.innerHTML = "<b>#" + p.position + "</b> " + Math.round(p.wpm);
+      else wpmEl.textContent = race.status === "waiting" ? "" : liveWpm(p) + " · " + Math.round(percent) + "%";
     });
 
     existing.forEach((el, id) => {
       if (!keep.has(id)) el.remove();
     });
+  }
+
+  // Boshqa o'yinchining hozirgi tezligi (so'z/daq): yozgan belgilar / o'tgan vaqt
+  function liveWpm(p) {
+    const started = startedMs();
+    const ms = serverNow() - started;
+    if (!started || ms < 1500) return 0;
+    return Math.round(p.correct / 5 / (ms / 60000));
+  }
+
+  // Yozilayotgan qator doim ko'rinib tursin: matn oynasi kursor bilan birga suriladi
+  function followCursor() {
+    const cur = els.raceDisplay.querySelector(".cur");
+    if (!cur) return;
+    const box = els.raceDisplay;
+    const line = parseFloat(getComputedStyle(box).lineHeight) || 40;
+    // Kursor qaysi qatorda — oyna doim butun qatorlarga suriladi, shunda yarim qator ko'rinmaydi
+    const row = Math.floor((cur.offsetTop - box.offsetTop - box.clientTop) / line);
+    const target = Math.max(0, (row - 1) * line);
+    if (Math.abs(box.scrollTop - target) > 2) box.scrollTo({ top: target, behavior: "smooth" });
+  }
+
+  function myPlace() {
+    const mine = me();
+    if (!mine) return null;
+    return sortPlayers(race.participants).indexOf(mine) + 1;
+  }
+
+  function updateHud() {
+    if (!engine || !race) return;
+    const mine = me();
+    const started = startedMs();
+    const live = race.status === "running" && serverNow() >= started;
+    let wpm = 0;
+    let acc = 100;
+    if (mine && mine.finished) {
+      wpm = mine.wpm;
+      acc = mine.accuracy;
+    } else if (live) {
+      const m = liveMetrics(engine.correct, engine.errors, (serverNow() - started) / 1000);
+      wpm = Math.round(m.wpm);
+      acc = engine.correct + engine.errors ? Math.round(m.accuracy) : 100;
+    }
+    els.hudWpm.textContent = wpm;
+    els.hudAcc.textContent = acc + "%";
+    const place = myPlace();
+    els.hudPlace.textContent = place && race.status !== "waiting" ? place + " / " + race.participants.length : "—";
   }
 
   /* ---------- Progress yuborish ---------- */
@@ -347,14 +409,42 @@
       }
     }
 
+    const endsAt = race.ends_at ? new Date(race.ends_at).getTime() : started + race.time_limit * 1000;
+    const remaining = Math.max(0, (endsAt - now) / 1000);
     if (race.status === "running" && live) {
-      const remaining = (started + race.time_limit * 1000 - now) / 1000;
-      els.raceTimer.textContent = t("room_time_left", { t: TZ.formatTime(remaining) });
+      els.raceTimer.textContent = "⏱ " + TZ.formatTime(remaining);
+      els.raceTimer.classList.toggle("urgent", remaining <= 15);
     } else if (race.status === "waiting") {
       els.raceTimer.textContent = statusLabel("waiting");
     } else {
       els.raceTimer.textContent = "";
     }
+
+    // Birinchi mashina marraga yetdi: qolganlarga 45 soniya
+    const leader = race.participants.find((p) => p.finished && p.position === 1);
+    const graceOn = race.status === "running" && live && Boolean(leader);
+    els.grace.classList.toggle("hidden", !graceOn);
+    if (graceOn) {
+      const timeText = TZ.formatTime(remaining);
+      els.grace.innerHTML =
+        "🏁 " +
+        TZ.escapeHtml(
+          mine && mine.finished ? t("room_grace_me", { t: timeText }) : t("room_grace", { name: leader.username, t: timeText })
+        ) +
+        '<span class="race-grace-bar"><i style="width:' +
+        Math.min(100, (remaining / (race.finish_grace || 45)) * 100).toFixed(1) +
+        '%"></i></span>';
+    }
+    // Vaqt tugagach serverdan yakuniy holatni so'raymiz (u poygani yopadi)
+    if (race.status === "running" && live && remaining <= 0 && now - lastSettleAsk > 2000) {
+      lastSettleAsk = now;
+      fetchState();
+    }
+
+    const racing = Boolean(mine) && race.status === "running";
+    document.body.classList.toggle("race-wide", racing);
+    root.classList.toggle("racing", racing);
+    updateHud();
 
     const canType = Boolean(mine) && live && !(mine && mine.finished);
     if (canType && engine.input.disabled && !engine.done) {
@@ -427,6 +517,29 @@
   }
 
   /* ---------- Ishga tushirish ---------- */
+
+  /* To'liq ekran: sarlavha va boshqa narsalar yashirinadi, poyga butun ekranni egallaydi */
+  function syncFullBtn() {
+    const on = Boolean(document.fullscreenElement);
+    els.fullBtn.textContent = on ? "🗗" : "⛶";
+    els.fullBtn.title = t("room_fullscreen");
+    els.body.classList.toggle("is-full", on);
+  }
+  if (document.documentElement.requestFullscreen) {
+    els.fullBtn.addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await els.body.requestFullscreen();
+      } catch (e) {
+        /* brauzer ruxsat bermasa — oddiy rejimda qolamiz */
+      }
+      if (engine) engine.focus();
+    });
+    document.addEventListener("fullscreenchange", syncFullBtn);
+    syncFullBtn();
+  } else {
+    els.fullBtn.classList.add("hidden");
+  }
 
   els.startBtn.addEventListener("click", () => runAction("start", "POST"));
   els.leaveBtn.addEventListener("click", () => runAction("leave", "POST"));

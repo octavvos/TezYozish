@@ -79,14 +79,19 @@ class TypingEngine {
   render() {
     const value = this.input.value;
     const parts = [];
+    // Hozir yozilayotgan so'z ajratib ko'rsatiladi — ko'z qayerga qarashni darhol topadi
+    const pos = Math.min(value.length, this.text.length);
+    const wordStart = this.text.lastIndexOf(" ", pos - 1) + 1;
+    let wordEnd = this.text.indexOf(" ", pos);
+    if (wordEnd < 0) wordEnd = this.text.length;
     for (let i = 0; i < this.text.length; i += 1) {
-      let cls = "";
+      let cls = i >= wordStart && i < wordEnd ? "word " : "";
       if (i < value.length) {
-        cls = value[i] === this.text[i] ? "ok" : "bad";
+        cls += value[i] === this.text[i] ? "ok" : "bad";
       } else if (i === value.length) {
-        cls = "cur";
+        cls += "cur";
       }
-      parts.push('<span class="' + cls + '">' + TZ.escapeHtml(this.text[i]) + "</span>");
+      parts.push('<span class="' + cls.trim() + '">' + TZ.escapeHtml(this.text[i]) + "</span>");
     }
     this.display.innerHTML = parts.join("");
   }

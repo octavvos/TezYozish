@@ -12,6 +12,7 @@ from .models import (
     MAX_PLAYERS,
     MIN_PLAYERS_TO_START,
     RACE_COUNTDOWN_SECONDS,
+    FINISH_GRACE_SECONDS,
     RACE_TIME_LIMIT_SECONDS,
     Race,
     RaceParticipant,
@@ -70,6 +71,9 @@ def race_state(race, user, now):
         "started_at": race.started_at.isoformat() if race.started_at else None,
         "countdown_seconds": RACE_COUNTDOWN_SECONDS,
         "time_limit": RACE_TIME_LIMIT_SECONDS,
+        "finish_grace": FINISH_GRACE_SECONDS,
+        # Kimdir marraga yetgan bo'lsa — poyga tugaydigan aniq vaqt (aks holda umumiy chegara)
+        "ends_at": race.deadline(participants).isoformat() if race.started_at else None,
         "min_players": MIN_PLAYERS_TO_START,
         "participants": [
             participant_payload(p, total, user_id)
