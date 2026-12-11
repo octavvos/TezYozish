@@ -1190,6 +1190,7 @@ kbd {
 .ls-stage.focused { border-color: rgba(124, 92, 255, 0.6); box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.12); }
 .ls-hint { position: absolute; top: 8px; left: 26px; right: 16px; font-size: 0.78rem; color: var(--primary-2); font-weight: 600; margin: 0; }
 .ls-text {
+  overflow: hidden; /* faqat 2 qator ko'rinadi, JS oynani joriy qatorga suradi */
   font-family: var(--font-mono);
   font-size: clamp(1.15rem, 2.2vw, 1.55rem);
   line-height: 1.9;
@@ -1490,18 +1491,19 @@ kbd {
 
 /* Ekrandagi klaviatura */
 .ls-kb-wrap { margin-top: 16px; }
-.ls-kb { display: flex; flex-direction: column; gap: 5px; align-items: center; user-select: none; }
-.ls-kb-row { display: flex; gap: 5px; }
+/* --ku: klaviatura o'lchov birligi; ekran past bo'lsa JS uni kichraytiradi (hamma tugma mutanosib) */
+.ls-kb { display: flex; flex-direction: column; gap: calc(5 * var(--ku, 1px)); align-items: center; user-select: none; }
+.ls-kb-row { display: flex; gap: calc(5 * var(--ku, 1px)); }
 .ls-key {
   --fc: #9aa3c7;
   position: relative;
-  width: 42px;
-  height: 40px;
+  width: calc(42 * var(--ku, 1px));
+  height: calc(40 * var(--ku, 1px));
   display: grid;
   place-items: center;
-  border-radius: 9px;
+  border-radius: calc(9 * var(--ku, 1px));
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: calc(13.6 * var(--ku, 1px));
   font-weight: 700;
   color: var(--text);
   background: var(--surface-strong);
@@ -1511,13 +1513,13 @@ kbd {
 }
 .ls-key.num { opacity: 0.55; font-size: 0.75rem; }
 .ls-key.mod { font-family: var(--font); font-size: 0.7rem; color: var(--muted); }
-.ls-key.w15 { width: 64px; }
-.ls-key.w18 { width: 76px; }
-.ls-key.w2 { width: 82px; }
-.ls-key.w22 { width: 88px; }
-.ls-key.w24 { width: 100px; }
-.ls-key.w28 { width: 116px; }
-.ls-key.space { width: 300px; }
+.ls-key.w15 { width: calc(64 * var(--ku, 1px)); }
+.ls-key.w18 { width: calc(76 * var(--ku, 1px)); }
+.ls-key.w2 { width: calc(82 * var(--ku, 1px)); }
+.ls-key.w22 { width: calc(88 * var(--ku, 1px)); }
+.ls-key.w24 { width: calc(100 * var(--ku, 1px)); }
+.ls-key.w28 { width: calc(116 * var(--ku, 1px)); }
+.ls-key.space { width: calc(300 * var(--ku, 1px)); }
 .ls-key.bump::after {
   content: "";
   position: absolute;
@@ -1545,7 +1547,7 @@ kbd {
   --hand-fill: rgba(58, 64, 104, 0.62);
   --hand-line: rgba(196, 204, 255, 0.55);
   position: relative;
-  padding-bottom: 110px;
+  padding-bottom: calc(110 * var(--ku, 1px));
   overflow: hidden;
   border-radius: 0 0 18px 18px;
 }
@@ -2063,7 +2065,7 @@ table.results.compact td:nth-child(2) { max-width: 130px; overflow: hidden; text
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 70;
+  z-index: 80;
 }
 
 /* ===== Moslashuvchanlik ===== */
@@ -2206,29 +2208,27 @@ table.results.compact td:nth-child(2) { max-width: 130px; overflow: hidden; text
 .race-timer:empty { display: none; }
 .race-timer.urgent { color: #fff; background: var(--bad); border-color: transparent; animation: pulse 1s infinite; }
 
-/* Matn bitta qatorda: chap va o'ng cheti so'nadi, matn kursor bilan birga suriladi */
+/* Matndan 2 qator ko'rinadi: joriy qator tepada, keyingisi ostida; yozgan sari keyingilari chiqadi */
 .race-line {
   position: relative;
-  overflow: hidden;
-  padding: 18px 0;
+  padding: 14px 22px;
   border-radius: 16px;
   background: var(--input-bg);
   border: 1px solid var(--border);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 88%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 88%, transparent 100%);
   cursor: text;
 }
 .race-text {
   position: relative;
-  display: inline-block;
+  display: block;
   min-height: 0;
-  padding: 0 24px;
-  font-size: clamp(1.45rem, 2.6vw, 2.1rem);
-  line-height: 1.5;
-  white-space: pre;
+  height: calc(1.75em * 2);
+  padding: 0;
+  overflow: hidden;
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+  line-height: 1.75;
+  white-space: pre-wrap;
   word-break: normal;
-  transition: transform 0.18s ease-out;
-  will-change: transform;
+  overflow-wrap: break-word;
 }
 
 .race-grace {
@@ -2277,7 +2277,8 @@ body.race-wide .topbar { position: relative; top: 0; }
   .lane-wpm { grid-column: 2; grid-row: 1; }
   .lane-road { grid-column: 1 / -1; grid-row: 2; }
   .race-hud-stats > span:not(.race-timer) { min-width: 64px; padding: 4px 8px; }
-  .race-text { font-size: 1.3rem; padding: 0 14px; }
+  .race-text { font-size: 1.15rem; }
+  .race-line { padding: 10px 14px; }
 }
 
 /* Poyga nomi */
@@ -2345,3 +2346,117 @@ body.race-wide .topbar { position: relative; top: 0; }
   .place-2 .podium-step { height: 82px; }
   .place-3 .podium-step { height: 62px; }
 }
+
+/* Dars ochiq: sahifa sarlavhasi va maslahat yashirinadi, hammasi bitta ekranga sig'adi */
+body.ls-in-lesson .container { padding-top: 14px; padding-bottom: 14px; }
+body.ls-in-lesson .lessons-head,
+body.ls-in-lesson .ls-tip { display: none; }
+body.ls-in-lesson .ls-main { padding: 14px 20px 10px; }
+body.ls-in-lesson .ls-back { margin-bottom: 8px; padding-top: 5px; padding-bottom: 5px; }
+body.ls-in-lesson .ls-lesson-head { margin-bottom: 10px; }
+body.ls-in-lesson .ls-hud { margin-bottom: 10px; }
+body.ls-in-lesson .ls-hud > div { padding: 5px 12px; }
+body.ls-in-lesson .ls-stage { min-height: 0; padding: 24px 26px 14px; }
+body.ls-in-lesson .ls-stage.gaming { min-height: 340px; padding: 0; }
+body.ls-in-lesson .ls-stage.show-result { min-height: 330px; }
+body.ls-in-lesson .ls-kb-wrap { margin-top: 10px; }
+body.ls-in-lesson .ls-finger { margin-top: 2px; }
+
+/* ---------- Marraga yetganda: g'olib oynasi ---------- */
+.win-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 213, 74, 0.28), rgba(6, 8, 20, 0.6) 60%);
+  backdrop-filter: blur(3px);
+  animation: win-fade 0.35s ease-out both;
+  cursor: pointer;
+}
+.win-overlay.out { animation: win-fade 0.35s ease-in reverse both; }
+@keyframes win-fade { from { opacity: 0; } }
+.win-card {
+  position: relative;
+  min-width: min(420px, 92vw);
+  padding: 34px 40px 30px;
+  border-radius: 28px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(160deg, #2a1f5e, #14112f);
+  border: 2px solid rgba(255, 213, 74, 0.7);
+  box-shadow: 0 0 0 6px rgba(255, 213, 74, 0.15), 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 80px rgba(255, 197, 61, 0.45);
+  overflow: hidden;
+  animation: win-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.win-overlay.place-2 .win-card { border-color: rgba(214, 222, 236, 0.8); box-shadow: 0 0 0 6px rgba(214, 222, 236, 0.14), 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 70px rgba(214, 222, 236, 0.35); }
+.win-overlay.place-3 .win-card { border-color: rgba(240, 164, 106, 0.8); box-shadow: 0 0 0 6px rgba(240, 164, 106, 0.14), 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 70px rgba(240, 164, 106, 0.35); }
+.win-overlay.place-x .win-card { border-color: rgba(124, 92, 255, 0.7); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 60px rgba(124, 92, 255, 0.4); }
+@keyframes win-pop { from { opacity: 0; transform: scale(0.6) translateY(30px); } }
+/* Orqada aylanib turuvchi oltin nurlar */
+.win-rays {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 640px;
+  height: 640px;
+  margin: -320px 0 0 -320px;
+  background: repeating-conic-gradient(rgba(255, 213, 74, 0.22) 0 9deg, transparent 9deg 22deg);
+  -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 60%);
+  mask-image: radial-gradient(circle, #000 15%, transparent 60%);
+  animation: win-spin 14s linear infinite;
+  pointer-events: none;
+}
+.win-overlay:not(.place-1) .win-rays { opacity: 0.45; }
+@keyframes win-spin { to { transform: rotate(360deg); } }
+.win-icon { position: relative; font-size: 5.5rem; line-height: 1.1; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45)); animation: medal-bob 2.2s ease-in-out infinite; }
+.win-title {
+  position: relative;
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 800;
+  background: linear-gradient(90deg, #fff3b0, #ffd54a, #f59e0b, #ffd54a, #fff3b0);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: win-shine 2.4s linear infinite;
+}
+.win-overlay.place-x .win-title { background-image: linear-gradient(90deg, #fff, #c4b5ff, #fff); }
+@keyframes win-shine { to { background-position: -200% 0; } }
+.win-sub { position: relative; margin-top: 8px; font-size: 1.05rem; color: rgba(255, 255, 255, 0.8); font-weight: 600; }
+
+/* Shohsupa: 1-o'rin ortida nur, zinapoyalarda yaltirash */
+.podium-place.place-1 { position: relative; }
+.podium-place.place-1::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  width: 260px;
+  height: 260px;
+  margin-left: -130px;
+  z-index: -1;
+  background: repeating-conic-gradient(rgba(255, 197, 61, 0.28) 0 10deg, transparent 10deg 24deg);
+  -webkit-mask-image: radial-gradient(circle, #000 10%, transparent 62%);
+  mask-image: radial-gradient(circle, #000 10%, transparent 62%);
+  animation: win-spin 16s linear infinite;
+  pointer-events: none;
+}
+.podium { position: relative; isolation: isolate; }
+.podium-step { position: relative; overflow: hidden; }
+.podium-step::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: step-shine 3.2s ease-in-out infinite;
+}
+.place-2 .podium-step::after { animation-delay: 0.6s; }
+.place-3 .podium-step::after { animation-delay: 1.2s; }
+@keyframes step-shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }

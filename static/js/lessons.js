@@ -567,6 +567,56 @@
     els.text.innerHTML = html + "</span>";
     els.text.classList.toggle("tiles", Boolean(current && current.tiles));
     run.spans = Array.from(els.text.querySelectorAll(".w > span"));
+    measureRows();
+    followLine();
+  }
+
+  /* Matndan faqat 2 qator ko'rinadi: joriy qator tepada, keyingisi ostida.
+     Qator tugagach oyna keyingi qatorga suriladi. */
+  let rowTops = [];
+  function measureRows() {
+    els.text.style.height = "";
+    els.text.scrollTop = 0;
+    const words = Array.from(els.text.querySelectorAll(".w"));
+    const tops = [...new Set(words.map((w) => w.offsetTop))].sort((a, b) => a - b);
+    rowTops = tops;
+    if (tops.length > 2) {
+      const step = tops[1] - tops[0];
+      els.text.style.height = Math.ceil(step * 2) + "px";
+    }
+  }
+
+  function followLine() {
+    if (!run || !run.spans || rowTops.length <= 2) return;
+    const span = run.spans[Math.min(run.idx, run.spans.length - 1)];
+    const word = span && span.parentElement;
+    if (!word) return;
+    const row = Math.max(0, Math.min(rowTops.indexOf(word.offsetTop), rowTops.length - 2));
+    const top = rowTops[row] - rowTops[0];
+    if (Math.abs(els.text.scrollTop - top) > 1) els.text.scrollTo({ top, behavior: "smooth" });
+  }
+
+  /* Dars butun ekranga sig'ishi uchun klaviaturani (--ku) kichraytiramiz */
+  function fitScreen() {
+    if (els.lessonView.classList.contains("hidden")) return;
+    const wrap = els.kb.parentElement;
+    wrap.style.setProperty("--ku", "1px");
+    // Ikki marta: birinchi taxmindan keyin qolgan ortiqcha joyni ham olib tashlaymiz
+    let scale = 1;
+    for (let pass = 0; pass < 3; pass++) {
+      // Kontentning (main) haqiqiy pastki cheti bo'yicha o'lchaymiz
+      const main = document.querySelector("main");
+      const over = main.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+      if (over <= 0 || scale <= 0.6) break;
+      const h = wrap.offsetHeight;
+      scale = Math.max(0.6, scale * ((h - over - 4) / h));
+      wrap.style.setProperty("--ku", scale.toFixed(3) + "px");
+    }
+    layoutHands();
+    if (run && run.spans) {
+      measureRows();
+      followLine();
+    }
   }
 
   function updateChar(i) {
@@ -606,6 +656,7 @@
     run = null;
     els.input.blur();
     els.lessonView.classList.add("hidden");
+    document.body.classList.remove("ls-in-lesson");
     els.mapView.classList.remove("hidden");
     if (push !== false) setHash("");
     renderMap();
@@ -646,6 +697,7 @@
     const wasHidden = els.lessonView.classList.contains("hidden");
     els.mapView.classList.add("hidden");
     els.lessonView.classList.remove("hidden");
+    document.body.classList.add("ls-in-lesson");
     if (push !== false) setHash(`#${lang}-${n + 1}`);
     if (wasHidden) {
       layoutHands();
@@ -659,6 +711,7 @@
     stopModes();
     if (current.kind === "intro") {
       startIntro(current);
+      requestAnimationFrame(fitScreen);
       return;
     }
     els.text.innerHTML = '<span class="muted">…</span>';
@@ -673,6 +726,7 @@
     if (!current || current.n !== n) return; // foydalanuvchi boshqa darsga o'tib ketdi
     if (current.kind === "game") startGame(text.split(" "));
     else startRun(text);
+    requestAnimationFrame(fitScreen);
   }
 
   function startRun(text) {
@@ -730,6 +784,7 @@
       run.idx += 1;
       updateChar(run.idx - 1);
       updateChar(run.idx);
+      followLine();
       if (run.idx >= run.text.length) {
         finish();
         return;
@@ -1373,7 +1428,7 @@
 
   async function init() {
     if (window.ResizeObserver) new ResizeObserver(layoutHands).observe(els.kb.parentElement);
-    window.addEventListener("resize", layoutHands);
+    window.addEventListener("resize", fitScreen);
     const user = await TZ.ready();
     authed = Boolean(user && user.authenticated);
     let saved = null;

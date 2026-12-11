@@ -211,13 +211,16 @@
     return Math.round(p.correct / 5 / (ms / 60000));
   }
 
-  // Matn bitta qatorda: kursor doim chap tomondan taxminan uchdan birida turadi, matn o'zi suriladi
+  // Matndan 2 qator ko'rinadi: kursor turgan qator doim tepada, keyingi qator ostida
   function followCursor() {
-    const cur = els.raceDisplay.querySelector(".cur");
-    const lineWidth = els.line.clientWidth;
-    const x = cur ? cur.offsetLeft : els.raceDisplay.scrollWidth;
-    const shift = Math.min(0, lineWidth * 0.32 - x);
-    els.raceDisplay.style.transform = "translateX(" + shift + "px)";
+    const box = els.raceDisplay;
+    const cur = box.querySelector(".cur");
+    if (!cur) return;
+    const line = parseFloat(getComputedStyle(box).lineHeight) || 40;
+    const row = Math.floor(cur.offsetTop / line);
+    const maxRow = Math.max(0, Math.round(box.scrollHeight / line) - 2);
+    const top = Math.min(row, maxRow) * line;
+    if (Math.abs(box.scrollTop - top) > 1) box.scrollTo({ top, behavior: "smooth" });
   }
 
   function myPlace() {
@@ -337,7 +340,10 @@
 
     els.racePanel.classList.toggle("hidden", finished);
     els.finishPanel.classList.toggle("hidden", !finished);
-    if (finished) renderResults();
+    if (finished) {
+      renderResults();
+      celebratePodium();
+    }
     els.raceInput.placeholder = mine ? t("type_here") : "";
   }
 
@@ -439,9 +445,7 @@
     if (soundReady && !finishSoundPlayed && mine && (mine.finished || race.status === "finished")) {
       finishSoundPlayed = true;
       Sound.play(mine.finished ? "finish" : "lose");
-      if (mine.finished && mine.position && mine.position <= 3) {
-        FX.confetti({ count: mine.position === 1 ? 200 : 110 });
-      }
+      if (mine.finished) showWin(mine);
     }
 
     const endsAt = race.ends_at ? new Date(race.ends_at).getTime() : started + race.time_limit * 1000;
@@ -488,6 +492,50 @@
     } else if (!canType) {
       engine.setEnabled(false);
     }
+  }
+
+  /* ---------- Tantana: marraga yetganda va poyga yakunida ---------- */
+  const GOLD = ["#ffd54a", "#ffc53d", "#f59e0b", "#fff3b0", "#ffe08a", "#ffffff"];
+  const MEDAL = { 1: "🏆", 2: "🥈", 3: "🥉" };
+
+  function showWin(p) {
+    const place = p.position || 0;
+    const top3 = place >= 1 && place <= 3;
+    const box = document.createElement("div");
+    box.className = "win-overlay place-" + (top3 ? place : "x");
+    box.innerHTML =
+      '<div class="win-card">' +
+      '<div class="win-rays"></div>' +
+      '<div class="win-icon">' + (MEDAL[place] || "🏁") + "</div>" +
+      '<div class="win-title">' +
+      TZ.escapeHtml(place === 1 ? t("room_win_1") : top3 ? t("room_win_n", { n: place }) : t("room_win_done", { n: place })) +
+      "</div>" +
+      '<div class="win-sub">' + TZ.escapeHtml(t("room_win_sub", { wpm: Math.round(p.wpm), acc: Math.round(p.accuracy) })) + "</div>" +
+      "</div>";
+    els.body.appendChild(box);
+    const close = () => {
+      box.classList.add("out");
+      setTimeout(() => box.remove(), 400);
+    };
+    box.addEventListener("click", close);
+    setTimeout(close, place === 1 ? 5200 : 3800);
+    if (place === 1) {
+      // G'olibga oltin zarlar: ikki yondan otiladi va tepadan yog'adi
+      FX.confetti({ count: 220, colors: GOLD });
+      setTimeout(() => FX.confetti({ count: 160, rain: true, colors: GOLD, duration: 5200 }), 250);
+      setTimeout(() => FX.confetti({ count: 140, colors: GOLD, spread: 1.2 }), 1200);
+    } else if (top3) {
+      FX.confetti({ count: 130 });
+      setTimeout(() => FX.confetti({ count: 90, rain: true, duration: 4200 }), 300);
+    }
+  }
+
+  // Poyga tugaganda shohsupa ochiladi — hammaga zarlar yog'adi
+  let podiumCelebrated = false;
+  function celebratePodium() {
+    if (podiumCelebrated || !soundReady) return;
+    podiumCelebrated = true;
+    setTimeout(() => FX.confetti({ count: 170, rain: true, colors: GOLD, duration: 5000 }), 600);
   }
 
   function stopPolling() {
