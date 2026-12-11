@@ -109,38 +109,33 @@ class RaceFlowTests(TestCase):
         self.assertEqual(self.client.get(f"/api/races/{code}/").json()["status"], "finished")
         self.assertTrue(RaceParticipant.objects.get(race=race, user=self.guest).saved)
 
-    def test_list_shows_waiting_full_and_running_races(self):
+    def test_races_are_not_listed_publicly(self):
         code = self.create_race()
+        # Boshqa foydalanuvchi va mehmon ro'yxatda hech narsa ko'rmaydi — faqat kod bilan qo'shiladi
         self.client.force_login(self.guest)
-        listing = self.client.get("/api/races/").json()["races"]
-        self.assertEqual([(r["code"], r["status"], r["is_full"]) for r in listing], [(code, "waiting", False)])
+        self.assertEqual(self.client.get("/api/races/").json()["races"], [])
+        self.client.logout()
+        self.assertEqual(self.client.get("/api/races/").json()["races"], [])
+        self.assertEqual(post_json(self.client, f"/api/races/{code}/join/").status_code, 401)
+        # Kod bilan qo'shilgach, u o'z poygasini ko'radi
+        self.client.force_login(self.guest)
+        self.assertEqual(post_json(self.client, f"/api/races/{code}/join/").status_code, 200)
+        self.assertEqual([r["code"] for r in self.client.get("/api/races/").json()["races"]], [code])
 
-        post_json(self.client, f"/api/races/{code}/join/")
         self.client.force_login(self.host)
         post_json(self.client, f"/api/races/{code}/start/")
-        listing = self.client.get("/api/races/").json()["races"]
-        self.assertEqual([(r["code"], r["status"]) for r in listing], [(code, "running")])
-
         # Boshlangan poygaga yangi o'yinchi qo'shila olmaydi
         late = User.objects.create_user("late", password="abc")
         self.client.force_login(late)
         self.assertEqual(post_json(self.client, f"/api/races/{code}/join/").status_code, 409)
 
-    def test_anonymous_user_sees_open_races(self):
-        code = self.create_race()
-        self.client.logout()
-        response = self.client.get("/api/races/")
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual([r["code"] for r in response.json()["races"]], [code])
-        self.assertEqual(post_json(self.client, f"/api/races/{code}/join/").status_code, 401)
-
-    def test_full_race_stays_listed(self):
+    def test_race_can_have_a_name(self):
         self.client.force_login(self.host)
-        code = post_json(self.client, "/api/races/", {"lang": "en", "category": "any", "max_players": 2}).json()["code"]
-        self.client.force_login(self.guest)
-        post_json(self.client, f"/api/races/{code}/join/")
-        listing = self.client.get("/api/races/").json()["races"]
-        self.assertEqual([(r["code"], r["is_full"]) for r in listing], [(code, True)])
+        body = post_json(
+            self.client, "/api/races/", {"lang": "en", "category": "any", "max_players": 4, "name": "  9-B   sinf  poygasi "}
+        ).json()
+        self.assertEqual(body["name"], "9-B sinf poygasi")
+        self.assertEqual(self.client.get(f"/api/races/{body['code']}/").json()["name"], "9-B sinf poygasi")
 
     def test_anonymous_user_cannot_create_race(self):
         response = post_json(self.client, "/api/races/", {"lang": "en", "category": "any", "max_players": 4})

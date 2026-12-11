@@ -5,6 +5,7 @@
     notice: $("loginNotice"),
     content: $("lobbyContent"),
     lang: $("createLang"),
+    name: $("createName"),
     category: $("createCategory"),
     max: $("createMax"),
     createBtn: $("createBtn"),
@@ -21,10 +22,8 @@
     els.content.classList.remove("hidden");
     els.lang.value = currentLang;
   } else {
-    // Kirmaganlar ham ochiq poygalarni ko'radi; qo'shilish uchun kirish so'raladi
+    // Kirmaganlar uchun faqat kirish taklifi: poygalar ro'yxati umuman yo'q
     els.notice.classList.remove("hidden");
-    els.notice.after(els.openSection);
-    els.openSection.style.marginTop = "18px";
   }
 
   function goToRoom(code) {
@@ -40,6 +39,7 @@
           lang: els.lang.value,
           category: els.category.value,
           max_players: Number(els.max.value),
+          name: els.name.value.trim(),
         },
       });
       goToRoom(race.code);
@@ -74,7 +74,7 @@
       item.className = "race-item";
       item.innerHTML =
         '<div class="meta">' +
-        '<div class="code">' + TZ.escapeHtml(race.code) + "</div>" +
+        '<div class="code">' + TZ.escapeHtml(race.code) + (race.name ? ' <span class="race-name">' + TZ.escapeHtml(race.name) + "</span>" : "") + "</div>" +
         '<div class="sub">' +
         TZ.escapeHtml(LANG_NAMES[race.lang] || race.lang) + " · " +
         TZ.escapeHtml(t("cat_" + race.category)) + " · " +
@@ -86,19 +86,11 @@
 
       const button = document.createElement("button");
       button.type = "button";
-      if (race.status !== "waiting") {
-        // Boshlangan poygaga qo'shilib bo'lmaydi
-        button.className = "btn btn-ghost btn-sm";
-        button.textContent = t("status_running");
-        button.disabled = true;
-      } else if (race.is_full) {
-        button.className = "btn btn-ghost btn-sm";
-        button.textContent = t("race_full_short");
-        button.disabled = true;
-      } else {
+      {
+        // Foydalanuvchi bu poygada allaqachon bor — xonaga qaytadi
         button.className = "btn btn-primary btn-sm";
-        button.textContent = t("btn_join");
-        button.addEventListener("click", () => joinRace(race.code));
+        button.textContent = t("btn_open_room");
+        button.addEventListener("click", () => goToRoom(race.code));
       }
       item.appendChild(button);
 
@@ -128,6 +120,8 @@
   }
   document.addEventListener("langchange", () => renderRaces(lastRaces));
 
-  loadRaces();
-  setInterval(loadRaces, 3000);
+  if (loggedIn) {
+    loadRaces();
+    setInterval(loadRaces, 5000);
+  }
 })();

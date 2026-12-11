@@ -2206,19 +2206,30 @@ table.results.compact td:nth-child(2) { max-width: 130px; overflow: hidden; text
 .race-timer:empty { display: none; }
 .race-timer.urgent { color: #fff; background: var(--bad); border-color: transparent; animation: pulse 1s infinite; }
 
-.race-text {
-  font-size: clamp(1.2rem, 2.1vw, 1.6rem);
-  line-height: 2.1;
-  min-height: 0;
-  max-height: calc(2.1em * 4 + 8px); /* aniq 4 qator */
-  overflow-y: auto;
-  scrollbar-width: none;
-  padding: 4px 18px;
+/* Matn bitta qatorda: chap va o'ng cheti so'nadi, matn kursor bilan birga suriladi */
+.race-line {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 0;
   border-radius: 16px;
   background: var(--input-bg);
   border: 1px solid var(--border);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 88%, transparent 100%);
+  cursor: text;
 }
-.race-text::-webkit-scrollbar { display: none; }
+.race-text {
+  position: relative;
+  display: inline-block;
+  min-height: 0;
+  padding: 0 24px;
+  font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+  line-height: 1.5;
+  white-space: pre;
+  word-break: normal;
+  transition: transform 0.18s ease-out;
+  will-change: transform;
+}
 
 .race-grace {
   display: flex;
@@ -2243,12 +2254,15 @@ table.results.compact td:nth-child(2) { max-width: 130px; overflow: hidden; text
 body.race-wide .container { max-width: 1600px; }
 /* Poyga paytida sarlavha trassani yopmasin */
 body.race-wide .topbar { position: relative; top: 0; }
-#roomRoot.racing .room-layout { grid-template-columns: minmax(0, 1fr); }
-#roomRoot.racing .room-side { display: none; }
-#roomRoot.racing .race-track { padding: 16px 16px 16px 12px; gap: 8px; }
-#roomRoot.racing .lane { grid-template-columns: minmax(80px, 150px) minmax(0, 1fr) 96px; }
-#roomRoot.racing .lane-name { font-size: 0.95rem; }
-#roomRoot.racing .lane-wpm { font-size: 0.85rem; }
+#roomRoot.racing .room-layout,
+#roomRoot.started .room-layout { grid-template-columns: minmax(0, 1fr); }
+/* Ishtirokchilar ro'yxati faqat poyga boshlanishidan oldin */
+#roomRoot.racing .room-side,
+#roomRoot.started .room-side { display: none; }
+#roomRoot.started .race-track { padding: 16px 16px 16px 12px; gap: 8px; }
+#roomRoot.started .lane { grid-template-columns: minmax(80px, 150px) minmax(0, 1fr) 96px; }
+#roomRoot.started .lane-name { font-size: 0.95rem; }
+#roomRoot.started .lane-wpm { font-size: 0.85rem; }
 #roomRoot.racing .type-input { font-size: 1.2rem; padding: 16px 18px; }
 
 /* To'liq ekran */
@@ -2258,10 +2272,76 @@ body.race-wide .topbar { position: relative; top: 0; }
 
 @media (max-width: 640px) {
   /* Telefonda ism va tezlik yo'l ustida, yo'l esa butun kenglikda */
-  .lane, #roomRoot.racing .lane { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .lane, #roomRoot.started .lane { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
   .lane-name { grid-column: 1; grid-row: 1; }
   .lane-wpm { grid-column: 2; grid-row: 1; }
   .lane-road { grid-column: 1 / -1; grid-row: 2; }
   .race-hud-stats > span:not(.race-timer) { min-width: 64px; padding: 4px 8px; }
-  .race-text { font-size: 1.1rem; }
+  .race-text { font-size: 1.3rem; padding: 0 14px; }
+}
+
+/* Poyga nomi */
+.room-name { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.race-item .race-name { margin-left: 8px; font-family: var(--font-body, inherit); font-size: 0.9rem; letter-spacing: 0; color: var(--muted); }
+
+/* G'oliblar shohsupasi: 2 — 1 — 3 */
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  margin: 18px auto 6px;
+  max-width: 720px;
+}
+.podium:empty { display: none; }
+.podium-place {
+  flex: 1 1 0;
+  max-width: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: podium-rise 0.7s var(--ease) both;
+}
+.podium-place.place-1 { animation-delay: 0.35s; }
+.podium-place.place-2 { animation-delay: 0.15s; }
+.podium-place.place-3 { animation-delay: 0.5s; }
+@keyframes podium-rise { from { opacity: 0; transform: translateY(30px); } }
+.podium-medal { font-size: 2.4rem; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25)); }
+.place-1 .podium-medal { font-size: 3.2rem; animation: medal-bob 2.4s ease-in-out infinite; }
+@keyframes medal-bob { 50% { transform: translateY(-6px) rotate(-4deg); } }
+.podium-car svg { display: block; width: 92px; height: auto; margin: 6px 0 2px; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.35)); }
+.place-1 .podium-car svg { width: 118px; }
+.podium-name { font-weight: 800; font-size: 1.05rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.podium-place.me .podium-name { color: var(--primary); }
+.podium-stats { font-size: 0.88rem; color: var(--muted); margin: 2px 0 8px; }
+.podium-stats b { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text); }
+.podium-note { font-size: 0.78rem; color: var(--muted); margin: -6px 0 8px; }
+.podium-step {
+  width: 100%;
+  display: grid;
+  place-items: start center;
+  padding-top: 12px;
+  border-radius: 14px 14px 6px 6px;
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 14px 30px -14px rgba(0, 0, 0, 0.5);
+}
+.place-1 .podium-step { height: 150px; background: linear-gradient(180deg, #ffd54a, #f59e0b); }
+.place-2 .podium-step { height: 112px; background: linear-gradient(180deg, #d9dee8, #94a3b8); }
+.place-3 .podium-step { height: 84px; background: linear-gradient(180deg, #f0a46a, #b45309); }
+.race-results #resultList { max-width: 720px; margin: 0 auto; }
+@media (max-width: 560px) {
+  .podium { gap: 8px; }
+  .podium-car svg { width: 64px; }
+  .place-1 .podium-car svg { width: 80px; }
+  .podium-medal { font-size: 1.9rem; }
+  .place-1 .podium-medal { font-size: 2.5rem; }
+  .podium-step { font-size: 1.6rem; }
+  .place-1 .podium-step { height: 110px; }
+  .place-2 .podium-step { height: 82px; }
+  .place-3 .podium-step { height: 62px; }
 }

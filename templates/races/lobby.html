@@ -4,7 +4,7 @@
 {% block content %}
 <div class="page-head">
   <h1 data-i18n="lobby_title">Poyga lobbisi</h1>
-  <p data-i18n="lobby_sub">Yangi poyga oching yoki ochiq poygalarga qo'shiling.</p>
+  <p data-i18n="lobby_sub">Yangi poyga oching va kodini do'stlaringizga yuboring yoki kod bilan qo'shiling.</p>
 </div>
 
 <div id="loginNotice" class="card hidden" style="text-align: center; padding: 36px 22px;">
@@ -20,6 +20,10 @@
   <div class="grid" style="gap: 18px;">
     <section class="card">
       <h2 data-i18n="create_title">Yangi poyga</h2>
+      <div class="field">
+        <label for="createName" data-i18n="label_race_name">Poyga nomi (ixtiyoriy)</label>
+        <input id="createName" type="text" maxlength="60" autocomplete="off" data-i18n-placeholder="race_name_ph" placeholder="Masalan: 9-B sinf poygasi">
+      </div>
       <div class="field">
         <label for="createLang" data-i18n="label_text_lang">Matn tili</label>
         <select id="createLang">
@@ -72,9 +76,9 @@
   </div>
 
   <section class="card" id="openSection">
-    <h2 data-i18n="open_title">Ochiq poygalar</h2>
+    <h2 data-i18n="open_title">Mening poygalarim</h2>
     <div id="raceList" class="race-list"></div>
-    <div id="raceEmpty" class="empty hidden" data-i18n="open_empty">Hozircha ochiq poyga yo'q. Birinchi bo'lib yarating!</div>
+    <div id="raceEmpty" class="empty hidden" data-i18n="open_empty">Poygalar ochiq ro'yxatda ko'rinmaydi. Yangi poyga yarating va kodini do'stlaringizga yuboring yoki ular yuborgan kod bilan qo'shiling.</div>
   </section>
 </div>
 {% endblock %}

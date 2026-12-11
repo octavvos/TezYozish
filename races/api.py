@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.db import transaction
+from django.db.models import Q
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
@@ -25,6 +26,7 @@ VALID_LANGS = {code for code, _ in LANG_CHOICES}
 def race_card(race):
     return {
         "code": race.code,
+        "name": race.name,
         "lang": race.lang,
         "category": race.text.category,
         "host": race.host.username if race.host else None,
@@ -57,6 +59,7 @@ def race_state(race, user, now):
     user_id = user.id if user is not None and user.is_authenticated else None
     return {
         "code": race.code,
+        "name": race.name,
         "status": race.status,
         "lang": race.lang,
         "category": race.text.category,
@@ -111,21 +114,19 @@ def remove_participant(participant):
 @require_http_methods(["GET", "POST"])
 def races_api(request):
     if request.method == "GET":
-        # Ro'yxat hammaga (kirmaganlarga ham) ko'rinadi: kutilayotgan poygalar
-        # (to'lganlari ham) va hozir ketayotgan poygalar.
+        # Poygalar ochiq ro'yxatda ko'rinmaydi — faqat kod bilan qo'shiladi.
+        # Foydalanuvchiga faqat o'zi qatnashayotgan (kutilayotgan yoki ketayotgan) poygalar qaytariladi.
+        if not request.user.is_authenticated:
+            return JsonResponse({"races": []})
         now = timezone.now()
         recent_start = now - timedelta(seconds=RACE_TIME_LIMIT_SECONDS + RACE_COUNTDOWN_SECONDS)
-        waiting = list(
-            Race.objects.filter(status="waiting")
+        mine = (
+            Race.objects.filter(participants__user=request.user)
+            .filter(Q(status="waiting") | Q(status="running", started_at__gte=recent_start))
             .select_related("text", "host")
-            .order_by("-created_at")[:50]
+            .order_by("-created_at")[:10]
         )
-        running = list(
-            Race.objects.filter(status="running", started_at__gte=recent_start)
-            .select_related("text", "host")
-            .order_by("-started_at")[:20]
-        )
-        return JsonResponse({"races": [race_card(r) for r in waiting + running]})
+        return JsonResponse({"races": [race_card(r) for r in mine]})
 
     if not request.user.is_authenticated:
         return json_error("login_required", status=401)
@@ -136,6 +137,7 @@ def races_api(request):
 
     lang = str(data.get("lang", "uz"))
     category = str(data.get("category", "any"))
+    name = " ".join(str(data.get("name", "")).split())[:60]
     try:
         max_players = int(data.get("max_players", 4))
     except (TypeError, ValueError):
@@ -158,6 +160,7 @@ def races_api(request):
             lang=lang,
             text=text,
             max_players=max_players,
+            name=name,
         )
         RaceParticipant.objects.create(race=race, user=request.user)
 

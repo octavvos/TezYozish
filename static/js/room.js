@@ -28,6 +28,10 @@
     playerList: $("playerList"),
     track: $("raceTrack"),
     grace: $("graceBanner"),
+    roomName: $("roomName"),
+    line: $("raceLine"),
+    podium: $("podium"),
+    restTitle: $("restTitle"),
     fullBtn: $("fullBtn"),
     hudWpm: $("hudWpm"),
     hudAcc: $("hudAcc"),
@@ -133,9 +137,13 @@
           followCursor();
           updateHud();
         },
-        onFinish: () => queueProgress(true),
+        onFinish: () => {
+          queueProgress(true);
+          followCursor();
+        },
       });
       engine.setEnabled(false);
+      followCursor();
     }
 
     if (race.status === "finished") {
@@ -196,22 +204,20 @@
 
   // Boshqa o'yinchining hozirgi tezligi (so'z/daq): yozgan belgilar / o'tgan vaqt
   function liveWpm(p) {
+    if (race.status === "finished") return Math.round(p.wpm); // yakuniy natija
     const started = startedMs();
     const ms = serverNow() - started;
     if (!started || ms < 1500) return 0;
     return Math.round(p.correct / 5 / (ms / 60000));
   }
 
-  // Yozilayotgan qator doim ko'rinib tursin: matn oynasi kursor bilan birga suriladi
+  // Matn bitta qatorda: kursor doim chap tomondan taxminan uchdan birida turadi, matn o'zi suriladi
   function followCursor() {
     const cur = els.raceDisplay.querySelector(".cur");
-    if (!cur) return;
-    const box = els.raceDisplay;
-    const line = parseFloat(getComputedStyle(box).lineHeight) || 40;
-    // Kursor qaysi qatorda — oyna doim butun qatorlarga suriladi, shunda yarim qator ko'rinmaydi
-    const row = Math.floor((cur.offsetTop - box.offsetTop - box.clientTop) / line);
-    const target = Math.max(0, (row - 1) * line);
-    if (Math.abs(box.scrollTop - target) > 2) box.scrollTo({ top: target, behavior: "smooth" });
+    const lineWidth = els.line.clientWidth;
+    const x = cur ? cur.offsetLeft : els.raceDisplay.scrollWidth;
+    const shift = Math.min(0, lineWidth * 0.32 - x);
+    els.raceDisplay.style.transform = "translateX(" + shift + "px)";
   }
 
   function myPlace() {
@@ -312,6 +318,10 @@
     const finished = race.status === "finished";
 
     els.code.textContent = race.code;
+    els.roomName.textContent = race.name || "";
+    els.roomName.classList.toggle("hidden", !race.name);
+    // Ishtirokchilar ro'yxati faqat poyga boshlanishidan oldin ko'rinadi
+    root.classList.toggle("started", !waiting);
     els.status.textContent = statusLabel(race.status);
     els.status.className = "pill" + (running ? " live" : "");
 
@@ -355,10 +365,35 @@
     });
   }
 
+  // 1-2-3 o'rinlar shohsupada, qolganlar ro'yxatda
   function renderResults() {
     els.finishTitle.textContent = t("room_finished");
+    const sorted = sortPlayers(race.participants);
+    const top = sorted.slice(0, 3);
+    const medals = ["🥇", "🥈", "🥉"];
+    // Shohsupa tartibi: 2-o'rin, 1-o'rin, 3-o'rin
+    const order = [1, 0, 2].filter((i) => top[i]);
+    els.podium.innerHTML = order
+      .map((i) => {
+        const p = top[i];
+        const done = p.finished ? "" : '<span class="podium-note">' + p.correct + " / " + race.total_chars + "</span>";
+        return (
+          '<div class="podium-place place-' + (i + 1) + (p.is_me ? " me" : "") + '">' +
+          '<div class="podium-medal">' + medals[i] + "</div>" +
+          '<div class="podium-car">' + carSvg(colorFor(p)) + "</div>" +
+          '<div class="podium-name">' + TZ.escapeHtml(p.username) + (p.is_me ? " ★" : "") + "</div>" +
+          '<div class="podium-stats"><b>' + Math.round(p.wpm) + "</b> " + TZ.escapeHtml(t("wpm_unit")) + " · " + Math.round(p.accuracy) + "%</div>" +
+          done +
+          '<div class="podium-step"><span>' + (i + 1) + "</span></div>" +
+          "</div>"
+        );
+      })
+      .join("");
+
+    const rest = sorted.slice(3);
+    els.restTitle.classList.toggle("hidden", rest.length === 0);
     els.resultList.innerHTML = "";
-    sortPlayers(race.participants).forEach((p) => {
+    rest.forEach((p) => {
       const li = document.createElement("li");
       li.innerHTML =
         TZ.escapeHtml(p.username) +

@@ -38,6 +38,7 @@ class Race(models.Model):
         null=True,
         related_name="hosted_races",
     )
+    name = models.CharField(max_length=60, blank=True, default="")
     lang = models.CharField(max_length=2, choices=LANG_CHOICES)
     text = models.ForeignKey(TextSample, on_delete=models.PROTECT, related_name="races")
     max_players = models.PositiveSmallIntegerField(default=4)
