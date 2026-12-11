@@ -109,25 +109,31 @@ class RaceFlowTests(TestCase):
         self.assertEqual(self.client.get(f"/api/races/{code}/").json()["status"], "finished")
         self.assertTrue(RaceParticipant.objects.get(race=race, user=self.guest).saved)
 
-    def test_races_are_not_listed_publicly(self):
-        code = self.create_race()
-        # Boshqa foydalanuvchi va mehmon ro'yxatda hech narsa ko'rmaydi — faqat kod bilan qo'shiladi
+    def test_open_races_are_listed_for_everyone_until_full(self):
+        self.client.force_login(self.host)
+        code = post_json(self.client, "/api/races/", {"lang": "en", "category": "any", "max_players": 2}).json()["code"]
+        # Boshqa foydalanuvchi ham, mehmon ham ochiq poygani ko'radi
         self.client.force_login(self.guest)
-        self.assertEqual(self.client.get("/api/races/").json()["races"], [])
+        self.assertEqual([r["code"] for r in self.client.get("/api/races/").json()["races"]], [code])
         self.client.logout()
-        self.assertEqual(self.client.get("/api/races/").json()["races"], [])
+        self.assertEqual([r["code"] for r in self.client.get("/api/races/").json()["races"]], [code])
         self.assertEqual(post_json(self.client, f"/api/races/{code}/join/").status_code, 401)
-        # Kod bilan qo'shilgach, u o'z poygasini ko'radi
+
+        # Qo'shilgach poyga to'ldi: boshqalar uchun ro'yxatdan yo'qoladi, a'zo esa o'z poygasini ko'radi
         self.client.force_login(self.guest)
         self.assertEqual(post_json(self.client, f"/api/races/{code}/join/").status_code, 200)
-        self.assertEqual([r["code"] for r in self.client.get("/api/races/").json()["races"]], [code])
-
-        self.client.force_login(self.host)
-        post_json(self.client, f"/api/races/{code}/start/")
-        # Boshlangan poygaga yangi o'yinchi qo'shila olmaydi
+        mine = self.client.get("/api/races/").json()["races"]
+        self.assertEqual([(r["code"], r.get("is_mine")) for r in mine], [(code, True)])
         late = User.objects.create_user("late", password="abc")
         self.client.force_login(late)
+        self.assertEqual(self.client.get("/api/races/").json()["races"], [])
         self.assertEqual(post_json(self.client, f"/api/races/{code}/join/").status_code, 409)
+
+        # Boshlangan poyga ro'yxatda ko'rinmaydi va unga qo'shilib bo'lmaydi
+        self.client.force_login(self.host)
+        post_json(self.client, f"/api/races/{code}/start/")
+        self.client.force_login(late)
+        self.assertEqual(self.client.get("/api/races/").json()["races"], [])
 
     def test_race_can_have_a_name(self):
         self.client.force_login(self.host)

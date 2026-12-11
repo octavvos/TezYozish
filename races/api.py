@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, F, Q
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
@@ -114,19 +114,32 @@ def remove_participant(participant):
 @require_http_methods(["GET", "POST"])
 def races_api(request):
     if request.method == "GET":
-        # Poygalar ochiq ro'yxatda ko'rinmaydi — faqat kod bilan qo'shiladi.
-        # Foydalanuvchiga faqat o'zi qatnashayotgan (kutilayotgan yoki ketayotgan) poygalar qaytariladi.
-        if not request.user.is_authenticated:
-            return JsonResponse({"races": []})
+        # Ro'yxat hammaga ko'rinadi: boshlanmagan va to'lmagan poygalar (istalgan kishi qo'shila oladi),
+        # hamda foydalanuvchining o'zi qatnashayotgan poygalar.
         now = timezone.now()
-        recent_start = now - timedelta(seconds=RACE_TIME_LIMIT_SECONDS + RACE_COUNTDOWN_SECONDS)
-        mine = (
-            Race.objects.filter(participants__user=request.user)
-            .filter(Q(status="waiting") | Q(status="running", started_at__gte=recent_start))
+        open_races = (
+            Race.objects.filter(status="waiting")
+            .annotate(players=Count("participants"))
+            .filter(players__lt=F("max_players"))
             .select_related("text", "host")
-            .order_by("-created_at")[:10]
+            .order_by("-created_at")[:50]
         )
-        return JsonResponse({"races": [race_card(r) for r in mine]})
+        cards = [race_card(r) for r in open_races]
+        if request.user.is_authenticated:
+            recent_start = now - timedelta(seconds=RACE_TIME_LIMIT_SECONDS + RACE_COUNTDOWN_SECONDS)
+            mine = (
+                Race.objects.filter(participants__user=request.user)
+                .filter(Q(status="waiting") | Q(status="running", started_at__gte=recent_start))
+                .select_related("text", "host")
+                .order_by("-created_at")[:10]
+            )
+            mine_codes = set()
+            mine_cards = []
+            for r in mine:
+                mine_codes.add(r.code)
+                mine_cards.append({**race_card(r), "is_mine": True})
+            cards = mine_cards + [c for c in cards if c["code"] not in mine_codes]
+        return JsonResponse({"races": cards})
 
     if not request.user.is_authenticated:
         return json_error("login_required", status=401)

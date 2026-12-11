@@ -22,8 +22,10 @@
     els.content.classList.remove("hidden");
     els.lang.value = currentLang;
   } else {
-    // Kirmaganlar uchun faqat kirish taklifi: poygalar ro'yxati umuman yo'q
+    // Kirmaganlar ham ochiq poygalarni ko'radi; qo'shilish uchun kirish so'raladi
     els.notice.classList.remove("hidden");
+    els.notice.after(els.openSection);
+    els.openSection.style.marginTop = "18px";
   }
 
   function goToRoom(code) {
@@ -71,7 +73,7 @@
 
     races.forEach((race) => {
       const item = document.createElement("div");
-      item.className = "race-item";
+      item.className = "race-item" + (race.is_mine ? " mine" : "");
       item.innerHTML =
         '<div class="meta">' +
         '<div class="code">' + TZ.escapeHtml(race.code) + (race.name ? ' <span class="race-name">' + TZ.escapeHtml(race.name) + "</span>" : "") + "</div>" +
@@ -86,11 +88,16 @@
 
       const button = document.createElement("button");
       button.type = "button";
-      {
+      if (race.is_mine) {
         // Foydalanuvchi bu poygada allaqachon bor — xonaga qaytadi
-        button.className = "btn btn-primary btn-sm";
+        button.className = "btn btn-ghost btn-sm";
         button.textContent = t("btn_open_room");
         button.addEventListener("click", () => goToRoom(race.code));
+      } else {
+        // Ro'yxatda faqat boshlanmagan va to'lmagan poygalar bor — istalgan kishi qo'shila oladi
+        button.className = "btn btn-primary btn-sm";
+        button.textContent = t("btn_join");
+        button.addEventListener("click", () => joinRace(race.code));
       }
       item.appendChild(button);
 
@@ -99,11 +106,16 @@
   }
 
   let lastRaces = [];
+  let lastKey = "";
 
   async function loadRaces() {
     if (document.hidden) return;
     try {
       const data = await TZ.api("/api/races/");
+      // Hech narsa o'zgarmagan bo'lsa qayta chizmaymiz (aks holda ro'yxat har safar miltillaydi)
+      const key = JSON.stringify(data.races.map((r) => [r.code, r.name, r.players, r.max_players, r.is_mine]));
+      if (key === lastKey) return;
+      lastKey = key;
       lastRaces = data.races;
       renderRaces(lastRaces);
     } catch (error) {
@@ -120,8 +132,6 @@
   }
   document.addEventListener("langchange", () => renderRaces(lastRaces));
 
-  if (loggedIn) {
-    loadRaces();
-    setInterval(loadRaces, 5000);
-  }
+  loadRaces();
+  setInterval(loadRaces, 3000);
 })();
