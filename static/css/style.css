@@ -2149,3 +2149,25 @@ table.results.compact td:nth-child(2) { max-width: 130px; overflow: hidden; text
 .adm-modal-box h3 { margin: 20px 0 10px; font-size: 1rem; }
 .adm-close { position: absolute; top: 14px; right: 14px; }
 .adm-detail-lessons { margin-top: -6px; }
+
+/* Parol maydoni va ko'z tugmasi */
+.pw-wrap { position: relative; }
+.pw-wrap input { width: 100%; padding-right: 46px; }
+.pw-eye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.pw-eye:hover, .pw-eye[aria-pressed="true"] { color: var(--primary); background: var(--surface-strong); }
+.pw-eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

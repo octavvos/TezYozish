@@ -28,6 +28,20 @@
     // Parol bo'shliqlari bilan ham to'g'ri saqlansin
     data.password = form.elements.password.value;
 
+    // Ro'yxatdan o'tishda server tekshiruvini kutmasdan darhol aytamiz
+    if (mode === "register") {
+      if (!/^[A-Za-z0-9_]{3,30}$/.test(data.username)) {
+        showError(t("err_username_invalid"));
+        form.elements.username.focus();
+        return;
+      }
+      if (data.password.length < 3) {
+        showError(t("err_password_short"));
+        form.elements.password.focus();
+        return;
+      }
+    }
+
     submitBtn.disabled = true;
     try {
       const url = mode === "register" ? "/api/auth/register/" : "/api/auth/login/";

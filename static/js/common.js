@@ -229,8 +229,43 @@ const TZ = (() => {
     setTimeout(sendPresence, 1500);
   }
 
+  /* Parol maydonlariga ko'z belgisi: bosilganda parol ko'rinadi yoki yashirinadi */
+  const EYE_OPEN =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_SHUT =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+
+  function setupPasswordEyes(root) {
+    (root || document).querySelectorAll('input[type="password"]').forEach((input) => {
+      if (input.closest(".pw-wrap")) return;
+      const wrap = document.createElement("div");
+      wrap.className = "pw-wrap";
+      input.parentNode.insertBefore(wrap, input);
+      wrap.appendChild(input);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pw-eye";
+      const sync = () => {
+        const shown = input.type === "text";
+        btn.innerHTML = shown ? EYE_SHUT : EYE_OPEN;
+        btn.setAttribute("aria-label", t(shown ? "pw_hide" : "pw_show"));
+        btn.title = btn.getAttribute("aria-label");
+        btn.setAttribute("aria-pressed", String(shown));
+      };
+      btn.addEventListener("click", () => {
+        input.type = input.type === "password" ? "text" : "password";
+        sync();
+        input.focus();
+      });
+      document.addEventListener("langchange", sync);
+      sync();
+      wrap.appendChild(btn);
+    });
+  }
+
   function init() {
     document.documentElement.lang = currentLang;
+    setupPasswordEyes();
     applyI18n();
     setupLangSwitch();
     setupTheme();
