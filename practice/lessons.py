@@ -46,6 +46,13 @@ SPEED_STAGES = [(18, 90), (22, 91), (26, 92), (30, 93), (35, 94), (40, 95), (45,
 SPEED_PREFIX = "+"
 SPEED_LENGTHS = {"fastwords": 100, "sentences": 140, "text": 200, "test": 280}
 
+# Maslahat bosqichlari: tez yozish haqidagi foydali matnlar (data/tips_<til>.json).
+# Har bosqichda 10 ta dars; maqsad tezlik bosqich sayin 50 dan 59 gacha o'sadi.
+TIP_PREFIX = "#"
+TIP_FIRST_WPM = 50
+TIP_ACCURACY = 95
+TIPS_DIR = Path(__file__).resolve().parent / "data"
+
 # Mashq turi -> matn uzunligi (belgilar)
 LENGTHS = {
     "key": 24,
@@ -78,19 +85,46 @@ VOWELS = set("aeiouаоуыэяеёию")
 SENTENCE_MIN_WORDS = 25
 
 
+@lru_cache(maxsize=None)
+def tips(lang):
+    """[(sarlavha, [matnlar]), ...] — matnlar shu tilning tugmalari bilan yoziladigan qilib tozalangan."""
+    keys = set()
+    for k in UNITS[lang]:
+        if k != "*":
+            keys.update(k)
+    data = json.loads((TIPS_DIR / f"tips_{lang}.json").read_text(encoding="utf-8"))
+    out = []
+    for stage in data:
+        texts = []
+        for t in stage["texts"]:
+            clean = _clean_sentence(t, keys, keep_case=True)
+            if clean:
+                texts.append(clean)
+        out.append((stage["title"], texts))
+    return tuple(out)
+
+
 def all_units(lang):
-    """Harf bo'limlari va ulardan keyingi tezlik bosqichlari."""
-    return UNITS[lang] + [f"{SPEED_PREFIX}{wpm}" for wpm, _ in SPEED_STAGES]
+    """Harf bo'limlari, tezlik bosqichlari va maslahat bosqichlari."""
+    return (
+        UNITS[lang]
+        + [f"{SPEED_PREFIX}{wpm}" for wpm, _ in SPEED_STAGES]
+        + [f"{TIP_PREFIX}{i + 1}" for i in range(len(tips(lang)))]
+    )
 
 
 def is_speed_unit(marker):
     return marker.startswith(SPEED_PREFIX)
 
 
+def is_tip_unit(marker):
+    return marker.startswith(TIP_PREFIX)
+
+
 def learned_keys(lang, unit):
     keys = set()
     for k in all_units(lang)[: unit + 1]:
-        if k != "*" and not is_speed_unit(k):
+        if k != "*" and not is_speed_unit(k) and not is_tip_unit(k):
             keys.update(k)
     return keys
 
@@ -155,6 +189,22 @@ def _lessons(lang):
                 # O'yin ham bosqich sayin tezlashadi
                 lesson["game"] = {"items": GAME_ITEMS, "pass": GAME_PASS, "speed": round(1.15 + 0.1 * i, 2)}
             lessons.append(lesson)
+
+    # Maslahat bosqichlari eng oxirida: har bir matn alohida dars
+    base = len(units) + len(SPEED_STAGES)
+    for i, (_, texts) in enumerate(tips(lang)):
+        for j in range(len(texts)):
+            lessons.append({
+                "unit": base + i,
+                "kind": "tip",
+                "keys": "",
+                "n": len(lessons),
+                "tip": j,
+                "target": TIP_FIRST_WPM + i,
+                "tiles": False,
+                "require_speed": True,
+                "min_accuracy": TIP_ACCURACY,
+            })
     return tuple(lessons)
 
 
@@ -208,6 +258,7 @@ def curriculum(lang):
     return {
         "lang": lang,
         "units": all_units(lang),
+        "tip_titles": [title for title, _ in tips(lang)],
         "min_accuracy": MIN_ACCURACY,
         "lessons": [dict(lesson) for lesson in _lessons(lang)],
     }
@@ -437,6 +488,8 @@ def lesson_text(lang, n, seed=None):
     unit, kind = lesson["unit"], lesson["kind"]
     keys = learned_keys(lang, unit)
     new = all_units(lang)[unit]
+    if is_tip_unit(new):
+        return tips(lang)[unit - len(UNITS[lang]) - len(SPEED_STAGES)][1][lesson["tip"]]
     if is_speed_unit(new):
         return _speed_text(rng, lang, keys, kind)
     length = LENGTHS.get(kind, 0)

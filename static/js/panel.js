@@ -17,6 +17,7 @@
     punct: "Tinish belgilari",
     final: "Yakuniy matn",
     fastwords: "Tez so'zlar",
+    tip: "Maslahat",
     text: "Matn",
     test: "Tezlik sinovi",
   };

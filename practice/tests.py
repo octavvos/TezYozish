@@ -101,8 +101,8 @@ class LessonCurriculumTests(TestCase):
                 if lesson["kind"] == "game":
                     self.assertEqual(len(text.split(" ")), lessons.GAME_ITEMS)
                 self.assertGreaterEqual(len(text), 20, (lang, n))
-                if units[unit] == "*" or lessons.is_speed_unit(units[unit]):
-                    continue  # bosh harflar, tinish belgilari va tezlik bosqichlari: hamma tugmalar
+                if units[unit] == "*" or lessons.is_speed_unit(units[unit]) or lessons.is_tip_unit(units[unit]):
+                    continue  # bosh harflar, tinish belgilari, tezlik va maslahat bosqichlari: hamma tugmalar
                 keys = lessons.learned_keys(lang, unit) | {" "}
                 self.assertTrue(set(text) <= keys, (lang, n, set(text) - keys))
 
@@ -132,7 +132,7 @@ class LessonCurriculumTests(TestCase):
     def test_speed_stages_lead_to_fifty_wpm(self):
         for lang in ("uz", "ru", "en"):
             course = lessons.curriculum(lang)["lessons"]
-            typing = [l for l in course if l["target"]]
+            typing = [l for l in course if l["target"] and l["kind"] != "tip"]
             self.assertEqual(typing[-1]["target"], 50)
             self.assertEqual(typing[-1]["kind"], "test")
             speed = [l for l in course if l["kind"] in ("fastwords", "text", "test")]
@@ -141,6 +141,29 @@ class LessonCurriculumTests(TestCase):
                 text = lessons.lesson_text(lang, l["n"], seed=3)
                 self.assertGreaterEqual(len(text), 60)
                 self.assertLessEqual(len(text), 400)  # progress API shuncha belgigacha qabul qiladi
+
+    def test_tip_lessons(self):
+        """Oxirida 100 ta maslahat darsi: tez yozish haqidagi matnlar, oldingi darslar joyida qoladi."""
+        for lang in ("uz", "ru", "en"):
+            data = lessons.curriculum(lang)
+            course = data["lessons"]
+            tips = [l for l in course if l["kind"] == "tip"]
+            self.assertEqual(len(tips), 100)
+            self.assertEqual(len(data["tip_titles"]), 10)
+            self.assertEqual(course[-len(tips)]["n"], len(course) - 100)  # hammasi eng oxirida
+            self.assertTrue(all(lessons.is_tip_unit(data["units"][l["unit"]]) for l in tips))
+            self.assertEqual(tips[0]["target"], 50)
+            keys = set()
+            for k in lessons.UNITS[lang]:
+                if k != "*":
+                    keys.update(k)
+            texts = set()
+            for l in tips:
+                text = lessons.lesson_text(lang, l["n"])
+                self.assertTrue(60 <= len(text) <= 400, text)
+                self.assertTrue(all(ch == " " or ch.lower() in keys for ch in text), text)
+                texts.add(text)
+            self.assertEqual(len(texts), 100)
 
     def test_public_endpoints(self):
         data = self.client.get("/api/lessons/?lang=ru").json()
